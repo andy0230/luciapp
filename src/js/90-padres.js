@@ -315,6 +315,7 @@
     try{
       previas.forEach(function(k){ if(k!=='lucia_ajustes' && k!=='lucia_seg') localStorage.removeItem(k); });
       claves.forEach(function(k){ if(k==='lucia_ajustes') return; localStorage.setItem(k,datos[k]); }); segEstado().base={};
+      borradorOlvidar('');
       return null;
     }catch(e){ // si falla (cuota), se restaura lo anterior
       try{ clavesApp().forEach(function(k){ localStorage.removeItem(k); }); Object.keys(copia).forEach(function(k){ localStorage.setItem(k,copia[k]); }); }catch(e2){}
@@ -361,6 +362,7 @@
       el('button',{clase:'btn-adulto peligro',texto:'Borrar toda la información',on:{click:function(){
         confirmar('¿Eliminar TODA la información de la app en este dispositivo? No se puede deshacer.','Eliminar todo',function(){
           clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+          borradorOlvidar('');
           ajustes=JSON.parse(JSON.stringify(AJUSTES_DEF)); sonido=true; perfilActual=null; pantallaPerfiles(); }); }}})
     ]));
     c.appendChild(tarjeta('Privacidad',[ el('ul',{clase:'lista'},[

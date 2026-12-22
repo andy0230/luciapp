@@ -108,6 +108,7 @@
   /* ---------- 1. GALERÍA: elegir un dibujo ---------- */
   function colGaleria(){
     var C=_col; if(!C) return;
+    borradorSoltar();
     C.fig=null; C.sucio=false; C.root.className='col-app col-modo-galeria'; C.root.innerHTML='';
     contextoAtras=function(){ mundoCrear(); };
     instalarGuardiaCrear();
@@ -133,7 +134,8 @@
   /* ---------- 2. COLOREAR un dibujo ---------- */
   function colAbrirFigura(f){
     var C=_col; if(!C) return;
-    C.fig=f; C.pila=[]; C.pintadas={}; C.terminado=false; C.sticker=null; C.avisoFalta=-1; C.sucio=false;
+    borradorSoltar();
+    C.listo=false; C.fig=f; C.pila=[]; C.pintadas={}; C.terminado=false; C.sticker=null; C.avisoFalta=-1; C.sucio=false;
     instalarGuardiaCrear();
     C.root.className='col-app col-modo-dibujo'; C.root.innerHTML='';
     contextoAtras=function(){ if(_col===C) colGaleria(); else mundoCrear(); };
@@ -184,7 +186,7 @@
     C.btnUndo=colBoton('col-a-undo',ICO_DESHACER,'Deshacer',function(){ colDeshacer(); });
     acc.appendChild(C.btnUndo);
     acc.appendChild(colBotonDoble('col-a-limpiar','<span aria-hidden="true">🧹</span>','Limpiar (toca dos veces)',function(){ colLimpiar(); }));
-    acc.appendChild(colBoton('col-a-guardar','<span aria-hidden="true">💾</span>','Guardar en mi exposición',function(ev){ colPNG(function(url){ if(url) guardarEnExposicion(url,ev,function(){ if(_col===C) C.sucio=false; }); }); }));
+    acc.appendChild(colBoton('col-a-guardar','<span aria-hidden="true">💾</span>','Guardar en mi exposición',function(ev){ colPNG(function(url){ if(url) guardarEnExposicion(url,ev,function(){ if(_col===C){ C.sucio=false; borradorCambio(); } }); }); }));
     C.root.appendChild(acc);
 
     // Cami acompaña y toma el color elegido
@@ -193,6 +195,7 @@
 
     colAplicarColorHex(C.color,false); colElegirPincel(C.pincel,false); colActualizarUndo();
     colEventosLienzo(C);
+    colBorrador(C,f);
     hablar('¡Vamos a colorear '+colDicho(f)+'! Elige un color y toca el dibujo.');
     recordarSiInactivo(function(){ if(_col===C && !Object.keys(C.pintadas).length) hablar('Toca una parte del dibujo para pintarla.'); },10000);
   }
@@ -250,6 +253,7 @@
       e.preventDefault();
       var x=e.target.closest?e.target.closest('.col-x'):null, stk=e.target.closest?e.target.closest('.col-sticker'):null;
       if(x && stk){ colQuitarSticker(stk,true); return; }
+      if(drag) return;   // un sticker en movimiento: otro dedo (o la palma) no lo quita
       if(stk){ colActivarSticker(stk); var p0=colPunto(svg,e), t0=colTraslado(stk);
         drag={g:stk,p0:p0,t0:t0,movio:false,id:e.pointerId,
           timer:_setTimeout(function(){ if(drag && !drag.movio && _col===C){ var g=drag.g; drag=null; colQuitarSticker(g,true); } },650)};
@@ -339,8 +343,42 @@
     }
   }
 
+  /* ---------- borrador: qué parte lleva qué pintura, y los stickers ---------- */
+  function colEstado(C){
+    var p=[]; C.regs.forEach(function(r){ var v=r.getAttribute('data-p'); if(v) p.push([+r.getAttribute('data-i'),v]); });
+    var s=Array.prototype.map.call(C.svg.querySelectorAll('.col-stk .col-sticker'),function(g){
+      return {t:colTraslado(g),e:g.querySelector('text').textContent}; });
+    return (p.length||s.length)? {pintadas:p,stickers:s,sucio:!!C.sucio} : null;
+  }
+  /* Vuelve a crear el degradado o patrón de una pintura guardada. null si no es válida. */
+  function colRecrearPintura(v){
+    if(/^#[0-9a-fA-F]{6}$/.test(v)) return v;
+    if(v==='url(#cp-arco)') return colPintura('arcoiris','#000000');
+    var m=/^url\(#cp-(rayas|puntos|brillo|suave)-([0-9a-fA-F]{6})\)$/.exec(v);
+    return m? colPintura(m[1],'#'+m[2]) : null;
+  }
+  function colBorrador(C,f){
+    var svg=C.svg, clave=borradorClave('colorear:'+f.id);
+    function vivo(){ return _col===C && C.svg===svg; }
+    borradorActivar({clave:clave,cambiado:false,datos:function(){ return colEstado(C); },
+      hay:function(){ return !!(C.sucio && !C.terminado && colEstado(C)); }});
+    borradorLeer(clave,function(d){
+      if(!vivo()) return;
+      var propio=C.pila.length>0;   // pintó mientras cargaba
+      if(d){
+        (d.pintadas||[]).forEach(function(x){ var r=C.regs[x[0]], v=colRecrearPintura(x[1]);
+          if(r && v && !r.getAttribute('data-p')){ colAplicar(r,v,null); C.pintadas[String(x[0])]=true; } });
+        (d.stickers||[]).forEach(function(x){ var s=COL_STICKERS.filter(function(o){ return o.e===x.e; })[0];
+          if(s && x.t) svg.querySelector('.col-stk').appendChild(colCrearSticker(s,+x.t.x||0,+x.t.y||0)); });
+        if(d.sucio) C.sucio=true;
+        if(!colFaltan().length) C.terminado=true;
+      }
+      C.listo=true; if(propio){ borradorCambio(); colRevisarFin(); }
+    });
+  }
+
   /* ---------- deshacer / limpiar ---------- */
-  function colActualizarUndo(){ var C=_col; if(!C||!C.btnUndo) return; var v=C.pila.length===0; C.btnUndo.classList.toggle('vacio',v); C.btnUndo.setAttribute('aria-disabled',String(v)); }
+  function colActualizarUndo(){ var C=_col; if(!C||!C.btnUndo) return; if(C.listo && C.pila.length) borradorCambio(); var v=C.pila.length===0; C.btnUndo.classList.toggle('vacio',v); C.btnUndo.setAttribute('aria-disabled',String(v)); }
   function colDeshacer(){
     var C=_col; if(!C) return; var a=C.pila.pop();
     if(!a){ sonidoTap(); hablar('No hay nada que deshacer'); return; }
@@ -392,17 +430,21 @@
   function colPonerSticker(p,e){
     var C=_col, capa=C.svg.querySelector('.col-stk');
     if(capa.children.length>=COL_MAX_STICKERS){ sonidoMal(); hablar('¡Ya hay muchos stickers! Puedes mover los que tienes.'); return; }
-    var s=Math.round(C.vb*0.15), x=Math.round(s*0.34);
-    var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','col-sticker'); g.setAttribute('transform','translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')');
-    g.innerHTML='<g class="col-stk-in"><circle r="'+(s*0.62).toFixed(1)+'" fill="transparent"/>'+
-      '<text font-size="'+s+'" text-anchor="middle" dominant-baseline="central" y="'+(s*0.04).toFixed(1)+'" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif"></text></g>'+
-      '<g class="col-x" transform="translate('+(s*0.6).toFixed(1)+' '+(-s*0.6).toFixed(1)+')"><circle r="'+x+'" fill="#fff" stroke="#3A2E4D" stroke-width="2.5"/><path d="M'+(-x*0.4)+' '+(-x*0.4)+' L'+(x*0.4)+' '+(x*0.4)+' M'+(x*0.4)+' '+(-x*0.4)+' L'+(-x*0.4)+' '+(x*0.4)+'" stroke="#3A2E4D" stroke-width="2.5" stroke-linecap="round"/></g>';
-    g.querySelector('text').textContent=C.sticker.e;
-    g.setAttribute('aria-label','Sticker '+C.sticker.n);
+    var g=colCrearSticker(C.sticker,p.x,p.y);
     capa.appendChild(g);
     C.pila.push({t:'sticker',g:g}); C.sucio=true; colActualizarUndo();
     sonidoPop(); if(e && !reduce()) chispas(e.clientX,e.clientY);
     colActivarSticker(g);
+  }
+  function colCrearSticker(st,px,py){
+    var s=Math.round(_col.vb*0.15), x=Math.round(s*0.34);
+    var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','col-sticker'); g.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+')');
+    g.innerHTML='<g class="col-stk-in"><circle r="'+(s*0.62).toFixed(1)+'" fill="transparent"/>'+
+      '<text font-size="'+s+'" text-anchor="middle" dominant-baseline="central" y="'+(s*0.04).toFixed(1)+'" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif"></text></g>'+
+      '<g class="col-x" transform="translate('+(s*0.6).toFixed(1)+' '+(-s*0.6).toFixed(1)+')"><circle r="'+x+'" fill="#fff" stroke="#3A2E4D" stroke-width="2.5"/><path d="M'+(-x*0.4)+' '+(-x*0.4)+' L'+(x*0.4)+' '+(x*0.4)+' M'+(x*0.4)+' '+(-x*0.4)+' L'+(-x*0.4)+' '+(x*0.4)+'" stroke="#3A2E4D" stroke-width="2.5" stroke-linecap="round"/></g>';
+    g.querySelector('text').textContent=st.e;
+    g.setAttribute('aria-label','Sticker '+st.n);
+    return g;
   }
   function colActivarSticker(g){ var C=_col; Array.prototype.forEach.call(C.svg.querySelectorAll('.col-sticker.activo'),function(x){ if(x!==g) x.classList.remove('activo'); }); if(g) g.classList.add('activo'); }
   function colQuitarSticker(g,decir){
@@ -462,7 +504,7 @@
       var im=new Image(); im.alt='Tu dibujo'; im.src=url; marco.appendChild(im);
       agregarAGaleria(url,function(ok){
         if(_col!==C) return;
-        if(ok){ C.sucio=false; sub.textContent='¡Qué bonito! Ya está en tu exposición.'; hablar('Lo colgamos en tu exposición.','es',{encolar:true}); }
+        if(ok){ C.sucio=false; borradorCambio(); sub.textContent='¡Qué bonito! Ya está en tu exposición.'; hablar('Lo colgamos en tu exposición.','es',{encolar:true}); }
         else hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.','es',{encolar:true});
         desbloquear('colorea_win'); if(hechos>=5) desbloquear('colorea_5');
       });

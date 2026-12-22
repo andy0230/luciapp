@@ -62,6 +62,7 @@
      el fondo según el mundo (descubrir/jugar/crear/ingles/padres). */
   function pantallaBase(atras,op){
     op=op||{};
+    borradorSoltar();                              // lo que se estaba dibujando queda guardado
     barraInferior(!!op.barra);                     // incluye nuevaPantalla()
     if(atras===mundoJugar && !op.barra && typeof listaJuegosActual!=='undefined' && listaJuegosActual==='mas') atras=mundoMasJuegos;
     contextoAtras=atras||function(){ inicio(); };

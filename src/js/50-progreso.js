@@ -113,6 +113,7 @@
   }
   function agotarLimitePorTiempo(){ limiteMostrado=true; escribir(claves('descanso'),String(Date.now())); fijarBaseLimite(); pantallaDescanso(); }
   function pantallaDescanso(){
+    var habiaDibujo=borradorHayDibujo(); borradorSoltar();
     guardarSesionActual(); sesionEnPausa=true; detenerVigilanciaLimite();
     pantallaBase(null,{mundo:'descanso',escena:'menu'});
     var f=el('div',{clase:'fiesta descanso'});
@@ -126,7 +127,7 @@
     f.appendChild(btns);
     f.appendChild(el('button',{clase:'link-adulto',html:'<span aria-hidden="true">🔒</span> Adultos',on:{click:function(){ puertaPadres(function(){ reportePapa(); }); }}}));
     app.appendChild(f);
-    hablar('¡Qué lindo jugamos hoy! Ahora es hora de descansar los ojitos.');
+    hablar('¡Qué lindo jugamos hoy! '+(habiaDibujo?'Guardé tu dibujo, mañana seguimos. ':'')+'Ahora es hora de descansar los ojitos.');
     _setTimeout(function(){ animarPersonaje(pj.querySelector('svg'),'saluda'); },500);
   }
 
