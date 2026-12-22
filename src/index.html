@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-@@CSP_SCRIPT_HASH@@'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lucía">
-<meta name="theme-color" content="#FBF5EA">
+<meta name="theme-color" content="#F4F0FB">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icono.svg">
@@ -24,10 +24,10 @@
 <body>
   <a class="saltar" href="#app">Ir al contenido</a>
   <header class="barra">
-    <button id="btnAtras" class="pastilla" type="button" aria-label="Volver"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 7 L10 16 L19 25" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="btnAtras" class="pastilla" type="button" aria-label="Volver"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M28.5 11.5 L16 24 L28.5 36.5" fill="none" stroke="#724BCA" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2.6)"/><path d="M28.5 11.5 L16 24 L28.5 36.5" fill="none" stroke="#8B5CF6" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="barra-der">
       <button id="btnIdioma" class="pastilla" type="button" aria-label="Español e inglés" aria-pressed="false"><span class="idioma-txt">ES</span></button>
-      <button id="btnSon" class="pastilla" type="button" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="son-cuerpo" d="M6 12h5l7-6v20l-7-6H6z" fill="currentColor"/><path class="son-ondas" d="M22 11c2 2.5 2 7.5 0 10M25.5 7.5c4 4.5 4 12.5 0 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="son-x" d="M21 12l8 8M29 12l-8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <button id="btnSon" class="pastilla" type="button" aria-label="Sonido" aria-pressed="true"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="son-cuerpo"><path d="M8 20.5a3.5 3.5 0 0 1 3.5-3.5h5l8.4-7c1.7-1.4 4.1-.2 4.1 2v24c0 2.2-2.4 3.4-4.1 2l-8.4-7h-5A3.5 3.5 0 0 1 8 27.5z" fill="#724BCA" stroke="#724BCA" stroke-width="1.5" stroke-linejoin="round" transform="translate(0 2.6)"/><path d="M8 20.5a3.5 3.5 0 0 1 3.5-3.5h5l8.4-7c1.7-1.4 4.1-.2 4.1 2v24c0 2.2-2.4 3.4-4.1 2l-8.4-7h-5A3.5 3.5 0 0 1 8 27.5z" fill="#8B5CF6" stroke="#8B5CF6" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="16" cy="18" rx="5" ry="2.6" fill="#fff" transform="rotate(-25 16 18)" opacity=".5"/></g><g class="son-ondas"><path d="M34.5 18c2.6 3.6 2.6 8.4 0 12M39.5 13c5 6.2 5 15.8 0 22" fill="none" stroke="#724BCA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2.6)"/><path d="M34.5 18c2.6 3.6 2.6 8.4 0 12M39.5 13c5 6.2 5 15.8 0 22" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="son-x"><path d="M34 19 L43 28 M43 19 L34 28" fill="none" stroke="#D15B77" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2.6)"/><path d="M34 19 L43 28 M43 19 L34 28" fill="none" stroke="#FF6F91" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg></button>
     </div>
   </header>
   <main id="app" tabindex="-1"></main>

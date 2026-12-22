@@ -1,0 +1,15 @@
+/* ---------- EMOJI 3D (Fluent Emoji 3D) ----------
+   <img class="e3d"> sustituye al emoji del sistema (ver js/06-render3d.js).
+   Mide 1em de alto: hereda el font-size de su contenedor, así el CSS existente
+   (.big, .opt-big, .act-ico, .semoji…) sigue mandando sobre el tamaño. */
+img.e3d{
+  display:inline-block; height:1.08em; width:auto; aspect-ratio:1/1;
+  vertical-align:-0.16em; margin:0 .02em;
+  object-fit:contain; pointer-events:none;
+  -webkit-user-select:none; user-select:none; -webkit-user-drag:none; -webkit-touch-callout:none;
+  /* Sombra suave "plastilina", proporcional al tamaño (≈4px/6px a 80px) */
+  filter:drop-shadow(0 .05em .075em rgba(80,60,140,.18));
+}
+/* En texto corrido pequeño la sombra ensucia: se quita. */
+p img.e3d, li img.e3d, small img.e3d, label img.e3d, .chip img.e3d,
+.btn-adulto img.e3d, .tab-a img.e3d, .link-adulto img.e3d, .padres img.e3d{filter:none;}

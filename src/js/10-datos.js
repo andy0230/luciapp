@@ -53,9 +53,48 @@
   var emociones=[{e:'😀',name:'feliz',en:'happy'},{e:'😢',name:'triste',en:'sad'},{e:'😡',name:'enojado',en:'angry'},{e:'😴',name:'con sueño',en:'sleepy'},{e:'😮',name:'sorprendido',en:'surprised'},{e:'😆',name:'riendo',en:'laughing'},{e:'😨',name:'asustado',en:'scared'},{e:'🥰',name:'con amor',en:'loving'}];
 
 
+
+  /* ---------- AMPLIACIÓN v2.1: más cosas en cada tema ---------- */
+  animales.push(
+    {e:'🦒',name:'jirafa',say:'la jirafa tiene el cuello largo',en:'giraffe'},{e:'🦓',name:'cebra',say:'la cebra tiene rayas',en:'zebra'},
+    {e:'🐧',name:'pingüino',say:'el pingüino camina así, tun tun',en:'penguin'},{e:'🐬',name:'delfín',say:'el delfín nada y salta',en:'dolphin'},
+    {e:'🐳',name:'ballena',say:'la ballena es enorme',en:'whale'},{e:'🐙',name:'pulpo',say:'el pulpo tiene ocho brazos',en:'octopus'},
+    {e:'🐌',name:'caracol',say:'el caracol va despacito',en:'snail'},{e:'🦉',name:'búho',say:'el búho hace uu uu',en:'owl'},
+    {e:'🦜',name:'loro',say:'el loro repite lo que dices',en:'parrot'},{e:'🐊',name:'cocodrilo',say:'el cocodrilo abre la boca grande',en:'crocodile'});
+  cuerpo.push({e:'🙂',name:'cara',en:'face'},{e:'👅',name:'lengua',en:'tongue'},{e:'☝️',name:'dedo',en:'finger'},{e:'🦵',name:'pierna',en:'leg'},{e:'💇',name:'pelo',en:'hair'});
+  transporte.push({e:'🚑',name:'ambulancia',en:'ambulance'},{e:'🚒',name:'camión de bomberos',en:'fire truck'},{e:'🚓',name:'patrulla',en:'police car'},
+    {e:'🚜',name:'tractor',en:'tractor'},{e:'🚚',name:'camión',en:'truck'},{e:'🛴',name:'patineta',en:'scooter'});
+  comida.push({e:'🥕',name:'zanahoria',en:'carrot'},{e:'🌽',name:'mazorca',en:'corn'},{e:'🥔',name:'papa',en:'potato'},{e:'🍝',name:'pasta',en:'pasta'},
+    {e:'🥣',name:'sopa',en:'soup'},{e:'🧃',name:'jugo',en:'juice'},{e:'🎂',name:'torta',en:'cake'},{e:'🥪',name:'sándwich',en:'sandwich'});
+  emociones.push({e:'🤔',name:'pensando',en:'thinking'},{e:'😋',name:'con hambre',en:'hungry'});
+
+  /* ---------- TEMAS NUEVOS ---------- */
+  var casa=[{e:'🛏️',name:'cama',en:'bed'},{e:'🪑',name:'silla',en:'chair'},{e:'🚪',name:'puerta',en:'door'},{e:'🪟',name:'ventana',en:'window'},
+    {e:'🛁',name:'bañera',en:'bathtub'},{e:'🧼',name:'jabón',en:'soap'},{e:'🪥',name:'cepillo de dientes',en:'toothbrush'},{e:'🥄',name:'cuchara',en:'spoon'},
+    {e:'🍽️',name:'plato',en:'plate'},{e:'🥛',name:'vaso',en:'glass'},{e:'💡',name:'bombillo',en:'light bulb'},{e:'🧸',name:'peluche',en:'teddy bear'},
+    {e:'📺',name:'televisor',en:'TV'},{e:'🔑',name:'llave',en:'key'}];
+  var ropa=[{e:'👕',name:'camiseta',en:'T-shirt'},{e:'👖',name:'pantalón',en:'pants'},{e:'👗',name:'vestido',en:'dress'},{e:'🩳',name:'pantaloneta',en:'shorts'},
+    {e:'🧦',name:'medias',en:'socks'},{e:'👟',name:'tenis',en:'sneakers'},{e:'👢',name:'botas',en:'boots'},{e:'🧢',name:'gorra',en:'cap'},
+    {e:'👒',name:'sombrero',en:'hat'},{e:'🧥',name:'chaqueta',en:'jacket'},{e:'🧣',name:'bufanda',en:'scarf'},{e:'🧤',name:'guantes',en:'gloves'},
+    {e:'👓',name:'gafas',en:'glasses'},{e:'🎒',name:'morral',en:'backpack'}];
+  var naturaleza=[{e:'☀️',name:'sol',say:'el sol nos da luz y calor',en:'sun'},{e:'☁️',name:'nube',say:'la nube flota en el cielo',en:'cloud'},
+    {e:'🌧️',name:'lluvia',say:'la lluvia hace plic plic',en:'rain'},{e:'⛈️',name:'tormenta',say:'la tormenta hace bum',en:'storm'},
+    {e:'🌈',name:'arcoíris',say:'el arcoíris tiene muchos colores',en:'rainbow'},{e:'❄️',name:'nieve',say:'la nieve es fría',en:'snow'},
+    {e:'🌙',name:'luna',say:'la luna sale de noche',en:'moon'},{e:'⭐',name:'estrella',say:'las estrellas brillan de noche',en:'star'},
+    {e:'🌸',name:'flor',say:'la flor huele rico',en:'flower'},{e:'🌳',name:'árbol',say:'el árbol es alto',en:'tree'},
+    {e:'🍃',name:'hoja',say:'la hoja se mueve con el viento',en:'leaf'},{e:'🌊',name:'mar',say:'el mar tiene olas',en:'sea'},
+    {e:'⛰️',name:'montaña',say:'la montaña es muy grande',en:'mountain'},{e:'🌋',name:'volcán',say:'el volcán es una montaña caliente',en:'volcano'}];
+  var oficios=[{e:'👩‍⚕️',name:'doctora',say:'la doctora nos cuida',en:'doctor'},{e:'👨‍🚒',name:'bombero',say:'el bombero apaga el fuego',en:'firefighter'},
+    {e:'👩‍🏫',name:'profesora',say:'la profesora nos enseña',en:'teacher'},{e:'👨‍🍳',name:'chef',say:'el chef cocina rico',en:'chef'},
+    {e:'👮',name:'policía',say:'la policía nos ayuda',en:'police officer'},{e:'👩‍🌾',name:'campesina',say:'la campesina siembra la comida',en:'farmer'},
+    {e:'👨‍🔧',name:'mecánico',say:'el mecánico arregla los carros',en:'mechanic'},{e:'👩‍🚀',name:'astronauta',say:'la astronauta viaja al espacio',en:'astronaut'},
+    {e:'👩‍🎨',name:'pintora',say:'la pintora hace cuadros',en:'painter'},{e:'👨‍✈️',name:'piloto',say:'el piloto maneja el avión',en:'pilot'}];
+  var instrumentos=[{e:'🥁',name:'tambor',son:'tambor',en:'drum'},{e:'🎹',name:'piano',son:'piano',en:'piano'},{e:'🎸',name:'guitarra',son:'guitarra',en:'guitar'},
+    {e:'🎺',name:'trompeta',son:'trompeta',en:'trumpet'},{e:'🎻',name:'violín',son:'violin',en:'violin'},{e:'🎷',name:'saxofón',son:'saxofon',en:'saxophone'},
+    {e:'🔔',name:'campana',son:'campana',en:'bell'},{e:'🪗',name:'acordeón',son:'acordeon',en:'accordion'}];
   /* ---------- STICKERS / LOGROS (no competitivos: explorar, persistir, crear, volver) ----------
      Los identificadores se conservan (compatibilidad); los nombres celebran el esfuerzo. */
-  var TOTALES={vocales:vocales.length,numeros:numeros.length,colores:colores.length,formas:formas.length,frutas:frutas.length,animales:animales.length,cuerpo:cuerpo.length,transporte:transporte.length,comida:comida.length,emociones:emociones.length};
+  var TOTALES={vocales:vocales.length,numeros:numeros.length,colores:colores.length,formas:formas.length,frutas:frutas.length,animales:animales.length,cuerpo:cuerpo.length,transporte:transporte.length,comida:comida.length,emociones:emociones.length,casa:casa.length,ropa:ropa.length,naturaleza:naturaleza.length,oficios:oficios.length,instrumentos:instrumentos.length};
   var STICKERS={
     cat_vocales:{emoji:'🔤',nombre:'Conociste las vocales'}, cat_numeros:{emoji:'🔢',nombre:'Conociste los números'},
     cat_colores:{emoji:'🎨',nombre:'Conociste los colores'}, cat_formas:{emoji:'🔺',nombre:'Conociste las formas'},
@@ -76,18 +115,21 @@
     racha_3dias:{emoji:'☀️',nombre:'Volviste a jugar otro día'},
     contar_win:{emoji:'🧮',nombre:'Contaste cinco veces'}, encaja_win:{emoji:'🔷',nombre:'Encajaste las formas'},
     burbujas_win:{emoji:'🫧',nombre:'Reventaste burbujas'},
+    cat_casa:{emoji:'🏠',nombre:'Conociste tu casa'}, cat_ropa:{emoji:'👗',nombre:'Conociste la ropa'},
+    cat_naturaleza:{emoji:'🌈',nombre:'Conociste la naturaleza'}, cat_oficios:{emoji:'👩‍⚕️',nombre:'Conociste los oficios'},
+    cat_instrumentos:{emoji:'🥁',nombre:'Conociste los instrumentos'}, busca_win:{emoji:'🔎',nombre:'Encontraste todo'},
     /* nuevos */
     intentos_20:{emoji:'💪',nombre:'¡No te rendiste!'}, musica_win:{emoji:'🎵',nombre:'Hiciste música'},
     en_primeras:{emoji:'👋',nombre:'Hello! Primeras palabras'}, en_10:{emoji:'🦉',nombre:'Diez palabras en inglés'},
     en_categoria:{emoji:'📚',nombre:'Un tema en inglés'}, en_historia:{emoji:'📗',nombre:'Escuchaste un cuento en inglés'},
-    en_repetir:{emoji:'🗣️',nombre:'Repetiste en inglés'}, en_escucha:{emoji:'🎧',nombre:'Listen and find'}
+    en_repetir:{emoji:'🎤',nombre:'Repetiste en inglés'}, en_escucha:{emoji:'🎧',nombre:'Listen and find'}
   };
   var explorado={};
   function cargarExplorado(){ explorado=leerJSON(claves('explorado'),{},esObjeto); Object.keys(explorado).forEach(function(k){ if(!esObjeto(explorado[k])) delete explorado[k]; }); }
   function guardarExplorado(){ escribir(claves('explorado'),explorado); }
   function cargarStickers(){ return leerJSON(claves('stickers'),[],Array.isArray).filter(function(id){ return typeof id==='string' && STICKERS[id]; }); }
   function guardarStickers(arr){ escribir(claves('stickers'),arr); }
-  function desbloquear(id){ if(!STICKERS[id]||perfilActual==null)return; var d=cargarStickers(); if(d.indexOf(id)<0){ d.push(id); guardarStickers(d); mostrarLogro(id); } }
+  function desbloquear(id){ if(!STICKERS[id]||perfilActual==null)return; var d=cargarStickers(); if(d.indexOf(id)<0){ d.push(id); guardarStickers(d); try{ var sf=leerJSON(claves('stickersFechas'),{},esObjeto); sf[id]=fechaLocal(); escribir(claves('stickersFechas'),sf); }catch(e){} mostrarLogro(id); } }
   function tocarAprender(catId,key,total){
     if(!explorado[catId]) explorado[catId]={};
     if(!explorado[catId][key]){ explorado[catId][key]=true; guardarExplorado();
@@ -104,7 +146,7 @@
     t.querySelector('b').textContent=s.nombre;
     document.body.appendChild(t);
     _setTimeout(function(){ animarPersonaje(t.querySelector('svg'),'celebra'); },80);
-    if(!reduce()) chispas(window.innerWidth/2, window.innerHeight-90);
+    if(!reduce()) chispas(window.innerWidth/2, 150);
     _setTimeout(function(){ t.classList.add('fuera'); _setTimeout(function(){t.remove(); siguienteLogro();},400); }, 2800);
   }
   var categorias=[
@@ -112,55 +154,90 @@
     {id:'colores',ico:'🎨',txt:'Colores'},{id:'formas',ico:'🔺',txt:'Formas'},
     {id:'frutas',ico:'🍓',txt:'Frutas'},{id:'animales',ico:'🐘',txt:'Animales'},
     {id:'cuerpo',ico:'🧒',txt:'Mi cuerpo'},{id:'transporte',ico:'🚗',txt:'Transporte'},
-    {id:'comida',ico:'🍞',txt:'Comida'},{id:'emociones',ico:'😀',txt:'Emociones'}
+    {id:'comida',ico:'🍞',txt:'Comida'},{id:'emociones',ico:'😀',txt:'Emociones'},
+    {id:'casa',ico:'🏠',txt:'Mi casa'},{id:'ropa',ico:'👕',txt:'La ropa'},{id:'naturaleza',ico:'🌈',txt:'Naturaleza'},
+    {id:'oficios',ico:'👩‍⚕️',txt:'Oficios'},{id:'instrumentos',ico:'🥁',txt:'Música'}
   ];
+  /*NIVELES-INICIO*/
+  /* ---------- CAMINO DE RETOS: 30 niveles únicos, numerados, cada vez más difíciles ----------
+     Campos: t nombre, ico, sub = instrucción hablada, tipo (color, fruta, animal, forma, numero,
+     numero20, vocal, cuerpo, emocion, transporte, comida, mezcla), ops opciones, rondas,
+     mixto (los distractores salen de otros temas), soloVoz (sin texto), lim (usa solo los
+     primeros N elementos del tema: lo más conocido), maxN (tope de numero), temas (mezcla de
+     solo esos temas). Los ÍNDICES no cambian el orden: el nivel i del arreglo es el nivel i+1. */
+  var ZONAS=[
+    {n:'Pradera',ico:'🌼',col:'var(--pasto-c)',dec:'Nos vamos a la pradera'},
+    {n:'Bosque',ico:'🌳',col:'var(--sol-c)',dec:'Ahora entramos al bosque'},
+    {n:'Río',ico:'🐟',col:'var(--cielo-c)',dec:'Seguimos por el río'},
+    {n:'Montaña',ico:'⛰️',col:'var(--uva-c)',dec:'Subimos a la montaña'},
+    {n:'Cielo',ico:'☁️',col:'var(--coral-c)',dec:'Volamos por el cielo'},
+    {n:'Estrellas',ico:'⭐',col:'var(--lila-c)',dec:'Llegamos a las estrellas'}
+  ];
+  var NIVELES_POR_ZONA=5;
   var NIVELES=[
-    {t:'Colores',ico:'🎨',sub:'¿De qué color es?',tipo:'color',ops:3,rondas:3,mixto:false,vidas:3},
-    {t:'Frutas',ico:'🍓',sub:'Encuentra la fruta',tipo:'fruta',ops:4,rondas:3,mixto:false,vidas:3},
-    {t:'Animales',ico:'🐘',sub:'¿Cuál animal es?',tipo:'animal',ops:4,rondas:3,mixto:false,vidas:3},
-    {t:'Números',ico:'🔢',sub:'Busca el número',tipo:'numero',ops:4,rondas:3,mixto:false,vidas:3},
-    {t:'Formas',ico:'⭐',sub:'Busca la forma',tipo:'forma',ops:4,rondas:3,mixto:false,vidas:3},
-    {t:'Letras',ico:'🔤',sub:'Busca la vocal',tipo:'vocal',ops:4,rondas:4,mixto:false,vidas:3},
-    {t:'Mezcla',ico:'🎲',sub:'De todo un poco',tipo:'mezcla',ops:4,rondas:4,mixto:true,vidas:3},
-    {t:'Colores +',ico:'🌈',sub:'Color entre muchas cosas',tipo:'color',ops:5,rondas:4,mixto:true,vidas:3},
-    {t:'Números +',ico:'🔟',sub:'Número entre muchas cosas',tipo:'numero',ops:5,rondas:5,mixto:true,vidas:3},
-    {t:'Animales +',ico:'🦁',sub:'Animal entre muchas cosas',tipo:'animal',ops:5,rondas:5,mixto:true,vidas:2},
-    {t:'Mezcla divertida',ico:'🎯',sub:'¡Nuevo reto!',tipo:'mezcla',ops:6,rondas:5,mixto:true,vidas:2},
-    {t:'Transporte',ico:'🚗',sub:'Encuentra el transporte',tipo:'transporte',ops:5,rondas:4,mixto:true,vidas:2},
-    {t:'Mi Cuerpo',ico:'🧒',sub:'Señala la parte del cuerpo',tipo:'cuerpo',ops:5,rondas:4,mixto:true,vidas:2},
-    {t:'Emociones',ico:'😀',sub:'¿Cómo se siente?',tipo:'emocion',ops:5,rondas:4,mixto:true,vidas:2},
-    {t:'Números Grandes',ico:'🔟',sub:'Números hasta el 20',tipo:'numero20',ops:6,rondas:5,mixto:true,vidas:2},
-    {t:'Paseo largo',ico:'🏆',sub:'¡Nuevo reto!',tipo:'mezcla',ops:7,rondas:6,mixto:true,vidas:2},
-    {t:'Muchas cosas',ico:'🔥',sub:'Para expertas curiosas',tipo:'mezcla',ops:7,rondas:7,mixto:true,vidas:1},
-    {t:'Gran paseo',ico:'👑',sub:'Un paseo por todo',tipo:'mezcla',ops:8,rondas:8,mixto:true,vidas:1},
-    {t:'Comida',ico:'🍞',sub:'Encuentra la comida',tipo:'comida',ops:5,rondas:4,mixto:true,vidas:2},
-    {t:'Comida +',ico:'🍕',sub:'Comida entre muchas cosas',tipo:'comida',ops:6,rondas:5,mixto:true,vidas:1},
-    {t:'Mezcla grande',ico:'🎯',sub:'Para expertas curiosas',tipo:'mezcla',ops:8,rondas:7,mixto:true,vidas:1},
-    {t:'Súper Comida',ico:'🍦',sub:'Comida y mucho más',tipo:'comida',ops:7,rondas:6,mixto:true,vidas:1},
-    {t:'Gran mezcla',ico:'🌟',sub:'Para expertas curiosas',tipo:'mezcla',ops:9,rondas:8,mixto:true,vidas:1},
-    {t:'Todo lo que sé',ico:'🏅',sub:'Para expertas curiosas',tipo:'mezcla',ops:9,rondas:9,mixto:true,vidas:1},
-    /* Niveles 25–30: "solo escuchando" — la instrucción ya no aparece escrita, hay que entenderla por la voz */
-    {t:'Oído atento',ico:'👂',sub:'Solo escucha: busca el animal',tipo:'animal',ops:5,rondas:5,mixto:false,soloVoz:true},
-    {t:'Colores parecidos',ico:'🎨',sub:'Solo escucha: muchos colores',tipo:'color',ops:8,rondas:5,mixto:false,soloVoz:true},
-    {t:'Números escondidos',ico:'🔢',sub:'Solo escucha: números hasta el 20',tipo:'numero20',ops:8,rondas:6,mixto:false,soloVoz:true},
-    {t:'Mi cuerpo +',ico:'✋',sub:'Solo escucha: partes del cuerpo',tipo:'cuerpo',ops:7,rondas:6,mixto:true,soloVoz:true},
-    {t:'Emociones +',ico:'🥰',sub:'Solo escucha: ¿quién está así?',tipo:'emocion',ops:7,rondas:6,mixto:true,soloVoz:true},
-    {t:'Gran final',ico:'👑',sub:'Todo, solo escuchando',tipo:'mezcla',ops:9,rondas:10,mixto:true,soloVoz:true}
+    /* Pradera: 2 opciones, 3 rondas, un solo tema familiar */
+    /* Nivel 1: el tema se sortea cada vez que se entra (cuatro temas igual de fáciles). */
+    {t:'Primer paso',ico:'🌱',sub:'Escucha y toca el color que te digo',tipo:'color',ops:2,rondas:3,lim:4,variantes:[
+      {tipo:'color',lim:4,sub:'Escucha y toca el color que te digo'},
+      {tipo:'fruta',lim:5,sub:'Escucha y toca la fruta que te digo'},
+      {tipo:'animal',lim:5,sub:'Escucha y toca el animal que te digo'},
+      {tipo:'forma',lim:4,sub:'Escucha y toca la forma que te digo'}]},
+    {t:'Frutas',ico:'🍓',sub:'Escucha y toca la fruta que te digo',tipo:'fruta',ops:2,rondas:3,lim:6},
+    {t:'Animales',ico:'🐶',sub:'Escucha y toca el animal que te digo',tipo:'animal',ops:2,rondas:3,lim:6},
+    {t:'Formas',ico:'🔺',sub:'Escucha y toca la forma que te digo',tipo:'forma',ops:2,rondas:3,lim:5},
+    {t:'Uno, dos, tres',ico:'🔢',sub:'Escucha y toca el número que te digo',tipo:'numero',ops:2,rondas:3,maxN:3},
+    /* Bosque: 3 opciones, más variedad */
+    {t:'Más colores',ico:'🌈',sub:'Escucha y toca el color que te digo',tipo:'color',ops:3,rondas:3,lim:8},
+    {t:'Frutas ricas',ico:'🍌',sub:'Escucha y toca la fruta que te digo',tipo:'fruta',ops:3,rondas:3,lim:10},
+    {t:'Granja y selva',ico:'🐮',sub:'Escucha y toca el animal que te digo',tipo:'animal',ops:3,rondas:4,lim:12},
+    {t:'Más formas',ico:'⭐',sub:'Escucha y toca la forma que te digo',tipo:'forma',ops:3,rondas:4,lim:11},
+    {t:'Hasta cinco',ico:'✋',sub:'Escucha y toca el número que te digo',tipo:'numero',ops:3,rondas:4,maxN:5},
+    /* Río: 3-4 opciones y primeras mezclas de temas */
+    {t:'Color o fruta',ico:'🍇',sub:'Escucha: puede ser un color o una fruta',tipo:'mezcla',ops:3,rondas:4,mixto:true,temas:['color','fruta']},
+    {t:'Mi cuerpo',ico:'🧒',sub:'Escucha y toca la parte del cuerpo',tipo:'cuerpo',ops:4,rondas:4,lim:8},
+    {t:'Fruta o animal',ico:'🐸',sub:'Escucha: puede ser una fruta o un animal',tipo:'mezcla',ops:4,rondas:4,mixto:true,temas:['fruta','animal']},
+    {t:'Las vocales',ico:'🔤',sub:'Escucha y toca la letra que te digo',tipo:'vocal',ops:4,rondas:4},
+    {t:'Emociones',ico:'😀',sub:'Escucha y toca quién está así',tipo:'emocion',ops:4,rondas:5,lim:8},
+    /* Montaña: 4-5 opciones y primeros niveles solo escuchando */
+    {t:'Oído atento',ico:'👂',sub:'Solo escucha: no hay palabras. Toca el animal',tipo:'animal',ops:4,rondas:4,soloVoz:true,lim:12},
+    {t:'Transporte',ico:'🚗',sub:'Escucha y toca el transporte que te digo',tipo:'transporte',ops:5,rondas:4,lim:9},
+    {t:'A comer',ico:'🍞',sub:'Escucha y toca la comida que te digo',tipo:'comida',ops:5,rondas:4,lim:10},
+    {t:'Hasta diez',ico:'🔟',sub:'Escucha y toca el número que te digo',tipo:'numero',ops:5,rondas:5,maxN:10},
+    {t:'Colores escondidos',ico:'🖍️',sub:'Solo escucha: no hay palabras. Toca el color',tipo:'color',ops:5,rondas:5,soloVoz:true,lim:12},
+    /* Cielo: 5 opciones, mezclas y escuchar sin ver el texto */
+    {t:'Cuerpo en secreto',ico:'🙋',sub:'Solo escucha: toca la parte del cuerpo',tipo:'cuerpo',ops:5,rondas:5,soloVoz:true,mixto:true},
+    {t:'Viaje y comida',ico:'🚀',sub:'Solo escucha: puede ser transporte o comida',tipo:'mezcla',ops:5,rondas:5,soloVoz:true,mixto:true,temas:['transporte','comida']},
+    {t:'Vocales a ciegas',ico:'🅰️',sub:'Solo escucha: toca la vocal',tipo:'vocal',ops:5,rondas:5,soloVoz:true,mixto:true},
+    {t:'Emociones en voz',ico:'🥰',sub:'Solo escucha: toca quién está así',tipo:'emocion',ops:5,rondas:5,soloVoz:true,mixto:true},
+    {t:'Números a ciegas',ico:'🎧',sub:'Solo escucha: toca el número',tipo:'numero',ops:5,rondas:6,soloVoz:true,maxN:10,mixto:true},
+    /* Estrellas: 5-6 opciones, rondas largas, todo mezclado */
+    {t:'Hasta veinte',ico:'🌠',sub:'Escucha y toca el número que te digo',tipo:'numero20',ops:6,rondas:6},
+    {t:'Todos los colores',ico:'🪁',sub:'Solo escucha: toca el color',tipo:'color',ops:6,rondas:6,soloVoz:true,mixto:true},
+    {t:'Gran mezcla',ico:'🎯',sub:'Escucha: puede ser cualquier cosa que conoces',tipo:'mezcla',ops:6,rondas:7,mixto:true},
+    {t:'Mezcla sin ver',ico:'🔮',sub:'Solo escucha: puede ser cualquier cosa',tipo:'mezcla',ops:6,rondas:7,soloVoz:true,mixto:true},
+    {t:'Gran final',ico:'👑',sub:'Solo escucha: el reto más grande, ¡tú puedes!',tipo:'mezcla',ops:6,rondas:8,soloVoz:true,mixto:true,incluye20:true}
   ];
+  /* Rareza del vocabulario (0 = lo más familiar). Entra en el puntaje de dificultad. */
+  var RAREZA={color:1,fruta:1,animal:1,forma:1,numero:2,numero20:6,transporte:3,comida:3,cuerpo:3,vocal:4,emocion:4};
+  function rarezaNivel(n){
+    var ts=n.tipo==='mezcla'?(n.temas||['color','fruta','animal','forma','numero','vocal','cuerpo','emocion','transporte','comida']):[n.tipo];
+    var r=0; ts.forEach(function(t){ var v=RAREZA[t]||2; if(t==='numero'&&n.maxN) v=n.maxN<=3?2:n.maxN<=5?3:n.maxN<=10?4:5; if(v>r) r=v; });
+    if(n.incluye20) r=Math.max(r,6);
+    return r+((n.lim||99)>8?1:0)*0.5;
+  }
+  /* Puntaje de dificultad (sube a lo largo de los 30 niveles). */
+  function puntajeNivel(n){ return n.ops*10 + n.rondas*2 + (n.mixto?6:0) + (n.soloVoz?10:0) + rarezaNivel(n)*3; }
+  /*NIVELES-FIN*/
 
-  /* Orden y visibilidad por dificultad (los índices de NIVELES NO cambian: así el progreso
-     guardado por la versión anterior sigue siendo válido).
-     · normal: 15 niveles apropiados para 3 años (con "Oído atento" temprano).
-     · reto:   los 30 niveles originales, en su orden.
-     El tope de opciones/rondas lo pone MAX_OPS según la dificultad del perfil. */
-  var ORDEN_NIVELES={ facil:[0,1,2,3,4,24,11,12,13,18], normal:[0,1,2,3,4,24,11,12,13,6,7,8,9,18,10],
-    reto:NIVELES.map(function(_,i){return i;}) };
-  var MAX_OPS={facil:3, normal:4, reto:6}, MAX_RONDAS={facil:4, normal:5, reto:6};
-  function nivelesVisibles(){ return ORDEN_NIVELES[configPerfil.dificultad]||ORDEN_NIVELES.normal; }
+  /* El orden es siempre 1→30 para TODOS los perfiles. La dificultad del perfil solo suma o resta
+     una opción (nunca cambia el orden, ni repite ni oculta niveles). */
+  var DELTA_OPS={facil:-1,normal:0,reto:1}; var MAX_OPS=DELTA_OPS;
+  function nivelesVisibles(){ return NIVELES.map(function(_,i){return i;}); }
   function confNivel(idx){ var c=NIVELES[idx], d=configPerfil.dificultad;
     var o={}; Object.keys(c).forEach(function(k){o[k]=c[k];});
-    o.ops=Math.min(c.ops,MAX_OPS[d]||4); o.rondas=Math.min(c.rondas,MAX_RONDAS[d]||5);
-    if(d!=='reto' && c.tipo==='numero20') o.tipo='numero';
+    if(c.variantes){ var v=c.variantes[Math.floor(Math.random()*c.variantes.length)]; Object.keys(v).forEach(function(k){o[k]=v[k];}); }
+    o.ops=Math.max(2,Math.min(6,c.ops+(DELTA_OPS[d]||0)));
+    if(o.lim) o.ops=Math.min(o.ops,o.lim);
     return o; }
 
   /* ---------- PROGRESO DE NIVELES ----------
@@ -173,6 +250,9 @@
     nivelesHechos={};
     if(arr){ arr.forEach(function(i){ i=+i; if(i>=0&&i<NIVELES.length) nivelesHechos[i]=true; }); }
     else { for(var i=0;i<n;i++) nivelesHechos[i]=true; }
+    /* El camino es 1→30 para todos: si el progreso viejo era salteado, se reordena como los primeros N. */
+    var hs=Object.keys(nivelesHechos).length, pref=true; for(var j=0;j<hs;j++) if(!nivelesHechos[j]) pref=false;
+    if(!pref){ nivelesHechos={}; for(var k=0;k<hs;k++) nivelesHechos[k]=true; }
     completados=Object.keys(nivelesHechos).length;
   }
   function guardarProg(){ completados=Object.keys(nivelesHechos).length; escribir(claves('completados'),String(completados)); escribir(claves('niveles'),Object.keys(nivelesHechos).map(Number)); }

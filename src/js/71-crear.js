@@ -1,6 +1,6 @@
   /* ---------- TRAZAR ---------- */
   function trazar(){
-    pantallaBase(mundoCrear,{mundo:'crear'}); marcarActividad('Trazar');
+    pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad('Trazar');
     var setL='ABC', idx=0, color='#4D8BFF', W=0,H=0,ctx=null;
     var letras=(configPerfil.dificultad==='reto'?'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ':'AEIOU').split('');
     var nums=(configPerfil.dificultad==='reto'?'0123456789':'123').split('');
@@ -16,10 +16,11 @@
     var puntoDom=document.createElement('div');puntoDom.className='puntoinicio';puntoDom.style.display='none';wrap.appendChild(puntoDom);
     var tools=document.createElement('div');tools.className='herramientas';
     cont.appendChild(tabs);cont.appendChild(wrap);cont.appendChild(tools);app.appendChild(cont);
-    var pal=['#4D8BFF','#FF5D5D','#3FC46B','#9B6BFF','#FF9F45'],sw=[];
-    pal.forEach(function(hex){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.background=hex;
+    var pal=['#4D8BFF','#FF5D5D','#3FC46B','#9B6BFF','#FF9F45'],palN=['azul','rojo','verde','morado','naranja'],sw=[];
+    pal.forEach(function(hex,i){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.background=hex;
+      t.setAttribute('aria-label','Color '+palN[i]); t.setAttribute('aria-pressed',String(hex===color));
       if(hex===color)t.classList.add('sel');
-      t.addEventListener('click',function(){color=hex;sw.forEach(function(s){s.classList.remove('sel');});t.classList.add('sel');});
+      t.addEventListener('click',function(){color=hex;sw.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});t.classList.add('sel');t.setAttribute('aria-pressed','true');});
       sw.push(t);tools.appendChild(t);});
     function tb(html,fn){var b=document.createElement('button');b.className='toolp';b.type='button';b.innerHTML=html;b.addEventListener('click',fn);tools.appendChild(b);return b;}
     function decir(){var ch=lista()[idx];hablar(setL==='ABC'?('letra '+ch):numsSay[parseInt(ch,10)]);}
@@ -109,9 +110,14 @@
   }
 
   /* ---------- PINTAR ---------- */
+  /* Estado de "trabajo sin guardar" de Pintar y Dibuja conmigo (lo lee guardiaSalida, ver irA en 30-ui.js). */
+  var _crea={modo:'',dib:false,crear:false};
+  function crearSucio(){ return (_crea.modo==='dibujar'&&_crea.dib)||(_crea.modo==='crear'&&_crea.crear)||(_crea.modo==='colorear'&&colSucio()); }
+  function instalarGuardiaCrear(){ guardiaSalida=crearSucio; }
   function pintar(vistaInicial){
-    pantallaBase(mundoCrear,{mundo:'crear'}); marcarActividad(vistaInicial==='galeria'?'Mi exposición':'Pintar');
-    var modo='dibujar', figIdx=0, color='#FF4D4D', grosor=14, ultimoGrosor=14;
+    pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad(vistaInicial==='galeria'?'Mi exposición':'Pintar');
+    _crea={modo:'',dib:false,crear:false}; instalarGuardiaCrear();
+    var modo='dibujar', color='#FF4D4D', grosor=14, ultimoGrosor=14;
     var cont=document.createElement('div');cont.className='pintar';
     var tabs=document.createElement('div');tabs.className='tabs';
     var tDib=document.createElement('button');tDib.className='tab';tDib.type='button';tDib.innerHTML='<span aria-hidden="true">✏️</span> Pintar';
@@ -121,62 +127,80 @@
     tabs.appendChild(tDib);tabs.appendChild(tCol);tabs.appendChild(tCrea);tabs.appendChild(tGal);
     var wrap=document.createElement('div');wrap.className='lienzo-wrap';
     var tools=document.createElement('div');tools.className='herramientas';
+    /* Encabezado «Mundos»: banner Algodón con Cami (la guía de Crear) y el nombre de lo que se hace */
+    var cab=el('header',{clase:'mundo-cab crea-cab'});
+    var cabT=el('h1',{texto:'Pintar'}), cabS=el('p',{texto:''});
+    cab.appendChild(el('div',{clase:'mc-txt'},[cabT,cabS]));
+    var cabPj=personaje('cami','feliz',96); cabPj.classList.add('mc-pj'); cab.appendChild(cabPj);
+    _setTimeout(function(){ animarPersonaje(cabPj.querySelector('svg'),'saluda'); },300);
+    var TITULOS={dibujar:['Pintar','Pinta lo que quieras'],colorear:['Colorear','Elige un dibujo y píntalo'],crear:['Dibuja conmigo','Paso a paso, juntas'],galeria:['Mi exposición','Tus dibujos colgados']};
+    cont.appendChild(cab);
     cont.appendChild(tabs);cont.appendChild(wrap);cont.appendChild(tools);app.appendChild(cont);
 
-    function paleta(){ var pal=['#FF4D4D','#FF9F45','#FFD23F','#4CC26B','#4D8BFF','#A66CFF','#FF7EC8','#A9744F','#333333'],arr=[];
-      pal.forEach(function(hex){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.background=hex;
+    /* Barra de herramientas en secciones con título corto e ícono */
+    function grupo(ico,tit,clase){ var g=el('div',{clase:'herr-grupo '+(clase||''),attrs:{role:'group','aria-label':tit}});
+      g.appendChild(el('div',{clase:'herr-tit',html:'<span aria-hidden="true">'+ico+'</span> '+tit}));
+      var f=el('div',{clase:'herr-fila'}); g.appendChild(f); tools.appendChild(g); return f; }
+    function paleta(fila){ var pal=['#FF4D4D','#FF9F45','#FFD23F','#4CC26B','#4D8BFF','#A66CFF','#FF7EC8','#A9744F','#333333'],arr=[];
+      var nombres=['rojo','naranja','amarillo','verde','azul','morado','rosado','café','negro'];
+      var mas=el('button',{clase:'tinta tinta-mas',attrs:{'aria-label':'Más colores, abre el arcoíris','aria-pressed':'false'},html:'<span class="mas-centro"></span>'});
+      function marcarMas(){ var propio=pal.indexOf(color)<0 && color!=='#FFFFFF'; mas.classList.toggle('sel',propio); mas.setAttribute('aria-pressed',String(propio));
+        mas.querySelector('.mas-centro').style.background=propio?color:''; }
+      fila.appendChild(mas);
+      pal.forEach(function(hex,i){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.setProperty('--c',hex);
+        t.setAttribute('aria-label','Color '+nombres[i]); t.setAttribute('aria-pressed',String(hex===color));
         if(hex===color)t.classList.add('sel');
-        t.addEventListener('click',function(){color=hex;if(modo==='dibujar')grosor=ultimoGrosor;arr.forEach(function(s){s.classList.remove('sel');});t.classList.add('sel');});
-        arr.push(t);tools.appendChild(t);}); return arr; }
-    function toolBtn(html,fn){var b=document.createElement('button');b.className='toolp';b.type='button';b.innerHTML=html;b.addEventListener('click',fn);tools.appendChild(b);return b;}
+        t.addEventListener('click',function(){color=hex;if(modo==='dibujar')grosor=ultimoGrosor;arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});t.classList.add('sel');t.setAttribute('aria-pressed','true');marcarMas();});
+        arr.push(t);fila.appendChild(t);});
+      mas.addEventListener('click',function(){ sonidoTap();
+        abrirEspectro({color:color,alElegir:function(hex){ color=hex; if(modo==='dibujar')grosor=ultimoGrosor; arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');}); marcarMas(); }}); });
+      marcarMas(); arr.marcar=marcarMas; return arr; }
+    function toolBtn(html,fn,padre){var b=document.createElement('button');b.className='toolp';b.type='button';b.innerHTML=html;b.addEventListener('click',fn);(padre||tools).appendChild(b);return b;}
     /* Acciones que borran: piden un segundo toque (el botón tiembla y avisa). */
-    function toolBtnDoble(html,fn){ var armado=false, b=toolBtn(html,function(){
+    function toolBtnDoble(html,fn,padre){ var armado=false, b=toolBtn(html,function(){
       if(!armado){ armado=true; b.classList.add('armado'); animarTap(b,'mal',450); hablar('¿Borrar todo? Toca otra vez'); _setTimeout(function(){ armado=false; b.classList.remove('armado'); },3000); return; }
-      armado=false; b.classList.remove('armado'); fn(); }); return b; }
-    function limpiarBanner(){ var b=cont.querySelector('.crea-banner'); if(b) b.remove(); }
+      armado=false; b.classList.remove('armado'); fn(); },padre); return b; }
+    function limpiarBanner(){ var b=cont.querySelector('.crea-banner'); if(b) b.remove(); colorearCerrar(cont); }
+    function entrar(m){ modo=m; _crea.modo=m; _crea.dib=false; _crea.crear=false; instalarGuardiaCrear();
+      cont.classList.toggle('pintar-galeria',m==='galeria'); cont.setAttribute('data-modo',m);
+      var tt=TITULOS[m]||TITULOS.dibujar; cabT.textContent=tt[0]; cabS.textContent=tt[1];
+      tDib.classList.toggle('sel',m==='dibujar'); tCol.classList.toggle('sel',m==='colorear'); tCrea.classList.toggle('sel',m==='crear'); tGal.classList.toggle('sel',m==='galeria');
+      [tDib,tCol,tCrea,tGal].forEach(function(t){ t.setAttribute('aria-pressed',String(t.classList.contains('sel'))); }); 
+      var ts=tabs.querySelector('.tab.sel'); if(ts && tabs.scrollWidth>tabs.clientWidth) tabs.scrollLeft=Math.max(0,ts.offsetLeft-26); }
 
     function verDibujar(){
-      limpiarBanner();
-      modo='dibujar';tDib.classList.add('sel');tCol.classList.remove('sel');tCrea.classList.remove('sel');tGal.classList.remove('sel');
+      limpiarBanner(); entrar('dibujar');
       wrap.style.cssText='';wrap.innerHTML='';tools.innerHTML='';
       var cv=document.createElement('canvas');wrap.appendChild(cv);
-      var sw=paleta();
-      var tams=[{v:6,d:8},{v:14,d:16},{v:26,d:26}],tb=[];
+      var sw=paleta(grupo('🎨','Colores','herr-colores'));
+      var fp=grupo('🖌️','Pincel','herr-pincel');
+      var tams=[{v:6,d:8,n:'Pincel delgado'},{v:14,d:16,n:'Pincel mediano'},{v:26,d:26,n:'Pincel grueso'}],tb=[];
       tams.forEach(function(o){var b=document.createElement('button');b.className='tam';b.type='button';
         b.innerHTML='<span class="pt" style="width:'+o.d+'px;height:'+o.d+'px"></span>';
+        b.setAttribute('aria-label',o.n); b.setAttribute('aria-pressed',String(o.v===grosor));
         if(o.v===grosor)b.classList.add('sel');
-        b.addEventListener('click',function(){grosor=o.v;ultimoGrosor=o.v;tb.forEach(function(x){x.classList.remove('sel');});b.classList.add('sel');});
-        tb.push(b);tools.appendChild(b);});
-      toolBtn('<span aria-hidden="true">🧽</span><span class="solo-lector">Borrador</span>',function(){color='#FFFFFF';grosor=30;sw.forEach(function(s){s.classList.remove('sel');});});
+        b.addEventListener('click',function(){grosor=o.v;ultimoGrosor=o.v;tb.forEach(function(x){x.classList.remove('sel');x.setAttribute('aria-pressed','false');});b.classList.add('sel');b.setAttribute('aria-pressed','true');});
+        tb.push(b);fp.appendChild(b);});
+      var fh=grupo('🧰','Herramientas','herr-acciones');
+      toolBtn('<span aria-hidden="true">🧽</span><span class="solo-lector">Borrador</span>',function(){color='#FFFFFF';grosor=30;sw.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});sw.marcar();},fh);
       var ctx; function limpiar(){ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,cv.clientWidth,cv.clientHeight);}
-      toolBtnDoble(ICO_LIMPIAR,function(){limpiar();hablar('Hoja limpia');});
-      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev); }catch(e){} });
+      toolBtnDoble(ICO_LIMPIAR,function(){limpiar();_crea.dib=false;hablar('Hoja limpia');},fh);
+      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev,function(){ _crea.dib=false; }); }catch(e){} },fh);
       function iniciar(){ var w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.devicePixelRatio||1;
         if(!w||!h){setTimeout(iniciar,50);return;}
         cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.lineCap='round';ctx.lineJoin='round';limpiar();
         var dib=false,lx=0,ly=0; function pos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-        cv.addEventListener('pointerdown',function(e){dib=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}var p=pos(e);lx=p.x;ly=p.y;ctx.fillStyle=color;ctx.beginPath();ctx.arc(lx,ly,grosor/2,0,Math.PI*2);ctx.fill();});
+        cv.addEventListener('pointerdown',function(e){dib=true;_crea.dib=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}var p=pos(e);lx=p.x;ly=p.y;ctx.fillStyle=color;ctx.beginPath();ctx.arc(lx,ly,grosor/2,0,Math.PI*2);ctx.fill();});
         cv.addEventListener('pointermove',function(e){if(!dib)return;e.preventDefault();var p=pos(e);ctx.strokeStyle=color;ctx.lineWidth=grosor;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;});
         cv.addEventListener('pointerup',function(){dib=false;});cv.addEventListener('pointercancel',function(){dib=false;});cv.addEventListener('pointerleave',function(){dib=false;});
       } setTimeout(iniciar,30);
     }
 
+    /* Colorear v3 vive en 72-colorear.js (galería, pinceles mágicos, stickers, celebración). */
     function verColorear(){
-      limpiarBanner();
-      modo='colorear';tCol.classList.add('sel');tDib.classList.remove('sel');tCrea.classList.remove('sel');tGal.classList.remove('sel');
+      limpiarBanner(); entrar('colorear');
       wrap.style.cssText='';wrap.innerHTML='';tools.innerHTML='';
-      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 200 200');
-      function pintarFigura(){ svg.innerHTML=ESTILO_SVG+FIGURAS[figIdx].svg;
-        var regs=svg.querySelectorAll('.region');
-        for(var i=0;i<regs.length;i++){(function(el){ el.style.fill='#FFFFFF';
-          el.addEventListener('click',function(){el.style.fill=color;}); })(regs[i]);} }
-      pintarFigura(); wrap.appendChild(svg); paleta();
-      toolBtn('<span aria-hidden="true">🔄</span><span class="solo-lector">Otra figura</span>',function(){figIdx=(figIdx+1)%FIGURAS.length;pintarFigura();hablar('Colorea la '+FIGURAS[figIdx].name);});
-      toolBtnDoble(ICO_LIMPIAR,function(){var regs=svg.querySelectorAll('.region');for(var i=0;i<regs.length;i++)regs[i].style.fill='#FFFFFF';});
-      toolBtn(ICO_GUARDAR,function(ev){ try{ var data=new XMLSerializer().serializeToString(svg); var img=new Image();
-        img.onload=function(){var c=document.createElement('canvas');c.width=600;c.height=600;var cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,600,600);cx.drawImage(img,0,0,600,600);guardarEnExposicion(c.toDataURL('image/png'),ev);};
-        img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(data))); }catch(e){} });
-      hablar('Colorea la '+FIGURAS[figIdx].name);
+      colorearAbrir(cont);
     }
 
     var PASOS_CREAR=[
@@ -184,31 +208,31 @@
       'Ahora pon dos ojos.','Ahora una nariz.','Ahora una boca sonriendo.','¡Ya casi! Agrega el pelo.'
     ];
     function verCrear(){
-      limpiarBanner();
-      modo='crear';tCrea.classList.add('sel');tDib.classList.remove('sel');tCol.classList.remove('sel');tGal.classList.remove('sel');
+      limpiarBanner(); entrar('crear');
       wrap.style.cssText='';wrap.innerHTML='';tools.innerHTML='';
       var banner=document.createElement('div');banner.className='prompt crea-banner';
       cont.insertBefore(banner,wrap);
       var cv=document.createElement('canvas');wrap.appendChild(cv);
-      var sw=paleta();
+      paleta(grupo('🎨','Colores','herr-colores'));
       var pasoIdx=0, ctx=null;
-      function actualizarBanner(){ banner.innerHTML='<span class="sp">🔈</span><span>'+PASOS_CREAR[pasoIdx]+'</span>'; hablar(PASOS_CREAR[pasoIdx]); }
+      function actualizarBanner(){ banner.innerHTML='<span class="sp" aria-hidden="true">'+ICONO_ALTAVOZ+'</span><span class="prompt-t">'+PASOS_CREAR[pasoIdx]+'</span>'; hablar(PASOS_CREAR[pasoIdx]); }
       banner.addEventListener('click',function(){hablar(PASOS_CREAR[pasoIdx]);});
       function limpiar(){ if(ctx){ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,cv.clientWidth,cv.clientHeight);} }
+      var fh=grupo('🧰','Pasos','herr-acciones');
       var btnListo=toolBtn('<span aria-hidden="true">✅</span><span class="solo-lector">Listo, sigo</span>',function(){
         if(pasoIdx<PASOS_CREAR.length-1){ sonidoBien(); pasoIdx++; actualizarBanner(); }
         else { sonidoGane(); hablar('¡Mira tu dibujo! Qué bonito');
           if(!reduce()){ var r=btnListo.getBoundingClientRect(); chispas(r.left+r.width/2,r.top+r.height/2); }
-          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(){ desbloquear('crea_win'); }); }catch(e){}
+          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(){ desbloquear('crea_win'); }); _crea.crear=false; }catch(e){}
           btnListo.disabled=true; btnListo.style.opacity='.5';
         }
-      });
-      toolBtnDoble(ICO_LIMPIAR,function(){ pasoIdx=0; limpiar(); actualizarBanner(); btnListo.disabled=false; btnListo.style.opacity='1'; });
+      },fh);
+      toolBtnDoble(ICO_LIMPIAR,function(){ pasoIdx=0; limpiar(); _crea.crear=false; actualizarBanner(); btnListo.disabled=false; btnListo.style.opacity='1'; },fh);
       function iniciar(){ var w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.devicePixelRatio||1;
         if(!w||!h){setTimeout(iniciar,50);return;}
         cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.lineCap='round';ctx.lineJoin='round';limpiar();
         var dib=false,lx=0,ly=0,gr=14; function pos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-        cv.addEventListener('pointerdown',function(e){dib=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}var p=pos(e);lx=p.x;ly=p.y;ctx.fillStyle=color;ctx.beginPath();ctx.arc(lx,ly,gr/2,0,Math.PI*2);ctx.fill();});
+        cv.addEventListener('pointerdown',function(e){dib=true;_crea.crear=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}var p=pos(e);lx=p.x;ly=p.y;ctx.fillStyle=color;ctx.beginPath();ctx.arc(lx,ly,gr/2,0,Math.PI*2);ctx.fill();});
         cv.addEventListener('pointermove',function(e){if(!dib)return;e.preventDefault();var p=pos(e);ctx.strokeStyle=color;ctx.lineWidth=gr;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;});
         cv.addEventListener('pointerup',function(){dib=false;});cv.addEventListener('pointercancel',function(){dib=false;});cv.addEventListener('pointerleave',function(){dib=false;});
       }
@@ -216,13 +240,13 @@
     }
 
     function verGaleria(){
-      limpiarBanner();
-      modo='galeria';tGal.classList.add('sel');tDib.classList.remove('sel');tCol.classList.remove('sel');tCrea.classList.remove('sel');
+      limpiarBanner(); entrar('galeria');
       tools.innerHTML=''; wrap.innerHTML=''; wrap.style.cssText='overflow-y:auto; align-items:flex-start; justify-content:flex-start;';
       var gal=cargarGaleria().slice().reverse();
       if(gal.length===0){
         var v=document.createElement('div');v.className='galeria-vacio';v.style.width='100%';
-        v.innerHTML='<div class="vacio-ico" aria-hidden="true">🖼️</div>'; hablar('Aquí se cuelgan tus dibujos. Pinta algo y guárdalo.');
+        v.innerHTML='<div class="vacio-ico" aria-hidden="true">🖼️</div><p class="vacio-t">¡Aquí se cuelgan tus dibujos!</p>'; hablar('Aquí se cuelgan tus dibujos. Pinta algo y guárdalo.');
+        v.appendChild(el('button',{clase:'btng primario',html:'<span aria-hidden="true">🎨</span> Pintar',on:{click:function(){ sonidoTap(); irA(verDibujar); }}}));
         wrap.appendChild(v);
       }else{
         var grid=document.createElement('div');grid.className='galeria-grid';
@@ -252,20 +276,21 @@
       document.body.appendChild(ov);
     }
 
-    tDib.addEventListener('click',function(){if(modo!=='dibujar')verDibujar();});
-    tCol.addEventListener('click',function(){if(modo!=='colorear')verColorear();});
-    tCrea.addEventListener('click',function(){if(modo!=='crear')verCrear();});
-    tGal.addEventListener('click',function(){if(modo!=='galeria')verGaleria();});
+    /* Cambiar de pestaña abandona el trabajo actual: pasa por irA (pregunta si hay algo sin guardar). */
+    tDib.addEventListener('click',function(){ if(modo!=='dibujar') irA(verDibujar); });
+    tCol.addEventListener('click',function(){ if(modo!=='colorear') irA(verColorear); else irA(colGaleria); });
+    tCrea.addEventListener('click',function(){ if(modo!=='crear') irA(verCrear); });
+    tGal.addEventListener('click',function(){ if(modo!=='galeria') irA(verGaleria); });
     if(vistaInicial==='galeria') verGaleria(); else if(vistaInicial==='colorear') verColorear(); else if(vistaInicial==='crear') verCrear(); else verDibujar();
   }
   function exposicion(){ pintar('galeria'); }
 
   var ICO_GUARDAR='<span aria-hidden="true">💾</span><span class="solo-lector">Guardar en mi exposición</span>';
-  var ICO_LIMPIAR='<span aria-hidden="true">🗑️</span><span class="solo-lector">Limpiar (toca dos veces)</span>';
+  var ICO_LIMPIAR='<span aria-hidden="true">🧹</span><span class="solo-lector">Limpiar (toca dos veces)</span>';
   /* Guarda en "Mi exposición" (no descarga archivos: eso lo hace un adulto al exportar). */
-  function guardarEnExposicion(url,ev){
+  function guardarEnExposicion(url,ev,alOk){
     agregarAGaleria(url,function(ok,motivo){
-      if(ok){ sonidoBien(); if(!reduce()) chispas(ev&&ev.clientX?ev.clientX:window.innerWidth/2,ev&&ev.clientY?ev.clientY:window.innerHeight/2);
+      if(ok){ if(alOk) alOk(); sonidoBien(); if(!reduce()) chispas(ev&&ev.clientX?ev.clientX:window.innerWidth/2,ev&&ev.clientY?ev.clientY:window.innerHeight/2);
         hablar('¡Lo colgamos en tu exposición!'); reaccionCami(); }
       else { hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); }
     });

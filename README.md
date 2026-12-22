@@ -149,4 +149,4 @@ Todos los `.js` se concatenan en orden alfabético dentro de **una sola función
 
 ## Licencia y créditos
 
-Uso familiar privado. Las ilustraciones son SVG hechos a mano en el código y los emoji son los del sistema. No se copió código ni recursos de terceros. Los repositorios revisados se usaron solo como inspiración (ver `DESIGN.md`, apartado 9).
+Todos los derechos reservados (ver `LICENSE`). Privacidad: `PRIVACIDAD.md`. Las ilustraciones son SVG hechos a mano en el código y los emoji son los del sistema. No se copió código ni recursos de terceros. Los repositorios revisados se usaron solo como inspiración (ver `DESIGN.md`, apartado 9).

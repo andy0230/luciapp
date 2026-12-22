@@ -1,0 +1,30 @@
+/* Panel de voces (adultos) y tarjetas de English World. Estilo Algodón con contraste alto:
+   texto >= 4.5:1, bordes y estados >= 3:1 (colores calculados contra fondo blanco/lila claro). */
+.ajuste-fila{display:flex; flex-wrap:wrap; gap:10px; padding:12px 0;}
+.voz-bloque{margin-top:18px;}
+.voz-bloque > b{display:block; font:800 18px var(--fuente-adulto); color:var(--tinta); padding-bottom:6px; border-bottom:3px solid var(--lila);}
+.voz-lista{list-style:none; margin:12px 0 0; padding:8px; display:grid; gap:10px; max-height:420px; overflow:auto; -webkit-overflow-scrolling:touch; border:2px solid #7C72B4; border-radius:20px; background:var(--crema);}
+.voz-fila{display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:12px 14px; background:#fff; border:2px solid #8A80B8; border-radius:16px; box-shadow:var(--clay-s); font:500 15px var(--fuente-adulto); color:var(--tinta);}
+.voz-fila.sel{background:#EEE9FB; border-color:var(--lila); border-left-width:8px;}
+.voz-datos{flex:1 1 230px; min-width:0;}
+.voz-datos b{display:block; font:800 17px/1.25 var(--fuente-adulto); color:var(--tinta); overflow-wrap:anywhere;}
+.voz-tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+.voz-tag{font:700 12.5px var(--fuente-adulto); padding:3px 10px; border-radius:999px; background:#ECE8F4; color:#3A3552; border:1px solid #8A80B8;}
+.voz-tag.cal-premium,.voz-tag.cal-natural{background:#D6F1E2; color:#0F4A2B; border-color:#2E8B57;}
+.voz-tag.cal-mejorada{background:#DCE9FB; color:#17407A; border-color:#3F74AA;}
+.voz-tag.cal-estandar{background:#F1EEF7; color:#4A4358;}
+.voz-tag.g-mujer{background:#FBE0E8; color:#7E1D3E; border-color:#B4523F;}
+.voz-tag.g-hombre{background:#DCE9FB; color:#17407A; border-color:#3F74AA;}
+.voz-tag.red{background:#FFEDB8; color:#6B4700; border-color:#9A6C12;}
+.voz-tag.en-uso{background:#2E2A4A; color:#fff; border-color:#2E2A4A;}
+.voz-fila .btn-adulto{min-height:48px; padding:8px 16px; font-weight:700; color:var(--tinta);}
+.voz-fila .voz-play{background:var(--lila); color:#fff;}
+.voz-fila .voz-fav{border:2px solid #7C72B4; background:#fff;}
+.voz-fila .voz-fav.primario{background:#FFEDB8; color:#6B4700; border-color:#9A6C12;}
+.voz-fila .btn-adulto:focus-visible,.ajuste-fila .btn-adulto:focus-visible{outline:3px solid var(--lila); outline-offset:2px;}
+.aviso-voz{margin:14px 0; padding:14px 16px; border-radius:18px; background:#FFF1CC; border:2px solid #9A6C12; font:500 15px/1.5 var(--fuente-adulto); color:#4A3200;} .aviso-voz b{font-size:16px;} .aviso-voz p{margin:6px 0 0;}
+
+/* English World: palabra y traducción grandes y con alto contraste */
+.en-palabra{font-size:clamp(56px,10vw,104px); color:#0F4A33; font-weight:900; letter-spacing:.01em;}
+.en-es{font-size:clamp(24px,3.2vw,34px); font-weight:800; color:var(--tinta);}
+.en-frase{color:var(--tinta);} .en-apoyo{color:#46399A; font-weight:700;}

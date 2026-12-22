@@ -1,0 +1,9 @@
+/* ---------- ILUSTRACIONES PROPIAS (SVG, estilo plastilina Algodón) ----------
+   Se cargan como <img class="e3d" src="data:image/svg+xml…"> por el mismo mecanismo que las imágenes 3D
+   (js/06-render3d.js busca primero en SVG_PROPIOS). Los iconos de interfaz (botones, pestañas, pastillas,
+   títulos de panel) miden al menos 28 px aunque el texto de la etiqueta sea más pequeño. */
+.tab img.e3d, .col-sec-t img.e3d, .herr-tit img.e3d, .voz-play img.e3d, .menu-sec img.e3d, .cambiar-pj img.e3d, .link-adulto img.e3d,
+.btn-adulto img.e3d, .btng img.e3d, .en-chip img.e3d, .modo-exp img.e3d, .toolp img.e3d{
+  height:max(28px,1.3em); vertical-align:-0.42em; margin:0 .08em;
+}
+.btn-adulto img.e3d, .link-adulto img.e3d, .menu-sec img.e3d{ vertical-align:-0.5em; }

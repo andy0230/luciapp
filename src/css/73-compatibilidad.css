@@ -1,0 +1,9 @@
+/* Compatibilidad móvil (iPad/Android): sin rebote que interrumpa el dibujo, sin zoom al escribir. */
+html,body{overscroll-behavior:none;}
+.overlay,.menu-panel,.hoja-panel{overscroll-behavior:contain;}
+input,textarea,select{font-size:16px;}   /* especificidad mínima: las reglas con clase pueden poner más grande, nunca menos */
+/* Estrella vacía del dock: más contraste (decorativa, pero legible) */
+.binf-stk.vacio{color:#5A46C8;}
+/* Táctil: los avisos no deben quedar encima de «Empezar a jugar» / «Abrir panel completo» ni robar el toque. */
+.aviso-toast{pointer-events:none;}
+body.modo-papas .aviso-toast{bottom:calc(160px + env(safe-area-inset-bottom));}

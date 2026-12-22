@@ -17,6 +17,7 @@
  *  - Sin dependencias: solo Node ≥ 18.
  */
 import { readFileSync, writeFileSync, readdirSync, watch } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,9 +39,10 @@ function construir() {
   const js = leerCarpeta('js', '.js');
   if (js.includes('</script')) throw new Error('El JS no puede contener la secuencia </script');
   const version = JSON.parse(readFileSync(join(raiz, 'package.json'), 'utf8')).version;
-  const salida = plantilla
-    .replace('/*@@CSS@@*/', () => css)
-    .replace('/*@@JS@@*/', () => `(function(){\n"use strict";\nvar VERSION_APP=${JSON.stringify(version)};\n${js}\n})();`);
+  const bloqueJS = `(function(){\n"use strict";\nvar VERSION_APP=${JSON.stringify(version)};\n${js}\n})();`;
+  const textoScript = '\n' + bloqueJS + '\n';
+  const hash = createHash('sha256').update(textoScript, 'utf8').digest('base64');
+  const salida = plantilla.replace('/*@@CSS@@*/', () => css).replace('@@CSP_SCRIPT_HASH@@', () => hash).replace('/*@@JS@@*/', () => bloqueJS);
   writeFileSync(join(raiz, 'index.html'), salida);
   const kb = (Buffer.byteLength(salida) / 1024).toFixed(0);
   console.log(`✓ index.html generado (${kb} KB, v${version})`);

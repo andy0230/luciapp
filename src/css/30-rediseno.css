@@ -371,3 +371,64 @@ body.modo-papas .pastilla{box-shadow:none; border:1px solid #CFC8BD; background:
 }
 
 .zona-juego{display:flex; flex-direction:column; align-items:center; width:100%; gap:8px;}
+
+/* Descubrir: formas de explorar */
+.modos-explorar{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:4px 0 16px;}
+.modo-exp{display:inline-flex; align-items:center; gap:10px; min-height:64px; padding:8px 20px 8px 12px; border:var(--borde); border-radius:999px; background:var(--blanco); box-shadow:var(--sombra-s); font:800 19px var(--fuente-t); color:var(--tinta); cursor:pointer;}
+.modo-exp span:first-child{font-size:30px;}
+.modo-exp:active{transform:translateY(3px); box-shadow:0 0 0 var(--tinta);}
+.modo-exp.activo{background:var(--mundo-c); box-shadow:0 0 0 4px var(--mundo), var(--sombra-s);}
+.card.foco-tour{transform:scale(1.06); box-shadow:0 0 0 6px var(--cielo), var(--sombra);}
+
+/* ---------- correcciones QA v2.1 ---------- */
+.tab{min-height:64px;}
+.chip-soporte{min-height:64px;}
+.act.destacada{display:grid; grid-template-columns:auto 1fr; grid-auto-rows:auto; align-items:center; column-gap:22px; row-gap:8px; text-align:left;}
+.act.destacada .act-ico{grid-row:1 / span 3;}
+.act.destacada .act-t,.act.destacada .act-es,.act.destacada .progreso-barra{grid-column:2; justify-self:start;}
+.act.destacada .progreso-barra{width:100%;}
+@media (max-width:1000px) and (min-width:641px){
+  .mundo{min-height:200px;} .mundo .m-ilu{min-height:118px;} .mundo .m-ilu svg{max-width:220px;}
+  .home{gap:18px;}
+}
+@media (max-width:640px){
+  .tabs-adulto{flex-wrap:wrap; overflow:visible; border-bottom:none; gap:6px;}
+  .tab-a{border:1px solid #DDD6CC; border-radius:999px; min-height:44px; padding:8px 14px;}
+  .tab-a.sel{background:#2D2638; color:#fff; border-color:#2D2638;}
+  .opciones{display:flex; flex-wrap:wrap; justify-content:center;}
+  .opciones .card{width:calc(50% - 7px); max-width:220px;}
+  .en-visor{padding:0 6px;}
+  .herramientas{gap:8px;}
+}
+
+.sel-voz{min-height:48px; border-radius:12px; border:1px solid #CFC8BD; padding:8px 12px; font:500 15px var(--fuente-adulto); background:#fff; color:#1F1B26; width:100%;}
+.ayuda-voz{margin-top:12px; font:500 14px var(--fuente-adulto);} .ayuda-voz summary{font-weight:700; cursor:pointer; min-height:44px; display:flex; align-items:center;}
+.padres .campo{margin:6px 0 10px;}
+
+/* ---------- personajes de perfil (de ¡A Girar!) ---------- */
+.av-pj{display:inline-grid; place-items:center; border-radius:50%; overflow:hidden; width:1em; height:1em; flex:0 0 auto;}
+.av-pj svg{width:100%; height:100%; display:block;}
+.av-pj.av-emoji{background:var(--sol-c);}
+.perfilcard .pav.av-pj{width:132px; height:132px; font-size:74px; box-shadow:inset 0 -6px 0 rgba(0,0,0,.06);}
+.perfil-celda{display:flex; flex-direction:column; align-items:center; gap:10px;}
+.cambiar-pj{min-height:52px; padding:8px 18px; border:none; border-radius:999px; background:rgba(255,255,255,.75); box-shadow:var(--sombra-papel); font:800 17px var(--fuente-t); color:var(--tinta2); cursor:pointer;}
+.binf-av .av-pj{width:60px; height:60px; font-size:36px;}
+.binf-av{overflow:hidden; padding:0;}
+.pf-av.av-pj{width:52px; height:52px; font-size:30px;}
+.form-pj{display:flex; align-items:center; gap:16px; margin:6px 0 12px;}
+.pav-grande{width:110px; height:110px; font-size:60px;}
+.hoja-pj{align-items:flex-end; padding:0;}
+.hoja-panel{background:var(--blanco); width:min(980px,100%); max-height:88vh; overflow:auto; border-radius:32px 32px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -20px 50px rgba(45,38,56,.25); animation:subeHoja .35s var(--ease-suave);}
+@keyframes subeHoja{from{transform:translateY(40px); opacity:0;}}
+.hoja-cab{display:flex; align-items:center; gap:16px;}
+.hoja-cab h3{flex:1; margin:0; font:800 clamp(22px,3vw,30px) var(--fuente-t);}
+.hoja-tabs{display:flex; gap:10px; flex-wrap:wrap; margin:14px 0;}
+.hoja-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:12px;}
+.hoja-op{aspect-ratio:1; border:none; border-radius:50%; padding:6px; cursor:pointer; box-shadow:var(--sombra-papel); transition:transform var(--dur-tap);}
+.hoja-op svg{width:100%; height:100%;}
+.hoja-op.sel{box-shadow:0 0 0 5px var(--uva), var(--sombra-papel); transform:scale(1.05);}
+.hoja-op:active{transform:scale(.94);}
+@media (max-width:640px){ .perfilcard .pav.av-pj{width:84px; height:84px;} .hoja-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));} .cambiar-pj{font-size:15px; padding:6px 12px;} }
+
+#btnPapas{display:none; opacity:.8;}
+body[data-mundo="inicio"] #btnPapas, body[data-mundo="perfiles"] #btnPapas{display:grid;}

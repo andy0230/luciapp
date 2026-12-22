@@ -1,0 +1,161 @@
+/* =====================================================================
+   MODO NOCHE — «Algodón» de noche: índigo suave, luna y estrellas que titilan muy despacio.
+   Contraste: texto claro (#F5F3FF / #DAD6F7) sobre índigo oscuro ≥ 7:1; controles ≥ 64 px
+   con borde visible y estado seleccionado claro. Movimiento lento (solo opacity/transform);
+   con «reducir movimiento» no se anima nada.
+   ===================================================================== */
+body[data-mundo="noche"]{--mundo:#5B54C8; --mundo-c:#2B2766; --noche-txt:#F5F3FF; --noche-sub:#DAD6F7; --noche-oro:#FFE9A8;
+  color:var(--noche-txt); background-color:#1A1A44;
+  background-image:linear-gradient(180deg,#1A1A44 0%,#24215A 55%,#2B2766 100%); background-attachment:fixed;}
+html:has(body[data-mundo="noche"]){background:#1A1A44;}
+body[data-mundo="noche"] .barra{background:linear-gradient(rgba(26,26,68,.92) 40%, rgba(26,26,68,0));}
+body[data-mundo="noche"] .pastilla{background:linear-gradient(145deg,#4B4590,#383377); color:#fff; border:2px solid rgba(255,255,255,.32); box-shadow:0 8px 16px -8px rgba(0,0,12,.6);}
+body[data-mundo="noche"] #btnSon.apagado{background:#2B2766; color:#DAD6F7;}
+body[data-mundo="noche"] #btnIdioma .idioma-txt{color:#fff;}
+
+/* ---------- cielo ---------- */
+.noche-cielo{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; display:none;}
+body[data-mundo="noche"] .noche-cielo{display:block;}
+.nc-luna{position:absolute; top:calc(11% + env(safe-area-inset-top)); right:9%; width:clamp(64px,13vmin,120px); aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#FFFDF2 0,#FFF1BD 58%,#F2DC92 100%); box-shadow:0 0 50px 10px rgba(255,238,170,.22);}
+.nc-luna::before{content:''; position:absolute; left:22%; top:55%; width:22%; height:22%; border-radius:50%; background:rgba(214,190,110,.35); box-shadow:34px -22px 0 -2px rgba(214,190,110,.28);}
+.nc-luna::after{content:''; position:absolute; inset:-34%; border-radius:50%; background:radial-gradient(circle,rgba(255,238,170,.22),transparent 68%); animation:nocheLatido 9s ease-in-out infinite;}
+.nc-est{position:absolute; width:4px; height:4px; border-radius:50%; background:#FFF6D6; opacity:.35; animation:nocheTitila 9s ease-in-out infinite;}
+.nc-est.g{width:6px; height:6px; box-shadow:0 0 8px 2px rgba(255,246,214,.5);}
+@keyframes nocheTitila{0%,100%{opacity:.3;} 50%{opacity:.95;}}
+@keyframes nocheLatido{0%,100%{opacity:.6; transform:scale(1);} 50%{opacity:1; transform:scale(1.08);}}
+
+/* ---------- contenedor ---------- */
+.noche{position:relative; width:100%; max-width:920px; margin:0 auto; padding:calc(8px + env(safe-area-inset-top)) 6px 28px; display:flex; flex-direction:column; align-items:center; gap:16px; color:var(--noche-txt);}
+.noche-titulo{color:var(--noche-txt); text-shadow:0 2px 14px rgba(0,0,20,.45); margin:0;}
+.noche-luna-chica{font-size:clamp(56px,10vh,84px); line-height:1; filter:drop-shadow(0 0 18px rgba(255,238,170,.35));}
+
+/* ---------- menú: 3 opciones grandes ---------- */
+.noche-ops{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; width:100%;}
+.noche-op,.noche-cuento{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:176px; padding:14px 10px; cursor:pointer;
+  border:2px solid rgba(255,255,255,.3); border-radius:var(--r-xl); color:#fff; background:linear-gradient(160deg,#544DA3,#3B3680);
+  box-shadow:0 16px 28px -14px rgba(0,0,14,.7), inset 3px 4px 8px rgba(255,255,255,.14), inset -4px -6px 10px rgba(0,0,20,.25);
+  animation:entraCarta .6s var(--resorte) both; transition:transform .4s var(--resorte), box-shadow .3s, border-color .2s;}
+.noche-op:active,.noche-cuento:active{transform:scale(.96); box-shadow:inset 4px 6px 14px rgba(0,0,20,.35);}
+@media (hover:hover){ .noche-op:hover,.noche-cuento:hover{border-color:var(--noche-oro);} }
+.noche-op:focus-visible,.noche-cuento:focus-visible,.noche-chip:focus-visible,.noche-flecha:focus-visible,.noche-sw:focus-visible,.noche-play:focus-visible,.noche-btn:focus-visible{outline:4px solid var(--noche-oro); outline-offset:3px;}
+.no-ico{font-size:64px; line-height:1;}
+.no-txt{font:900 clamp(20px,2.6vw,26px)/1.1 var(--fuente-t); text-align:center;}
+.noche-cuentos{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; width:100%;}
+.noche-cuento{min-height:160px;}
+.nq-ilu{font-size:52px; line-height:1;}
+.nq-t{font:900 clamp(19px,2.2vw,23px)/1.15 var(--fuente-t); text-align:center;}
+
+/* ---------- temporizador de sueño ---------- */
+.noche-sueno{display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; margin-top:6px; padding:14px 12px 12px; border-radius:28px; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.16);}
+.noche-sueno-t{font:800 20px var(--fuente-t); color:var(--noche-sub);}
+.noche-chips{display:flex; gap:12px; flex-wrap:wrap; justify-content:center;}
+.noche-chip{min-width:104px; min-height:64px; padding:8px 20px; border-radius:999px; font:900 22px var(--fuente-t); color:var(--noche-txt); cursor:pointer;
+  background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.42); transition:transform .3s var(--resorte), background .2s;}
+.noche-chip:active{transform:scale(.95);}
+.noche-chip.sel{background:var(--noche-oro); color:#2A2560; border-color:var(--noche-oro); box-shadow:0 0 0 4px rgba(255,233,168,.28);}
+.noche-resta{font:700 18px var(--fuente-t); color:var(--noche-sub); min-height:24px;}
+
+/* ---------- lector de cuentos ---------- */
+.noche-lector{gap:14px;}
+.noche-cuento-t{font:800 20px var(--fuente-t); color:var(--noche-sub); text-align:center;}
+.noche-ilu{font-size:clamp(88px,19vh,168px); line-height:1.05; min-height:1.15em; text-align:center; letter-spacing:.04em; filter:drop-shadow(0 8px 18px rgba(0,0,20,.4));}
+.noche-ilu.entra,.noche-texto.entra{animation:nocheEntra .7s ease both;}
+@keyframes nocheEntra{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+.noche-texto{width:100%; max-width:760px; padding:22px 24px; border-radius:32px; background:rgba(255,255,255,.09); border:2px solid rgba(255,255,255,.2);
+  font:700 clamp(25px,3.3vw,36px)/1.5 var(--fuente-t); color:var(--noche-txt); text-align:center; min-height:5.4em; display:flex; align-items:center; justify-content:center;}
+.noche-puntos{display:flex; gap:10px; justify-content:center;}
+.noche-puntos i{width:14px; height:14px; border-radius:50%; background:rgba(255,255,255,.22); border:2px solid rgba(255,255,255,.55);}
+.noche-puntos i.hecho{background:rgba(255,233,168,.55); border-color:rgba(255,233,168,.8);}
+.noche-puntos i.on{background:var(--noche-oro); border-color:var(--noche-oro); transform:scale(1.2);}
+.noche-ctl{display:flex; gap:22px; align-items:center; justify-content:center;}
+.noche-flecha{width:84px; height:84px; border-radius:50%; display:grid; place-items:center; cursor:pointer; color:#fff; padding:0;
+  background:linear-gradient(160deg,#5A53AB,#3E3984); border:2px solid rgba(255,255,255,.4); box-shadow:0 12px 22px -12px rgba(0,0,14,.7), inset 3px 4px 8px rgba(255,255,255,.14); transition:transform .35s var(--resorte);}
+.noche-flecha svg{width:38px; height:38px;}
+.noche-flecha.oir{width:72px; height:72px; background:linear-gradient(160deg,#4A478F,#34306F);}
+.noche-flecha:active{transform:scale(.92);}
+.noche-flecha:disabled{opacity:.5;}
+.noche-sw{display:flex; align-items:center; gap:14px; min-height:64px; padding:6px 22px 6px 12px; border-radius:999px; cursor:pointer; color:var(--noche-txt);
+  background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.4); font:800 21px var(--fuente-t);}
+.sw-pista{position:relative; width:64px; height:36px; border-radius:999px; background:rgba(255,255,255,.18); border:2px solid rgba(255,255,255,.6); transition:background .25s;}
+.sw-bola{position:absolute; left:3px; top:3px; width:26px; height:26px; border-radius:50%; background:#fff; transition:transform .3s var(--resorte);}
+.noche-sw[aria-checked="true"] .sw-pista{background:var(--noche-oro); border-color:var(--noche-oro);}
+.noche-sw[aria-checked="true"] .sw-bola{transform:translateX(28px); background:#2A2560;}
+
+/* ---------- botones de acción ---------- */
+.noche-fila{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:8px;}
+.noche-btn{display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:64px; min-width:160px; padding:10px 28px; border-radius:999px; cursor:pointer;
+  font:900 22px var(--fuente-t); color:#2A2560; background:var(--noche-oro); border:2px solid var(--noche-oro); box-shadow:0 10px 20px -10px rgba(0,0,14,.7); transition:transform .3s var(--resorte);}
+.noche-btn.sec{background:rgba(255,255,255,.1); color:var(--noche-txt); border-color:rgba(255,255,255,.5);}
+.noche-btn:active{transform:scale(.95);}
+
+/* ---------- fin del cuento ---------- */
+.noche-lector.fin{justify-content:center; min-height:60vh;}
+.noche-fin-luna{font-size:clamp(96px,22vh,160px); line-height:1; filter:drop-shadow(0 0 26px rgba(255,238,170,.4));}
+.noche-fin-t{font:900 clamp(40px,6vw,60px) var(--fuente-t); margin:0; color:var(--noche-txt);}
+.noche-fin-s{font:800 clamp(24px,3vw,32px) var(--fuente-t); margin:0; color:var(--noche-sub);}
+
+/* ---------- música ---------- */
+.noche-musica-luna{position:relative; width:clamp(170px,32vmin,260px); aspect-ratio:1; border-radius:50%; margin:6px 0;
+  background:radial-gradient(circle at 36% 32%,#FFFDF2 0,#FFF1BD 58%,#F2DC92 100%); box-shadow:0 0 70px 14px rgba(255,238,170,.25);}
+.noche-musica-luna.suena{animation:nocheLuz 8s ease-in-out infinite;}
+.nm-nota{position:absolute; font-size:34px; opacity:0;}
+.nm-nota.n1{left:-14%; top:18%;} .nm-nota.n2{right:-12%; top:46%;}
+.noche-musica-luna.suena .nm-nota{animation:nocheNota 7s ease-in-out infinite;}
+.noche-musica-luna.suena .nm-nota.n2{animation-delay:-3.5s;}
+@keyframes nocheLuz{0%,100%{transform:scale(1);} 50%{transform:scale(1.04);}}
+@keyframes nocheNota{0%{opacity:0; transform:translateY(14px);} 30%,60%{opacity:.9;} 100%{opacity:0; transform:translateY(-30px);}}
+.noche-play{width:96px; height:96px; border-radius:50%; display:grid; place-items:center; cursor:pointer; color:#2A2560; padding:0;
+  background:var(--noche-oro); border:2px solid var(--noche-oro); box-shadow:0 14px 26px -12px rgba(0,0,14,.7); transition:transform .35s var(--resorte);}
+.noche-play svg{width:44px; height:44px;}
+.noche-play:active{transform:scale(.93);}
+.noche-estado{font:800 22px var(--fuente-t); color:var(--noche-sub); min-height:30px;}
+.noche-aviso{margin:0; max-width:560px; text-align:center; font:700 19px/1.4 var(--fuente-t); color:var(--noche-sub);}
+.noche-aviso[hidden]{display:none;}
+
+/* ---------- respiración ---------- */
+.noche-respira{gap:18px;}
+.noche-resp-luna{position:relative; width:min(62vw,320px); aspect-ratio:1; display:grid; place-items:center; margin:8px 0;}
+.rl-disco{position:absolute; inset:0; border-radius:50%; transform:scale(.6); transform-origin:center;
+  background:radial-gradient(circle at 36% 32%,#FFFDF2 0,#FFF1BD 58%,#F2DC92 100%); box-shadow:0 0 50px 8px rgba(255,238,170,.28);}
+.rl-halo{position:absolute; inset:-14%; border-radius:50%; background:radial-gradient(circle,rgba(255,238,170,.3),transparent 68%); opacity:.45;}
+.noche-resp-luna.inhala .rl-disco{transform:scale(1); transition:transform 4.5s cubic-bezier(.45,0,.55,1);}
+.noche-resp-luna.exhala .rl-disco{transform:scale(.6); transition:transform 6s cubic-bezier(.45,0,.55,1);}
+.noche-resp-luna.inhala .rl-halo{opacity:1; transition:opacity 4.5s ease-in-out;}
+.noche-resp-luna.exhala .rl-halo{opacity:.4; transition:opacity 6s ease-in-out;}
+.noche-resp-txt{font:900 clamp(28px,4.4vw,40px) var(--fuente-t); color:var(--noche-txt); text-align:center; min-height:1.3em; text-shadow:0 2px 12px rgba(0,0,20,.5);}
+
+/* ---------- fin del temporizador: pantalla atenuada ---------- */
+.noche-apagon{position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:24px; text-align:center;
+  background:#06061A; color:#E4E1FA; animation:nocheApaga 2.2s ease both;}
+.noche-apagon .na-ico{font-size:clamp(80px,18vh,130px); line-height:1; opacity:.75;}
+.noche-apagon h2{margin:0; font:900 clamp(34px,5vw,52px) var(--fuente-t); color:#E4E1FA;}
+.noche-apagon .noche-btn{background:rgba(255,255,255,.12); color:#F5F3FF; border-color:rgba(255,255,255,.55); box-shadow:none;}
+@keyframes nocheApaga{from{opacity:0;} to{opacity:1;}}
+
+/* ---------- pantallas estrechas ---------- */
+@media (max-width:640px){
+  .noche-ops{grid-template-columns:1fr; gap:12px;}
+  .noche-op{flex-direction:row; justify-content:flex-start; min-height:92px; padding:10px 20px; gap:18px;}
+  .no-ico{font-size:52px;}
+  .no-txt{text-align:left; font-size:22px;}
+  .noche-cuentos{grid-template-columns:1fr 1fr; gap:12px;}
+  .noche-cuento{min-height:140px;}
+  .noche-chip{min-width:92px; padding:8px 14px;}
+  .noche-texto{padding:16px 16px; font-size:24px;}
+  .nc-luna{right:6%; top:calc(86px + env(safe-area-inset-top));}
+}
+@media (max-height:520px){
+  .noche-ilu{font-size:64px;} .noche-texto{min-height:0;} .noche-resp-luna{width:min(34vh,220px);}
+}
+
+/* ---------- reducir movimiento: sin animaciones; la luna cambia de brillo, no de tamaño ---------- */
+@media (prefers-reduced-motion: reduce){
+  .nc-est,.nc-luna::after,.noche-musica-luna.suena,.noche-musica-luna.suena .nm-nota,.noche-op,.noche-cuento,.noche-ilu.entra,.noche-texto.entra{animation:none!important;}
+  .nc-est{opacity:.7;}
+  .nm-nota{display:none;}
+  .rl-disco,.noche-resp-luna.inhala .rl-disco,.noche-resp-luna.exhala .rl-disco{transform:scale(.85)!important; transition:none!important;}
+  .noche-resp-luna.inhala .rl-halo{transition:opacity 4.5s linear;}
+  .noche-resp-luna.exhala .rl-halo{transition:opacity 6s linear;}
+  .noche-apagon{animation:none;}
+}
