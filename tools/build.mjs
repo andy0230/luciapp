@@ -33,6 +33,16 @@ function leerCarpeta(sub, ext) {
     .join('\n');
 }
 
+/* La caché del service worker cambia sola con cada versión o cambio de index.html. */
+function estamparSW(nombre) {
+  const ruta = join(raiz, 'sw.js');
+  const antes = readFileSync(ruta, 'utf8');
+  const patron = /^const VERSION = '[^']*';$/m;
+  if (!patron.test(antes)) throw new Error('sw.js: no encuentro la línea const VERSION');
+  const despues = antes.replace(patron, () => `const VERSION = '${nombre}';`);
+  if (despues !== antes) writeFileSync(ruta, despues);
+}
+
 function construir() {
   const plantilla = readFileSync(join(src, 'index.html'), 'utf8');
   const css = leerCarpeta('css', '.css');
@@ -44,6 +54,8 @@ function construir() {
   const hash = createHash('sha256').update(textoScript, 'utf8').digest('base64');
   const salida = plantilla.replace('/*@@CSS@@*/', () => css).replace('@@CSP_SCRIPT_HASH@@', () => hash).replace('/*@@JS@@*/', () => bloqueJS);
   writeFileSync(join(raiz, 'index.html'), salida);
+  const huella = createHash('sha256').update(salida, 'utf8').digest('hex').slice(0, 8);
+  estamparSW(`lucia-v${version}-${huella}`);
   const kb = (Buffer.byteLength(salida) / 1024).toFixed(0);
   console.log(`✓ index.html generado (${kb} KB, v${version})`);
 }

@@ -1,6 +1,6 @@
 {
   "name": "lucia-aprende-jugando",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Lucía — Aprende Jugando: app educativa offline para niños de 3 años (PWA, sin dependencias).",
   "type": "module",
@@ -8,7 +8,7 @@
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs --watch",
     "serve": "python3 -m http.server 8080",
-    "test": "node tools/build.mjs && node tests/e2e.mjs"
+    "test": "node tools/build.mjs && node tests/humo.mjs"
   },
   "license": "UNLICENSED"
 }

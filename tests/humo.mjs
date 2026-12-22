@@ -1,0 +1,113 @@
+/* Prueba de humo: abre cada sección y cada uno de los 17 juegos sin errores de página.
+   node tools/build.mjs && node tests/humo.mjs */
+import { abrirApp, pasarPin, abrirSeccion, tocarActividad, teclearPin } from './base.mjs';
+
+const DESTACADOS = ['Escondidas', 'Dale de comer', '¡A vestirse!', 'Baño de burbujas', 'Memoria', 'Música'];
+const MAS = ['Busca el animal', 'Burbujas', 'Contar', 'Encaja la forma', 'Rompecabezas', '¿Dónde va?',
+  '¿Cómo se siente?', 'Ordena la historia', '¿Qué sigue?', 'Igual o diferente', 'Sigue la instrucción'];
+
+const inicioT = Date.now();
+const { pagina, errores, cerrar } = await abrirApp();
+const fallos = [];
+let hechas = 0;
+
+async function paso(nombre, fn) {
+  const antes = errores.length;
+  try {
+    await fn();
+    await pagina.waitForTimeout(400);
+    if (errores.length > antes) throw new Error(errores.slice(antes).join(' | '));
+    hechas++;
+    console.log('  ✓ ' + nombre);
+  } catch (e) {
+    fallos.push(nombre);
+    console.log('  ✗ ' + nombre + ' — ' + e.message.split('\n')[0]);
+  }
+}
+const ver = (sel) => pagina.locator(sel).first().waitFor();
+
+try {
+  await paso('PIN, primer jugador e Inicio', () => pasarPin(pagina));
+
+  await paso('Descubrir', async () => { await abrirSeccion(pagina, 'descubrir'); await ver('#app .actividades'); });
+  const temas = await pagina.locator('#app button.act').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label')));
+  for (const t of temas) {
+    await paso('Descubrir › ' + t, async () => {
+      await abrirSeccion(pagina, 'descubrir');
+      await tocarActividad(pagina, t);
+      await pagina.locator('#app .actividades').waitFor({ state: 'detached' });
+      await ver('#app button');
+    });
+  }
+
+  await paso('Jugar', async () => { await abrirSeccion(pagina, 'jugar'); await ver('#app .jugar-menu'); });
+  await paso('Jugar › Camino de retos', async () => {
+    await tocarActividad(pagina, 'Camino de retos');
+    await pagina.locator('#app .jugar-menu').waitFor({ state: 'detached' });
+    await ver('#app button');
+  });
+  for (const [lista, mas] of [[DESTACADOS, false], [MAS, true]]) {
+    for (const juego of lista) {
+      await paso('Juego › ' + juego, async () => {
+        await abrirSeccion(pagina, 'jugar');
+        if (mas) await tocarActividad(pagina, 'Más juegos');
+        await tocarActividad(pagina, juego);
+        await ver('#app .intro-juego');
+        await pagina.locator('#app .intro-go').tap();
+        await pagina.locator('#app .intro-juego').waitFor({ state: 'detached' });
+        await ver('.hud.visible');
+        await ver('#app button, #app canvas');
+      });
+    }
+  }
+
+  const CREAR = [['Pintar', '#app .pintar canvas'], ['Colorear', '#app .pintar[data-modo="colorear"]'],
+    ['Dibuja conmigo', '#app .crea-banner'], ['Trazar', '#app canvas'], ['Mi exposición', '#app .pintar-galeria']];
+  for (const [nombre, señal] of CREAR) {
+    await paso('Crear › ' + nombre, async () => {
+      await abrirSeccion(pagina, 'crear');
+      await tocarActividad(pagina, nombre);
+      await ver(señal);
+    });
+  }
+
+  await paso('English', async () => { await abrirSeccion(pagina, 'ingles'); await ver('#app .en-menu'); });
+  const secciones = await pagina.locator('#app .en-menu button.act').evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label')));
+  for (const s of secciones) {
+    await paso('English › ' + s, async () => {
+      await abrirSeccion(pagina, 'ingles');
+      await tocarActividad(pagina, s);
+      await pagina.locator('#app .en-menu').waitFor({ state: 'detached' });
+      await ver('#app button');
+    });
+  }
+
+  await paso('Mi colección', async () => { await abrirSeccion(pagina, 'coleccion'); await ver('#app *'); });
+  for (const [i, nombre] of ['Un cuento', 'Música suave', 'Respira con la luna'].entries()) {
+    await paso('Buenas noches › ' + nombre, async () => {
+      await abrirSeccion(pagina, 'inicio');
+      await abrirSeccion(pagina, 'noche');
+      await pagina.locator('#app .noche-op').nth(i).tap();
+      await pagina.locator('#app .noche-menu').waitFor({ state: 'detached' });
+    });
+  }
+
+  await paso('Papás › panel', async () => {
+    await pagina.reload();
+    await teclearPin(pagina);
+    await pagina.getByRole('button', { name: 'Abrir panel completo' }).tap();
+    await pagina.locator('#ipEmpezar').waitFor({ state: 'detached' });
+    await ver('#app button');
+  });
+  const pestañas = await pagina.locator('#app .tabs-adulto .tab-a').count();
+  for (let i = 0; i < pestañas; i++) {
+    const b = pagina.locator('#app .tabs-adulto .tab-a').nth(i);
+    await paso('Papás › ' + (await b.innerText()).trim(), () => b.tap());
+  }
+} finally {
+  await cerrar();
+}
+
+const seg = ((Date.now() - inicioT) / 1000).toFixed(0);
+console.log(`\n${hechas} pasos bien, ${fallos.length} con fallo, ${errores.length} errores de página o consola, ${seg} s`);
+process.exit(fallos.length || errores.length ? 1 : 0);
