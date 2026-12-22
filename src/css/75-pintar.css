@@ -189,3 +189,66 @@ body.lienzo-libre #app > .pintar{flex:1; align-self:stretch; width:100%; max-wid
 .col-medias svg{position:static; width:20px; height:34px; aspect-ratio:auto;}
 .col-mini .col-medias svg{width:20px; height:34px; aspect-ratio:auto;}
 .col-medias .punta{fill:var(--punta);}
+
+/* =====================================================================
+   TRAZAR Y DIBUJA CONMIGO (71-crear.js): hoja cuadrada con guías.
+   ===================================================================== */
+.col-app.libre.tz{display:grid; flex:1; min-height:0;}
+.tz-zona{grid-area:hoja; min-width:0; min-height:0; container-type:size; display:grid; place-items:center; background:#fff; border-radius:26px; box-shadow:var(--clay); overflow:hidden;}
+.tz-hoja{width:calc(min(100cqw,100cqh) - 2px); height:calc(min(100cqw,100cqh) - 2px); touch-action:none;}
+.tz-hoja.lienzo-wrap{position:relative; flex:none; min-height:0; margin:0; padding:0; border:0; box-shadow:none; background:transparent; border-radius:0; overflow:hidden;}
+.tz-hoja > svg, .tz-hoja > canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.tz-hoja polyline{fill:none; stroke-linecap:round; stroke-linejoin:round;}
+.tz-base{stroke:#E7E1F2; stroke-width:11;}
+.tz-guia{stroke:#8C79EC; stroke-width:1.2; stroke-dasharray:2 3;}
+.tz-hecho{stroke-width:7;}
+.tz-huella{stroke-width:2.6; opacity:.45;}
+.tz-inicio{fill:#3FC46B; stroke:#fff; stroke-width:1.2;}
+.tz-flecha{fill:#3A2E4D; stroke:#fff; stroke-width:1; stroke-linejoin:round;}
+.tz-punteada{stroke:#A99BE8; stroke-width:1.6; stroke-dasharray:2.5 3;}
+.tz-demo-l{stroke:#4CC26B; stroke-width:2.6;}
+.tz-cami{position:absolute; width:64px; height:64px; margin:-60px 0 0 -8px; pointer-events:none; z-index:2;}
+.tz-cami[hidden]{display:none;}
+.tz-cami svg{width:100%; height:100%;}
+
+.tz-cajon{justify-content:center;}
+.tz-fila{display:flex; flex:1 0 100%; align-items:center; justify-content:center; gap:10px;}
+.tz-cajon .libre-colores{flex-wrap:wrap; justify-content:center;}
+.tz-ch{min-width:84px; height:72px; padding:0 10px; border:0; border-radius:22px; background:#EEE9FB; font:800 44px/1 var(--fuente-t) !important;}
+.tz-sig svg{transform:scaleX(-1);}
+.tz-tab b{font:800 22px/1 var(--fuente-t);}
+.tz-tab.sel{background:var(--sol-c);}
+.libre-b.armado{background:var(--coral-c); box-shadow:0 0 0 4px var(--coral);}
+.libre-b:disabled{opacity:.45;}
+.tz-conmigo .crea-banner{display:flex; flex:1 0 100%; align-items:center; gap:10px; margin:0; text-align:left; font-size:20px;}
+.tz-conmigo .crea-banner .sp{flex:0 0 52px; width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:#8C79EC;}
+.tz-conmigo .crea-banner .sp svg{width:30px; height:30px;}
+.tz-puntos{display:flex; gap:8px;}
+.tz-puntos i{width:18px; height:18px; border-radius:50%; background:#E7E1F2;}
+.tz-puntos i.si{background:#4CC26B;}
+
+.crea-lecciones .col-mini{min-height:64px;}
+.tz-mini{width:100%; aspect-ratio:1; pointer-events:none;}
+.tz-mini polyline{fill:none; stroke:var(--tinta); stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+
+@media (orientation:landscape) and (min-height:500px){
+  .tz .libre-cajon{width:264px;}
+  .tz-fila{flex:0 0 auto; flex-wrap:wrap; gap:8px;}
+  .tz-conmigo .crea-banner{flex:0 0 auto; flex-direction:column; text-align:center;}
+}
+@media (orientation:landscape) and (min-height:500px) and (max-height:699px){
+  .tz .libre-cajon{width:304px;}
+  .tz-conmigo .crea-banner{font-size:18px;}
+  .tz-conmigo .crea-banner .sp{display:none;}
+}
+@media (max-height:499px){
+  .tz .libre-cajon{width:348px; justify-content:center;}
+  .tz-fila{flex:0 0 auto; flex-wrap:wrap; gap:4px;}
+  .tz-conmigo .crea-banner{flex:0 0 auto; font-size:18px; padding:6px;}
+  .tz-conmigo .crea-banner .sp, .tz-puntos{display:none;}
+}
+@media (orientation:portrait) and (max-width:620px){
+  .tz-fila{gap:6px;}
+  .tz-ch{min-width:64px;}
+  .tz-conmigo .crea-banner{font-size:18px;}
+}

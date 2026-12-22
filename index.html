@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-H+nGIMWzfs6+G0VBHy4T+rCRBOjOEGFrAT+qVbCkAI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/7z15PImaptr4V14QLbadYs38dASdfGmRAx8OfI9DnQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -3152,6 +3152,69 @@ body.lienzo-libre #app > .pintar{flex:1; align-self:stretch; width:100%; max-wid
 .col-mini .col-medias svg{width:20px; height:34px; aspect-ratio:auto;}
 .col-medias .punta{fill:var(--punta);}
 
+/* =====================================================================
+   TRAZAR Y DIBUJA CONMIGO (71-crear.js): hoja cuadrada con guías.
+   ===================================================================== */
+.col-app.libre.tz{display:grid; flex:1; min-height:0;}
+.tz-zona{grid-area:hoja; min-width:0; min-height:0; container-type:size; display:grid; place-items:center; background:#fff; border-radius:26px; box-shadow:var(--clay); overflow:hidden;}
+.tz-hoja{width:calc(min(100cqw,100cqh) - 2px); height:calc(min(100cqw,100cqh) - 2px); touch-action:none;}
+.tz-hoja.lienzo-wrap{position:relative; flex:none; min-height:0; margin:0; padding:0; border:0; box-shadow:none; background:transparent; border-radius:0; overflow:hidden;}
+.tz-hoja > svg, .tz-hoja > canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.tz-hoja polyline{fill:none; stroke-linecap:round; stroke-linejoin:round;}
+.tz-base{stroke:#E7E1F2; stroke-width:11;}
+.tz-guia{stroke:#8C79EC; stroke-width:1.2; stroke-dasharray:2 3;}
+.tz-hecho{stroke-width:7;}
+.tz-huella{stroke-width:2.6; opacity:.45;}
+.tz-inicio{fill:#3FC46B; stroke:#fff; stroke-width:1.2;}
+.tz-flecha{fill:#3A2E4D; stroke:#fff; stroke-width:1; stroke-linejoin:round;}
+.tz-punteada{stroke:#A99BE8; stroke-width:1.6; stroke-dasharray:2.5 3;}
+.tz-demo-l{stroke:#4CC26B; stroke-width:2.6;}
+.tz-cami{position:absolute; width:64px; height:64px; margin:-60px 0 0 -8px; pointer-events:none; z-index:2;}
+.tz-cami[hidden]{display:none;}
+.tz-cami svg{width:100%; height:100%;}
+
+.tz-cajon{justify-content:center;}
+.tz-fila{display:flex; flex:1 0 100%; align-items:center; justify-content:center; gap:10px;}
+.tz-cajon .libre-colores{flex-wrap:wrap; justify-content:center;}
+.tz-ch{min-width:84px; height:72px; padding:0 10px; border:0; border-radius:22px; background:#EEE9FB; font:800 44px/1 var(--fuente-t) !important;}
+.tz-sig svg{transform:scaleX(-1);}
+.tz-tab b{font:800 22px/1 var(--fuente-t);}
+.tz-tab.sel{background:var(--sol-c);}
+.libre-b.armado{background:var(--coral-c); box-shadow:0 0 0 4px var(--coral);}
+.libre-b:disabled{opacity:.45;}
+.tz-conmigo .crea-banner{display:flex; flex:1 0 100%; align-items:center; gap:10px; margin:0; text-align:left; font-size:20px;}
+.tz-conmigo .crea-banner .sp{flex:0 0 52px; width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:#8C79EC;}
+.tz-conmigo .crea-banner .sp svg{width:30px; height:30px;}
+.tz-puntos{display:flex; gap:8px;}
+.tz-puntos i{width:18px; height:18px; border-radius:50%; background:#E7E1F2;}
+.tz-puntos i.si{background:#4CC26B;}
+
+.crea-lecciones .col-mini{min-height:64px;}
+.tz-mini{width:100%; aspect-ratio:1; pointer-events:none;}
+.tz-mini polyline{fill:none; stroke:var(--tinta); stroke-width:3; stroke-linecap:round; stroke-linejoin:round;}
+
+@media (orientation:landscape) and (min-height:500px){
+  .tz .libre-cajon{width:264px;}
+  .tz-fila{flex:0 0 auto; flex-wrap:wrap; gap:8px;}
+  .tz-conmigo .crea-banner{flex:0 0 auto; flex-direction:column; text-align:center;}
+}
+@media (orientation:landscape) and (min-height:500px) and (max-height:699px){
+  .tz .libre-cajon{width:304px;}
+  .tz-conmigo .crea-banner{font-size:18px;}
+  .tz-conmigo .crea-banner .sp{display:none;}
+}
+@media (max-height:499px){
+  .tz .libre-cajon{width:348px; justify-content:center;}
+  .tz-fila{flex:0 0 auto; flex-wrap:wrap; gap:4px;}
+  .tz-conmigo .crea-banner{flex:0 0 auto; font-size:18px; padding:6px;}
+  .tz-conmigo .crea-banner .sp, .tz-puntos{display:none;}
+}
+@media (orientation:portrait) and (max-width:620px){
+  .tz-fila{gap:6px;}
+  .tz-ch{min-width:64px;}
+  .tz-conmigo .crea-banner{font-size:18px;}
+}
+
 /* ===== css/91-voces.css ===== */
 /* Panel de voces (adultos) y tarjetas de English World. Estilo Algodón con contraste alto:
    texto >= 4.5:1, bordes y estados >= 3:1 (colores calculados contra fondo blanco/lila claro). */
@@ -4788,7 +4851,7 @@ var SVG_PROPIOS_ALIAS={"🔈":"🔊","👐":"👏","🌲":"🌳","🌴":"🌳","
     patrones_win:{emoji:'🔮',nombre:'Descubriste un patrón'}, historia_win:{emoji:'📖',nombre:'Ordenaste una historia'},
     clasifica_win:{emoji:'🧺',nombre:'Ordenaste las canastas'}, igualdif_win:{emoji:'🔍',nombre:'Miraste con atención'},
     instrucciones_win:{emoji:'👂',nombre:'Escuchaste muy bien'}, emociones_sit:{emoji:'😊',nombre:'Entiendes cómo se sienten'},
-    crea_win:{emoji:'🖌️',nombre:'Dibujaste una carita'}, rompecabezas_try:{emoji:'🧩',nombre:'Armaste un rompecabezas'},
+    crea_win:{emoji:'🖌️',nombre:'Dibujaste con Cami'}, rompecabezas_try:{emoji:'🧩',nombre:'Armaste un rompecabezas'},
     racha_3dias:{emoji:'☀️',nombre:'Volviste a jugar otro día'},
     contar_win:{emoji:'🧮',nombre:'Contaste cinco veces'}, encaja_win:{emoji:'🔷',nombre:'Encajaste las formas'},
     burbujas_win:{emoji:'🫧',nombre:'Reventaste burbujas'},
@@ -8577,6 +8640,153 @@ var ENGLISH = {
       ronda();
     }});
 
+/* ===== js/68-trazos-datos.js ===== */
+  /* =====================================================================
+     TRAZOS (68-trazos-datos.js): letras, números, líneas y lecciones de
+     «Dibuja conmigo» como trazos ORDENADOS, en una hoja cuadrada de 100×100.
+     El primer punto de cada trazo es donde empieza el dedo, y el orden de los
+     puntos es la dirección. Los usa 71-crear.js.
+     ===================================================================== */
+  /* línea quebrada: tzL(x1,y1, x2,y2, …) */
+  function tzL(){ var p=[]; for(var i=0;i+1<arguments.length;i+=2) p.push([arguments[i],arguments[i+1]]); return p; }
+  /* arco de elipse; ángulos en grados: 0 derecha, 90 abajo, 270 arriba. De a0 a a1 (si baja, gira al revés). */
+  function tzA(cx,cy,rx,ry,a0,a1){
+    var p=[], n=Math.max(2,Math.ceil(Math.abs(a1-a0)/8));
+    for(var i=0;i<=n;i++){ var a=(a0+(a1-a0)*i/n)*Math.PI/180; p.push([Math.round((cx+rx*Math.cos(a))*10)/10,Math.round((cy+ry*Math.sin(a))*10)/10]); }
+    return p;
+  }
+  function tzUnir(){ var p=[]; for(var i=0;i<arguments.length;i++) p=p.concat(arguments[i]); return p; }
+  function tzOndas(x0,x1,y,alto,n){ var p=[], N=n*16; for(var i=0;i<=N;i++) p.push([Math.round((x0+(x1-x0)*i/N)*10)/10,Math.round((y-alto*Math.sin(i/N*n*2*Math.PI))*10)/10]); return p; }
+
+  /* Para empezar: antes de las letras, el dedo aprende líneas, curvas y zigzag. */
+  var TRAZOS_LINEAS=[
+    ['—','una línea acostada',[tzL(18,50, 82,50)]],
+    ['|','una línea de pie',[tzL(50,16, 50,84)]],
+    ['/','una línea inclinada',[tzL(22,78, 78,22)]],
+    ['∩','una montaña redonda',[tzA(50,66,30,36,180,360)]],
+    ['○','un círculo',[tzA(50,50,30,30,270,-90)]],
+    ['ᐱ','un zigzag',[tzL(14,64, 32,36, 50,64, 68,36, 86,64)]],
+    ['~','las olas',[tzOndas(14,86,50,14,2)]]
+  ];
+
+  /* Mayúsculas de imprenta: de arriba abajo y de izquierda a derecha. */
+  var TRAZOS_LETRAS={
+    'A':[tzL(50,15, 28,85), tzL(50,15, 72,85), tzL(36,60, 64,60)],
+    'B':[tzL(32,15, 32,85), tzUnir(tzL(32,15),tzA(50,32,18,17,270,450),tzL(32,49)), tzUnir(tzL(32,49),tzA(50,67,21,18,270,450),tzL(32,85))],
+    'C':[tzA(53,50,25,35,315,45)],
+    'D':[tzL(32,15, 32,85), tzUnir(tzL(32,15),tzA(40,50,32,35,270,450),tzL(32,85))],
+    'E':[tzL(32,15, 32,85), tzL(32,15, 70,15), tzL(32,50, 62,50), tzL(32,85, 70,85)],
+    'F':[tzL(32,15, 32,85), tzL(32,15, 70,15), tzL(32,50, 62,50)],
+    'G':[tzUnir(tzA(52,50,26,35,315,0),tzL(78,54, 58,54))],
+    'H':[tzL(30,15, 30,85), tzL(70,15, 70,85), tzL(30,50, 70,50)],
+    'I':[tzL(50,15, 50,85), tzL(35,15, 65,15), tzL(35,85, 65,85)],
+    'J':[tzUnir(tzL(62,15, 62,66),tzA(46,66,16,19,0,180)), tzL(46,15, 76,15)],
+    'K':[tzL(32,15, 32,85), tzL(70,15, 32,54), tzL(44,42, 72,85)],
+    'L':[tzL(34,15, 34,85, 70,85)],
+    'M':[tzL(24,15, 24,85), tzL(24,15, 50,55), tzL(50,55, 76,15), tzL(76,15, 76,85)],
+    'N':[tzL(29,15, 29,85), tzL(29,15, 71,85), tzL(71,15, 71,85)],
+    'Ñ':[tzL(29,28, 29,88), tzL(29,28, 71,88), tzL(71,28, 71,88), tzOndas(33,67,13,5,1)],
+    'O':[tzA(50,50,26,35,270,-90)],
+    'P':[tzL(33,15, 33,85), tzUnir(tzL(33,15),tzA(50,33,20,18,270,450),tzL(33,51))],
+    'Q':[tzA(50,48,26,33,270,-90), tzL(58,66, 76,86)],
+    'R':[tzL(32,15, 32,85), tzUnir(tzL(32,15),tzA(49,33,20,18,270,450),tzL(32,51)), tzL(46,51, 72,85)],
+    'S':[tzUnir(tzA(50,32.5,20,17.5,340,90),tzA(50,67.5,21,17.5,270,520))],
+    'T':[tzL(50,15, 50,85), tzL(26,15, 74,15)],
+    'U':[tzUnir(tzL(29,15, 29,62),tzA(50,62,21,23,180,0),tzL(71,15))],
+    'V':[tzL(27,15, 50,85, 73,15)],
+    'W':[tzL(17,15, 33,85, 50,38, 67,85, 83,15)],
+    'X':[tzL(29,15, 71,85), tzL(71,15, 29,85)],
+    'Y':[tzL(28,15, 50,48), tzL(72,15, 50,48), tzL(50,48, 50,85)],
+    'Z':[tzL(29,15, 71,15, 29,85, 71,85)]
+  };
+
+  var TRAZOS_NUMEROS={
+    '0':[tzA(50,50,23,35,270,-90)],
+    '1':[tzL(36,32, 54,15, 54,85)],
+    '2':[tzUnir(tzA(50,34,21,19,180,400),tzL(29,85, 73,85))],
+    '3':[tzUnir(tzA(47,32.5,20,17.5,200,450),tzA(47,67.5,22,17.5,270,520))],
+    '4':[tzL(57,15, 27,62, 76,62), tzL(62,37, 62,85)],
+    '5':[tzUnir(tzL(36,15, 34,47),tzA(49,64,22,21,232,500)), tzL(36,15, 68,15)],
+    '6':[tzUnir(tzA(68,66,38,51,270,180),tzA(51,66,21,19,180,-180))],
+    '7':[tzL(29,15, 72,15, 44,85)],
+    '8':[tzUnir(tzA(50,32,18,17,310,90),tzA(50,67,21,18,270,630),tzA(50,32,18,17,90,-50))],
+    '9':[tzUnir(tzA(50,34,20,19,0,-360),tzL(70,34, 68,85))]
+  };
+
+  /* «Dibuja conmigo»: cada paso es [lo que dice Cami, trazos]. */
+  var LECCIONES=[
+    {id:'cara',nombre:'Cara',pasos:[
+      ['Un círculo grande para la cabeza.',[tzA(50,52,32,34,270,-90)]],
+      ['Ahora dos ojos.',[tzA(38,44,4,5,270,630),tzA(62,44,4,5,270,630)]],
+      ['Ahora la nariz.',[tzL(50,50, 46,60, 52,60)]],
+      ['Una boca que sonríe.',[tzA(50,60,16,13,160,20)]],
+      ['¡Ya casi! El pelo.',[tzA(34,27,11,12,180,330),tzA(50,21,11,12,190,350),tzA(66,27,11,12,210,360)]]]},
+    {id:'sol',nombre:'Sol',pasos:[
+      ['Un círculo para el sol.',[tzA(50,50,19,19,270,-90)]],
+      ['Rayos arriba y abajo.',[tzL(50,26, 50,10),tzL(50,74, 50,90)]],
+      ['Rayos a los lados.',[tzL(26,50, 10,50),tzL(74,50, 90,50)]],
+      ['Y rayos en las esquinas.',[tzL(33,33, 22,22),tzL(67,33, 78,22),tzL(33,67, 22,78),tzL(67,67, 78,78)]],
+      ['Una carita contenta.',[tzA(43,46,2,3,270,630),tzA(57,46,2,3,270,630),tzA(50,52,9,8,160,20)]]]},
+    {id:'casa',nombre:'Casa',pasos:[
+      ['Un cuadrado para la casa.',[tzL(24,46, 24,86, 76,86, 76,46, 24,46)]],
+      ['El techo como una montaña.',[tzL(18,46, 50,16, 82,46)]],
+      ['Ahora la puerta.',[tzL(43,86, 43,64, 57,64, 57,86)]],
+      ['Y dos ventanas.',[tzL(29,54, 39,54, 39,64, 29,64, 29,54),tzL(61,54, 71,54, 71,64, 61,64, 61,54)]]]},
+    {id:'flor',nombre:'Flor',pasos:[
+      ['Un círculo en el centro.',[tzA(50,34,9,9,270,-90)]],
+      ['Pétalos arriba y abajo.',[tzA(50,18,8,8,135,405),tzA(50,50,8,8,315,585)]],
+      ['Pétalos a los lados.',[tzA(34,34,8,8,45,315),tzA(66,34,8,8,225,495)]],
+      ['El tallo hacia abajo.',[tzL(50,58, 50,90)]],
+      ['Y dos hojas.',[tzUnir(tzA(38,66,17,13,45,135),tzA(38,84,17,13,225,315)),tzUnir(tzA(62,66,17,13,135,45),tzA(62,84,17,13,315,225))]]]},
+    {id:'pez',nombre:'Pez',pasos:[
+      ['El cuerpo, redondo y largo.',[tzA(44,50,28,20,0,360)]],
+      ['La cola como un triángulo.',[tzL(72,50, 90,32, 90,68, 72,50)]],
+      ['Un ojo.',[tzA(30,44,3.5,3.5,270,630)]],
+      ['La boca y una aleta.',[tzL(18,54, 28,57),tzL(42,56, 52,66, 56,54)]],
+      ['¡Burbujas!',[tzA(16,30,4,4,270,630),tzA(24,17,6,6,270,630)]]]},
+    {id:'gato',nombre:'Gato',pasos:[
+      ['Un círculo para la cabeza.',[tzA(50,56,30,28,270,-90)]],
+      ['Dos orejas de triángulo.',[tzL(26,39, 24,14, 43,29),tzL(74,39, 76,14, 57,29)]],
+      ['Los ojos.',[tzA(39,51,3.5,5,270,630),tzA(61,51,3.5,5,270,630)]],
+      ['La nariz y la boca.',[tzL(46,61, 54,61, 50,66, 46,61),tzA(45,66,5,6,0,160),tzA(55,66,5,6,180,20)]],
+      ['¡Los bigotes!',[tzL(34,63, 8,58),tzL(34,69, 10,74),tzL(66,63, 92,58),tzL(66,69, 90,74)]]]},
+    {id:'carro',nombre:'Carro',pasos:[
+      ['La parte de abajo del carro.',[tzL(10,70, 10,52, 90,52, 90,70, 10,70)]],
+      ['El techo.',[tzL(26,52, 36,32, 66,32, 76,52)]],
+      ['Dos ruedas redondas.',[tzA(28,72,10,10,270,630),tzA(72,72,10,10,270,630)]],
+      ['Las ventanas.',[tzL(51,32, 51,52)]],
+      ['Y la calle.',[tzL(6,83, 94,83)]]]},
+    {id:'arbol',nombre:'Árbol',pasos:[
+      ['El tronco.',[tzL(43,56, 43,88),tzL(57,56, 57,88)]],
+      ['La copa como una nube.',[tzUnir(tzA(34,46,16,13,80,270),tzA(40,28,14,14,160,300),tzA(56,24,15,13,220,340),tzA(68,42,16,15,285,440),tzA(52,52,19,9,30,160))]],
+      ['¡Manzanas!',[tzA(38,36,4,4,270,630),tzA(58,32,4,4,270,630),tzA(64,48,4,4,270,630)]],
+      ['El pasto.',[tzL(14,92, 20,84, 26,92),tzL(72,92, 78,84, 84,92)]]]},
+    {id:'mariposa',nombre:'Mariposa',pasos:[
+      ['El cuerpo largo.',[tzA(50,54,5,26,270,630)]],
+      ['Las alas de arriba.',[tzA(29,38,17,16,20,340),tzA(71,38,17,16,160,-160)]],
+      ['Las alas de abajo.',[tzA(33,68,13,13,330,30),tzA(67,68,13,13,210,510)]],
+      ['Las antenas.',[tzL(48,28, 38,12),tzL(52,28, 62,12)]],
+      ['Puntitos en las alas.',[tzA(28,38,4,4,270,630),tzA(72,38,4,4,270,630)]]]},
+    {id:'helado',nombre:'Helado',pasos:[
+      ['El cono.',[tzL(32,52, 50,90, 68,52, 32,52)]],
+      ['Una bola de helado.',[tzA(50,52,19,18,180,360)]],
+      ['Otra bola encima.',[tzA(50,30,14,14,145,395)]],
+      ['La cereza.',[tzA(50,11,5,5,90,450)]],
+      ['Las rayas del cono.',[tzL(40,52, 56,76),tzL(60,52, 44,76)]]]},
+    {id:'cohete',nombre:'Cohete',pasos:[
+      ['El cuerpo del cohete.',[tzL(38,70, 38,34),tzL(62,70, 62,34),tzL(38,70, 62,70)]],
+      ['La punta.',[tzL(38,34, 50,10, 62,34)]],
+      ['Las aletas.',[tzL(38,54, 22,76, 38,70),tzL(62,54, 78,76, 62,70)]],
+      ['Una ventana redonda.',[tzA(50,44,7,7,270,630)]],
+      ['¡Fuego!',[tzL(40,73, 44,90, 50,80, 56,90, 60,73)]]]},
+    {id:'barco',nombre:'Barco',pasos:[
+      ['El casco del barco.',[tzL(14,64, 26,80, 74,80, 86,64, 14,64)]],
+      ['El palo.',[tzL(50,64, 50,12)]],
+      ['Las velas.',[tzL(50,16, 76,56, 50,56),tzL(50,26, 28,56, 50,56)]],
+      ['La bandera.',[tzL(50,12, 64,16, 50,22)]],
+      ['Y las olas del mar.',[tzOndas(8,92,89,4,4)]]]}
+  ];
+
 /* ===== js/69-motor-dibujo.js ===== */
   /* =====================================================================
      MOTOR DE DIBUJO (sin interfaz). Lo usarán Pintar, Dibuja conmigo y Trazar.
@@ -9453,226 +9663,156 @@ var ENGLISH = {
   document.addEventListener('visibilitychange',function(){ if(document.hidden) borradorGuardarYa(); });
   window.addEventListener('pagehide',borradorGuardarYa);
 
-  /* ---------- HOJA DE DIBUJO (Pintar, Dibuja conmigo y Trazar) ----------
-     La tinta vive en una hoja aparte, en coordenadas centradas, que nunca se reescala: al girar
-     el iPad o cambiar la ventana solo cambia cómo se muestra (sin deformar ni ir encogiendo).
-     op = {wrap, cv, modo, color(), grosor(), fondo(ctx,w,h)?, encaje(w,h)?, extra()?, alDibujar()?, alPunto(p,k)?} */
-  function hojaDibujo(op){
-    var cv=op.cv, ctx=cv.getContext('2d'), W=0, H=0, dpr=window.devicePixelRatio||1;
-    var tinta=document.createElement('canvas'), tx=tinta.getContext('2d'), area=null, res=dpr;  // área {x0,y0,x1,y1} de la hoja
-    var caja=null, k=1, ox=0, oy=0, activo=null, tipo='', ux=0, uy=0;
-    function unir(a,b){ return a? {x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)} : b; }
-    function asegurar(r){
-      var n=unir(area,{x0:Math.floor(r.x0),y0:Math.floor(r.y0),x1:Math.ceil(r.x1),y1:Math.ceil(r.y1)});
-      if(area && n.x0===area.x0 && n.y0===area.y0 && n.x1===area.x1 && n.y1===area.y1) return;
-      var w=n.x1-n.x0, h=n.y1-n.y0, rn=Math.min(res,Math.sqrt(12e6/(w*h)));   // Safari limita el tamaño de un canvas
-      var c=document.createElement('canvas'); c.width=Math.round(w*rn); c.height=Math.round(h*rn);
-      var x=c.getContext('2d');
-      if(area) x.drawImage(tinta,(area.x0-n.x0)*rn,(area.y0-n.y0)*rn,(area.x1-area.x0)*rn,(area.y1-area.y0)*rn);
-      tinta=c; tx=x; area=n; res=rn;
+  /* ---------- HOJA CUADRADA (Trazar y Dibuja conmigo) ----------
+     Las guías son un SVG de 100×100 (68-trazos-datos.js), así que al girar no se deforman. */
+  function tzSVG(clase){ var x=document.createElementNS(SVGNS,'svg'); x.setAttribute('viewBox','0 0 100 100'); x.setAttribute('class',clase); return x; }
+  function tzLinea(padre,clase,pts){ var p=document.createElementNS(SVGNS,'polyline'); p.setAttribute('class',clase); tzPoner(p,pts||[]); padre.appendChild(p); return p; }
+  function tzPoner(linea,pts){ linea.setAttribute('points',pts.map(function(q){ return q[0]+','+q[1]; }).join(' ')); }
+  function tzCirculo(padre,clase,c,r){ var x=document.createElementNS(SVGNS,'circle'); x.setAttribute('class',clase); x.setAttribute('cx',c[0]); x.setAttribute('cy',c[1]); x.setAttribute('r',r); padre.appendChild(x); return x; }
+  /* Puntos cada `paso` unidades a lo largo del trazo (incluye el primero y el último). */
+  function tzRepartir(pts,paso){
+    var res=[pts[0]];
+    for(var i=1;i<pts.length;i++){
+      var a=pts[i-1], b=pts[i], n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/paso));
+      for(var j=1;j<=n;j++) res.push([a[0]+(b[0]-a[0])*j/n, a[1]+(b[1]-a[1])*j/n]);
     }
-    function encajar(){
-      if(op.encaje){ var e=op.encaje(W,H); k=e.k; ox=e.ox; oy=e.oy; return; }
-      k=caja? Math.min(1,W/(caja.x1-caja.x0),H/(caja.y1-caja.y0)) : 1;
-      function centrar(total,a,b){ var min=-a*k, max=total-b*k; return min>max? (min+max)/2 : Math.max(min,Math.min(max,total/2)); }
-      ox=caja? centrar(W,caja.x0,caja.x1) : W/2; oy=caja? centrar(H,caja.y0,caja.y1) : H/2;
-      ox=Math.round(ox*dpr)/dpr; oy=Math.round(oy*dpr)/dpr;   // a píxel entero: la tinta no se emborrona
-    }
-    function repintar(){
-      if(!W) return;
-      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H);
-      if(op.fondo) op.fondo(ctx,W,H);
-      if(area) ctx.drawImage(tinta,ox+area.x0*k,oy+area.y0*k,(area.x1-area.x0)*k,(area.y1-area.y0)*k);
-    }
-    function medir(){
-      var w=op.wrap.clientWidth, h=op.wrap.clientHeight;
-      if(!w||!h||(w===W&&h===H)) return;
-      activo=null; W=w; H=h; dpr=window.devicePixelRatio||1;
-      cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
-      encajar(); asegurar({x0:-ox/k,y0:-oy/k,x1:(W-ox)/k,y1:(H-oy)/k}); repintar();
-    }
-    function trazo(a,b){
-      var color=op.color(), ancho=op.grosor()/k;
-      [[ctx,dpr*k,dpr*ox,dpr*oy],[tx,res,-res*area.x0,-res*area.y0]].forEach(function(t){
-        var c=t[0]; c.setTransform(t[1],0,0,t[1],t[2],t[3]); c.lineCap='round'; c.lineJoin='round';
-        c.strokeStyle=color; c.fillStyle=color; c.lineWidth=ancho; c.beginPath();
-        if(a){ c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); } else { c.arc(b.x,b.y,ancho/2,0,Math.PI*2); c.fill(); }
-      });
-      var m=ancho/2+1; caja=unir(caja,{x0:b.x-m,y0:b.y-m,x1:b.x+m,y1:b.y+m});
-      if(op.alPunto) op.alPunto(b,k);
-    }
-    function pos(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left-cv.clientLeft-ox)/k,y:(e.clientY-r.top-cv.clientTop-oy)/k}; }
-    function soltar(e){ if(e.pointerId!==activo) return; activo=null; borradorCambio(); }
-    cv.addEventListener('pointerdown',function(e){
-      if(e.button>0 || !W) return;
-      // Solo manda el dedo que empezó (la palma se ignora). El lápiz le quita el turno a un toque.
-      if(activo!==null && e.pointerId!==activo && !(e.pointerType==='pen' && tipo==='touch')) return;
-      e.preventDefault(); activo=e.pointerId; tipo=e.pointerType;
-      try{ cv.setPointerCapture(e.pointerId); }catch(_){ registrarError('71-crear:soltar',_); }
-      var p=pos(e); ux=p.x; uy=p.y; if(_borrAct) _borrAct.cambiado=true; if(op.alDibujar) op.alDibujar(); trazo(null,p);
-    });
-    cv.addEventListener('pointermove',function(e){
-      if(e.pointerId!==activo) return;
-      if(e.pointerType==='mouse' && e.buttons===0){ soltar(e); return; }
-      e.preventDefault(); var p=pos(e); trazo({x:ux,y:uy},p); ux=p.x; uy=p.y;
-    });
-    cv.addEventListener('pointerup',soltar); cv.addEventListener('pointercancel',soltar); cv.addEventListener('lostpointercapture',soltar);
-
-    var hoja={
-      repintar:repintar,
-      aPantalla:function(p){ return {x:ox+p.x*k,y:oy+p.y*k}; },
-      hay:function(){ return !!caja; },
-      limpiar:function(){ activo=null; if(area) { tx.setTransform(1,0,0,1,0,0); tx.clearRect(0,0,tinta.width,tinta.height); } caja=null; if(W){ encajar(); repintar(); } },
-      datos:function(){
-        if(!caja) return null;
-        var x0=Math.max(area.x0,Math.floor(caja.x0)), y0=Math.max(area.y0,Math.floor(caja.y0));
-        var w=Math.max(1,Math.min(area.x1,Math.ceil(caja.x1))-x0), h=Math.max(1,Math.min(area.y1,Math.ceil(caja.y1))-y0);
-        var c=document.createElement('canvas'); c.width=Math.round(w*res); c.height=Math.round(h*res);
-        c.getContext('2d').drawImage(tinta,(x0-area.x0)*res,(y0-area.y0)*res,c.width,c.height,0,0,c.width,c.height);
-        return {x:x0,y:y0,w:w,h:h,img:c.toDataURL('image/png'),extra:op.extra?op.extra():null};
-      },
-      /* Recupera el borrador por debajo de lo que ya se haya pintado mientras cargaba. */
-      restaurar:function(cb){
-        var clave=borradorClave(op.modo);
-        function fin(d){ if(cv.isConnected && cb) cb(d); }
-        borradorLeer(clave,function(d){
-          if(!d || !d.img || !cv.isConnected){ fin(null); return; }
-          var img=new Image();
-          img.onload=function(){
-            if(!cv.isConnected) return;
-            medir(); var r={x0:d.x,y0:d.y,x1:d.x+d.w,y1:d.y+d.h}; asegurar(r);
-            tx.setTransform(res,0,0,res,-res*area.x0,-res*area.y0); tx.globalCompositeOperation='destination-over';
-            tx.drawImage(img,d.x,d.y,d.w,d.h); tx.globalCompositeOperation='source-over';
-            caja=unir(caja,r); encajar(); asegurar({x0:-ox/k,y0:-oy/k,x1:(W-ox)/k,y1:(H-oy)/k}); repintar(); fin(d);
-          };
-          img.onerror=function(){ fin(null); };
-          img.src=d.img;
-        });
-      }
-    };
-    borradorActivar({clave:borradorClave(op.modo),datos:hoja.datos,hay:hoja.hay,cambiado:false});
-    var obs=window.ResizeObserver? new ResizeObserver(function(){ if(!cv.isConnected){ obs.disconnect(); return; } medir(); }) : null;
-    if(obs) obs.observe(op.wrap); else window.addEventListener('resize',function(){ if(cv.isConnected) medir(); });
-    medir();
-    return hoja;
+    return res;
   }
+  function tzBoton(clase,etiqueta,html,fn){ return el('button',{clase:clase,attrs:{type:'button','aria-label':etiqueta},html:html,on:{click:fn}}); }
+  function tzMarcar(lista,cual){ lista.forEach(function(b){ var si=b===cual; b.classList.toggle('sel',si); b.setAttribute('aria-pressed',String(si)); }); }
+  function tzColores(lista,alElegir){
+    var g=el('div',{clase:'libre-colores',attrs:{role:'group','aria-label':'Colores'}});
+    var bs=lista.map(function(c){ var b=tzBoton('libre-color','Color '+c[1],'',function(){ tzMarcar(bs,b); sonidoTap(); alElegir(c[0]); }); b.style.setProperty('--c',c[0]); g.appendChild(b); return b; });
+    g.marcar=function(hex){ tzMarcar(bs,bs.filter(function(_,i){ return lista[i][0]===hex; })[0]||null); };
+    return g;
+  }
+  var ICO_DEMO_P='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20s6-11 16-11 16 11 16 11-6 11-16 11S4 20 4 20Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="#4D8BFF"/></svg>';
+  var ICO_BORRAR_P='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 20a9 9 0 1 0 3-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M13 5v10h10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICO_PASO_P='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 21l8 9 16-19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* ---------- TRAZAR ---------- */
+  /* ---------- TRAZAR ----------
+     Cada letra es una lista de trazos en orden. El dedo arranca en el punto verde y la línea se va
+     pintando mientras siga el camino; salirse no castiga: simplemente no avanza. */
   function trazar(){
     pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad('Trazar');
-    var setL='ABC', idx=0, color='#4D8BFF', hoja=null;
-    var letras=(configPerfil.dificultad==='reto'?'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ':'AEIOU').split('');
-    var nums=(configPerfil.dificultad==='reto'?'0123456789':'123').split('');
-    var numsSay=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
-    function lista(){return setL==='ABC'?letras:nums;}
-    var cont=document.createElement('div');cont.className='pintar';
-    var tabs=document.createElement('div');tabs.className='tabs';
-    var tA=document.createElement('button');tA.className='tab sel';tA.type='button';tA.textContent='ABC';
-    var tN=document.createElement('button');tN.className='tab';tN.type='button';tN.textContent='123';
-    tabs.appendChild(tA);tabs.appendChild(tN);
-    var wrap=document.createElement('div');wrap.className='lienzo-wrap';
-    var cv=document.createElement('canvas');wrap.appendChild(cv);
-    var puntoDom=document.createElement('div');puntoDom.className='puntoinicio';puntoDom.style.display='none';wrap.appendChild(puntoDom);
-    var tools=document.createElement('div');tools.className='herramientas';
-    cont.appendChild(tabs);cont.appendChild(wrap);cont.appendChild(tools);app.appendChild(cont);
-    var pal=['#4D8BFF','#FF5D5D','#3FC46B','#9B6BFF','#FF9F45'],palN=['azul','rojo','verde','morado','naranja'],sw=[];
-    pal.forEach(function(hex,i){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.background=hex;
-      t.setAttribute('aria-label','Color '+palN[i]); t.setAttribute('aria-pressed',String(hex===color));
-      if(hex===color)t.classList.add('sel');
-      t.addEventListener('click',function(){color=hex;sw.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});t.classList.add('sel');t.setAttribute('aria-pressed','true');});
-      sw.push(t);tools.appendChild(t);});
-    function tb(html,fn){var b=document.createElement('button');b.className='toolp';b.type='button';b.innerHTML=html;b.addEventListener('click',fn);tools.appendChild(b);return b;}
-    function decir(){var ch=lista()[idx];hablar(setL==='ABC'?('letra '+ch):numsSay[parseInt(ch,10)]);}
+    document.body.classList.add('lienzo-libre');
+    var reto=configPerfil.dificultad==='reto', tol=reto?9:12;
+    var SETS={lineas:TRAZOS_LINEAS.map(function(x){ return {ch:x[0],dicho:x[1],trazos:x[2]}; }),
+      abc:(reto?'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ':'AEIOU').split('').map(function(c){ return {ch:c,dicho:'la letra '+c,trazos:TRAZOS_LETRAS[c]}; }),
+      num:(reto?'0123456789':'123').split('').map(function(c){ return {ch:c,dicho:'el número '+['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'][+c],trazos:TRAZOS_NUMEROS[c]}; })};
+    var set='lineas', idx=0, color='#4D8BFF', raiz=el('div',{clase:'libre tz tz-trazar'});
+    var n=0, avance=1, marcas=[], huellas=[], activo=null, huella=null, ultimo=null, aviso=0, listo=false, hecho=false;
+    function actual(){ return SETS[set][idx]; }
 
-    // ---- Validación geométrica aproximada del trazo ----
-    // No hay reconocimiento caligráfico real: se compara, por coordenadas, el camino que
-    // dibujó el dedo contra los píxeles de la guía (la letra/número gris de fondo).
-    var fsActual=0, inicioPt=null, finPt=null, mascara=[], trazoPuntos=[];
-    function distancia(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
-    function calcularMascara(ctx){
-      var pts=[];
-      try{
-        var dpr=window.devicePixelRatio||1;
-        var datos=ctx.getImageData(0,0,cv.width,cv.height).data;
-        var paso=Math.max(6,Math.round(9*dpr));
-        for(var y=0;y<cv.height;y+=paso){
-          for(var x=0;x<cv.width;x+=paso){
-            var i=(y*cv.width+x)*4;
-            if(!(datos[i]>250 && datos[i+1]>250 && datos[i+2]>250)){ pts.push({x:x/dpr,y:y/dpr}); }
-          }
-        }
-      }catch(e){ registrarError('71-crear:calcularMascara',e); }
-      // Reduce a un número manejable de puntos representativos.
-      if(pts.length>220){ var k=Math.ceil(pts.length/220); pts=pts.filter(function(_,i){return i%k===0;}); }
-      return pts;
+    var svg=tzSVG('tz-hoja'); svg.setAttribute('role','img');
+    var gGuia=document.createElementNS(SVGNS,'g'), gHuella=document.createElementNS(SVGNS,'g'), gMarca=document.createElementNS(SVGNS,'g');
+    svg.appendChild(gGuia); svg.appendChild(gHuella); svg.appendChild(gMarca);
+    var pintado=null, flecha=null;
+
+    var tabs=[['lineas','Líneas y curvas','<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28L12 12l8 16 8-16 8 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
+      ['abc','ABC','<b>ABC</b>'],['num','123','<b>123</b>']].map(function(t){
+      var b=tzBoton('libre-b tz-tab',t[1],t[2],function(){ sonidoTap(); set=t[0]; idx=0; empezar(true); }); b.setAttribute('data-set',t[0]); return b; });
+    raiz.appendChild(el('div',{clase:'libre-top'},[tzBoton('libre-b libre-volver','Volver',ICO_VOLVER_P,function(){ btnAtras.click(); }),
+      el('div',{clase:'libre-der',attrs:{role:'group','aria-label':'Qué trazar'}},tabs)]));
+    raiz.appendChild(el('div',{clase:'tz-zona'},[svg]));
+    var nombre=tzBoton('tz-ch','Escuchar','',function(){ decir(); });
+    var colores=tzColores([['#4D8BFF','azul'],['#FF4D4D','rojo'],['#4CC26B','verde'],['#A66CFF','morado'],['#FF9F45','naranja']],function(c){ color=c; raiz.style.setProperty('--punta',c); });
+    raiz.appendChild(el('div',{clase:'libre-cajon tz-cajon'},[
+      el('div',{clase:'tz-fila'},[tzBoton('libre-b','Anterior',ICO_VOLVER_P,function(){ sonidoTap(); ir(-1); }), nombre,
+        tzBoton('libre-b tz-sig','Siguiente',ICO_VOLVER_P,function(){ sonidoTap(); ir(1); }),
+        tzBoton('libre-b','Borrar',ICO_BORRAR_P,function(){ sonidoTap(); empezar(true); })]),
+      colores]));
+    app.appendChild(raiz); colores.marcar(color); raiz.style.setProperty('--punta',color);
+
+    function decir(){ hablar(actual().dicho); }
+    function ir(d){ var L=SETS[set].length; idx=(idx+d+L)%L; empezar(true); }
+    function empezar(hablando){
+      n=0; avance=1; huellas=[]; activo=null; hecho=false;
+      tzMarcar(tabs,tabs.filter(function(b){ return b.getAttribute('data-set')===set; })[0]);
+      nombre.textContent=actual().ch; nombre.setAttribute('aria-label','Escuchar: '+actual().dicho);
+      svg.setAttribute('aria-label','Traza '+actual().dicho);
+      gHuella.textContent=''; dibujar(); borradorCambio(); if(hablando) decir();
     }
-    function calcularFin(pts,inicio){
-      if(!pts.length) return inicio;
-      var mejor=pts[0], mejorPunt=-Infinity;
-      pts.forEach(function(p){ var punt=p.y+p.x*0.35; if(punt>mejorPunt){mejorPunt=punt; mejor=p;} });
-      return mejor;
+    /* guía completa en gris, lo ya trazado en color y, en el trazo que toca, la línea punteada, el inicio y la flecha */
+    function dibujar(){
+      var t=actual().trazos; gGuia.textContent=''; gMarca.textContent=''; pintado=null; flecha=null;
+      t.forEach(function(pts){ tzLinea(gGuia,'tz-base',pts); });
+      for(var i=0;i<n && i<t.length;i++) tzLinea(gGuia,'tz-hecho',t[i]).style.stroke=color;
+      if(n>=t.length){ marcas=[]; return; }
+      marcas=tzRepartir(t[n],3);
+      tzLinea(gMarca,'tz-guia',t[n]);
+      pintado=tzLinea(gMarca,'tz-hecho',avance>1? marcas.slice(0,avance) : []); pintado.style.stroke=color;
+      tzCirculo(gMarca,'tz-inicio',t[n][0],4.5);
+      flecha=document.createElementNS(SVGNS,'path'); flecha.setAttribute('class','tz-flecha'); flecha.setAttribute('d','M-3 -3.6L4 0L-3 3.6Z'); gMarca.appendChild(flecha);
+      ponerFlecha(Math.min(marcas.length-1,3));
     }
-    function validarTrazo(){
-      var pts=hoja?trazoPuntos.map(hoja.aPantalla):[];
-      if(pts.length<6) return {nivel:'bajo',score:0};
-      var hol=configPerfil.dificultad==='reto'?1:1.4; var tolGuia=fsActual*0.17*hol, tolIni=fsActual*0.32*hol, tolFin=fsActual*0.36*hol, tolCobertura=fsActual*0.22*hol;
-      var dentro=0;
-      pts.forEach(function(p){ var min=Infinity;
-        for(var i=0;i<mascara.length;i++){ var d=distancia(p,mascara[i]); if(d<min)min=d; if(min<tolGuia)break; }
-        if(min<tolGuia) dentro++;
-      });
-      var pctGuia = dentro/pts.length;
-      var cubiertos=0;
-      mascara.forEach(function(m){ var min=Infinity;
-        for(var i=0;i<pts.length;i++){ var d=distancia(m,pts[i]); if(d<min)min=d; if(min<tolCobertura)break; }
-        if(min<tolCobertura) cubiertos++;
-      });
-      var pctCobertura = mascara.length? cubiertos/mascara.length : 0;
-      var inicioOk = inicioPt ? distancia(pts[0],inicioPt) < tolIni : true;
-      var finOk = finPt ? distancia(pts[pts.length-1],finPt) < tolFin : true;
-      var score = pctCobertura*0.45 + pctGuia*0.30 + (inicioOk?0.125:0) + (finOk?0.125:0);
-      var nivel = score>=0.55 ? 'alto' : (score>=0.28 ? 'medio' : 'bajo');
-      return {nivel:nivel,score:score};
+    function ponerFlecha(i){
+      if(!flecha || marcas.length<2) return;
+      i=Math.max(1,Math.min(marcas.length-1,i));
+      var a=marcas[i-1], b=marcas[i];
+      flecha.setAttribute('transform','translate('+b[0]+' '+b[1]+') rotate('+(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)+')');
     }
-    function tamLetra(w,h){ return Math.min(h*0.82,w*0.82); }
-    function fondo(ctx,W,H){
-      var ch=lista()[idx]; var fs=tamLetra(W,H); fsActual=fs;
-      ctx.fillStyle='#E7E1F2';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font='700 '+fs+'px Fredoka, sans-serif'; ctx.fillText(ch,W/2,H/2+fs*0.03);
-      inicioPt={x:W/2-fs*0.32,y:H/2-fs*0.32};
-      // punto de inicio: ayuda a saber por dónde empezar a trazar, sin exigir precisión.
-      ctx.beginPath(); ctx.arc(inicioPt.x,inicioPt.y,7,0,Math.PI*2); ctx.fillStyle='#3FC46B'; ctx.fill();
-      puntoDom.style.left=inicioPt.x+'px'; puntoDom.style.top=inicioPt.y+'px'; puntoDom.style.display='block';
-      mascara=calcularMascara(ctx); finPt=calcularFin(mascara,inicioPt);
+    var t0=null;
+    function animar(ts){   // la flecha recorre el trazo desde donde va el niño
+      if(!svg.isConnected) return;
+      if(t0===null) t0=ts;
+      if(flecha && marcas.length){ var desde=Math.max(1,avance), largo=Math.max(1,marcas.length-desde);
+        ponerFlecha(desde+Math.floor(((ts-t0)/1000*14)%(largo+6))); }
+      window.requestAnimationFrame(animar);
     }
-    function guia(){ trazoPuntos=[]; if(!hoja) return; hoja.limpiar(); borradorDescartar(); }
-    function ir(d){var L=lista();idx=(idx+d+L.length)%L.length;guia();if(hoja)hoja.repintar();decir();}
-    tb('<span aria-hidden="true">⬅️</span><span class="solo-lector">Anterior</span>',function(){ir(-1);}); tb('<span aria-hidden="true">🧽</span><span class="solo-lector">Borrar</span>',function(){guia();}); tb('<span aria-hidden="true">➡️</span><span class="solo-lector">Siguiente</span>',function(){ir(1);});
-    tb('<span aria-hidden="true">✅</span><span class="solo-lector">Listo</span>',function(){
-      var r=validarTrazo();
-      registrarStat('trazado', r.nivel==='alto');
-      if(r.nivel==='alto'){ sonidoGane(); hablar('¡Muy bien!'); if(!reduce()){var rc=wrap.getBoundingClientRect(); chispas(rc.left+rc.width/2,rc.top+rc.height/2);} setTimeout(function(){ir(1);},900); }
-      else if(r.nivel==='medio'){ sonidoBien(); hablar('¡Muy bien! Probemos otra vez'); setTimeout(function(){guia();decir();},900); }
-      else { sonidoBien(); hablar('¡Lo intentaste! Vamos a hacerlo otra vez'); setTimeout(function(){guia();decir();},900); }
+
+    function punto(e){ var r=svg.getBoundingClientRect(); return [Math.round((e.clientX-r.left)/r.width*1000)/10, Math.round((e.clientY-r.top)/r.height*1000)/10]; }
+    function cerca(p,q){ return Math.hypot(p[0]-q[0],p[1]-q[1])<=tol; }
+    function seguir(p){
+      if(!marcas.length) return;
+      var antes=avance, sigue=true;
+      while(sigue){ sigue=false;
+        for(var j=Math.min(marcas.length-1,avance+3);j>=avance;j--){ if(cerca(p,marcas[j])){ avance=j+1; sigue=true; break; } } }
+      if(avance===antes) return;
+      tzPoner(pintado,marcas.slice(0,avance)); borradorCambio();
+      if(avance>=marcas.length) completar();
+    }
+    function completar(){
+      var t=actual().trazos; n++; avance=1; dibujar(); borradorCambio();
+      if(n<t.length){ sonidoBien(); return; }
+      hecho=true; registrarStat('trazado',true); sonidoGane(); hablar('¡Muy bien!');
+      if(!reduce()){ var r=svg.getBoundingClientRect(); chispas(r.left+r.width/2,r.top+r.height/2); }
+      var este=actual();
+      setTimeout(function(){ if(svg.isConnected && actual()===este && hecho) ir(1); },1600);
+    }
+    svg.addEventListener('pointerdown',function(e){
+      if(e.button>0 || hecho || !listo) return;
+      if(activo!==null && e.pointerId!==activo && !(e.pointerType==='pen')) return;   // la palma se ignora
+      e.preventDefault(); activo=e.pointerId;
+      try{ svg.setPointerCapture(e.pointerId); }catch(_){ registrarError('71-crear:trazar',_); }
+      var p=punto(e); ultimo=p; huellas.push({c:color,p:[p,p]}); huella=tzLinea(gHuella,'tz-huella',[p,p]); huella.style.stroke=color; borradorCambio();
+      var desde=marcas[avance-1];
+      if(desde && !cerca(p,desde) && Date.now()-aviso>5000){ aviso=Date.now(); hablar('Empieza en el punto verde.'); }
+      if(desde && cerca(p,desde)) seguir(p);
     });
-    tA.addEventListener('click',function(){guia();setL='ABC';idx=0;marcarSet();if(hoja)hoja.repintar();decir();});
-    tN.addEventListener('click',function(){guia();setL='123';idx=0;marcarSet();if(hoja)hoja.repintar();decir();});
-    function marcarSet(){ tA.classList.toggle('sel',setL==='ABC'); tN.classList.toggle('sel',setL==='123'); }
-    function iniciar(){var w=wrap.clientWidth,h=wrap.clientHeight;
-      if(!w||!h){setTimeout(iniciar,50);return;}
-      var fsBase=tamLetra(w,h), gr=Math.max(16,Math.round(w*0.035));
-      hoja=hojaDibujo({wrap:wrap,cv:cv,modo:'trazar',fondo:fondo,
-        color:function(){return color;}, grosor:function(){return gr;},
-        encaje:function(W,H){ return {k:tamLetra(W,H)/fsBase,ox:W/2,oy:H/2}; },
-        extra:function(){ return {set:setL,idx:idx,fs:fsBase,puntos:trazoPuntos}; },
-        alPunto:function(p,k){ var u=trazoPuntos[trazoPuntos.length-1]; if(!u || distancia(u,p)*k>=4) trazoPuntos.push(p); }});
-      setTimeout(hoja.repintar,300);   // por si la letra tarda en cargar su fuente
-      hoja.restaurar(function(d){
-        if(d && d.extra){ setL=d.extra.set==='123'?'123':'ABC'; idx=Math.max(0,Math.min(lista().length-1,d.extra.idx|0));
-          trazoPuntos=(d.extra.puntos||[]).concat(trazoPuntos); if(d.extra.fs>0) fsBase=d.extra.fs; marcarSet(); hoja.repintar(); }
-        decir(); });
-    }
-    setTimeout(iniciar,30);
+    svg.addEventListener('pointermove',function(e){
+      if(e.pointerId!==activo) return;
+      if(e.pointerType==='mouse' && e.buttons===0){ activo=null; return; }
+      e.preventDefault(); var p=punto(e), h=huellas[huellas.length-1]; if(!h) return;
+      h.p.push(p); tzPoner(huella,h.p);
+      tzRepartir([ultimo,p],3).forEach(function(q){ if(!hecho) seguir(q); }); ultimo=p;
+    });
+    function soltar(e){ if(e.pointerId===activo){ activo=null; borradorCambio(); } }
+    svg.addEventListener('pointerup',soltar); svg.addEventListener('pointercancel',soltar);
+
+    borradorActivar({clave:borradorClave('trazar'),cambiado:false,hay:function(){ return huellas.length>0; },
+      datos:function(){ return {v:2,set:set,idx:idx,n:hecho?0:n,avance:hecho?1:avance,huellas:hecho?[]:huellas.slice(-30)}; }});
+    empezar(false); window.requestAnimationFrame(animar);
+    borradorLeer(borradorClave('trazar'),function(d){
+      if(!svg.isConnected) return;
+      if(d && d.v===2 && SETS[d.set]){
+        set=d.set; idx=Math.max(0,Math.min(SETS[set].length-1,d.idx|0)); empezar(false);
+        n=Math.max(0,Math.min(actual().trazos.length-1,d.n|0)); avance=Math.max(1,d.avance|0);
+        (d.huellas||[]).forEach(function(h){ if(h && Array.isArray(h.p)){ huellas.push(h); tzLinea(gHuella,'tz-huella',h.p).style.stroke=/^#[0-9a-fA-F]{6}$/.test(h.c)?h.c:color; } });
+        dibujar(); borradorCambio();
+      }
+      listo=true; decir();
+    });
   }
 
   /* ---------- PINTAR LIBRE ----------
@@ -9862,7 +10002,7 @@ var ENGLISH = {
     if(!vistaInicial || vistaInicial==='dibujar'){ pintarLibre(); return; }
     pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad(vistaInicial==='galeria'?'Mi exposición':(vistaInicial==='crear'?'Dibuja conmigo':'Colorear'));
     _crea={modo:'',dib:false,crear:false}; instalarGuardiaCrear();
-    var modo='colorear', color='#FF4D4D';
+    var modo='colorear';
     var cont=document.createElement('div');cont.className='pintar';
     var tabs=document.createElement('div');tabs.className='tabs';
     var tDib=document.createElement('button');tDib.className='tab';tDib.type='button';tDib.innerHTML='<span aria-hidden="true">✏️</span> Pintar';
@@ -9882,30 +10022,7 @@ var ENGLISH = {
     cont.appendChild(cab);
     cont.appendChild(tabs);cont.appendChild(wrap);cont.appendChild(tools);app.appendChild(cont);
 
-    /* Barra de herramientas en secciones con título corto e ícono */
-    function grupo(ico,tit,clase){ var g=el('div',{clase:'herr-grupo '+(clase||''),attrs:{role:'group','aria-label':tit}});
-      g.appendChild(el('div',{clase:'herr-tit',html:'<span aria-hidden="true">'+ico+'</span> '+tit}));
-      var f=el('div',{clase:'herr-fila'}); g.appendChild(f); tools.appendChild(g); return f; }
-    function paleta(fila){ var pal=['#FF4D4D','#FF9F45','#FFD23F','#4CC26B','#4D8BFF','#A66CFF','#FF7EC8','#A9744F','#333333'],arr=[];
-      var nombres=['rojo','naranja','amarillo','verde','azul','morado','rosado','café','negro'];
-      var mas=el('button',{clase:'tinta tinta-mas',attrs:{'aria-label':'Más colores, abre el arcoíris','aria-pressed':'false'},html:'<span class="mas-centro"></span>'});
-      function marcarMas(){ var propio=pal.indexOf(color)<0 && color!=='#FFFFFF'; mas.classList.toggle('sel',propio); mas.setAttribute('aria-pressed',String(propio));
-        mas.querySelector('.mas-centro').style.background=propio?color:''; }
-      fila.appendChild(mas);
-      pal.forEach(function(hex,i){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.setProperty('--c',hex);
-        t.setAttribute('aria-label','Color '+nombres[i]); t.setAttribute('aria-pressed',String(hex===color));
-        if(hex===color)t.classList.add('sel');
-        t.addEventListener('click',function(){color=hex;arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});t.classList.add('sel');t.setAttribute('aria-pressed','true');marcarMas();});
-        arr.push(t);fila.appendChild(t);});
-      mas.addEventListener('click',function(){ sonidoTap();
-        abrirEspectro({color:color,alElegir:function(hex){ color=hex; arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');}); marcarMas(); }}); });
-      marcarMas(); arr.marcar=marcarMas; return arr; }
-    function toolBtn(html,fn,padre){var b=document.createElement('button');b.className='toolp';b.type='button';b.innerHTML=html;b.addEventListener('click',fn);(padre||tools).appendChild(b);return b;}
-    /* Acciones que borran: piden un segundo toque (el botón tiembla y avisa). */
-    function toolBtnDoble(html,fn,padre){ var armado=false, b=toolBtn(html,function(){
-      if(!armado){ armado=true; b.classList.add('armado'); animarTap(b,'mal',450); hablar('¿Borrar todo? Toca otra vez'); _setTimeout(function(){ armado=false; b.classList.remove('armado'); },3000); return; }
-      armado=false; b.classList.remove('armado'); fn(); },padre); return b; }
-    function limpiarBanner(){ borradorSoltar(); var b=cont.querySelector('.crea-banner'); if(b) b.remove(); colorearCerrar(cont); }
+    function limpiarBanner(){ borradorSoltar(); colorearCerrar(cont); }
     function entrar(m){ modo=m; _crea.modo=m; _crea.dib=false; _crea.crear=false; instalarGuardiaCrear();
       cont.classList.toggle('pintar-galeria',m==='galeria'); cont.setAttribute('data-modo',m);
       var tt=TITULOS[m]||TITULOS.dibujar; cabT.textContent=tt[0]; cabS.textContent=tt[1];
@@ -9920,39 +10037,13 @@ var ENGLISH = {
       colorearAbrir(cont);
     }
 
-    var PASOS_CREAR=[
-      'Vamos a hacer una cara. Dibuja un círculo grande para la cabeza.',
-      'Ahora pon dos ojos.','Ahora una nariz.','Ahora una boca sonriendo.','¡Ya casi! Agrega el pelo.'
-    ];
+    /* Dibuja conmigo: primero se elige la lección; la lección ocupa toda la pantalla. */
     function verCrear(){
       limpiarBanner(); entrar('crear');
       wrap.style.cssText='';wrap.innerHTML='';tools.innerHTML='';
-      var banner=document.createElement('div');banner.className='prompt crea-banner';
-      cont.insertBefore(banner,wrap);
-      var cv=document.createElement('canvas');wrap.appendChild(cv);
-      paleta(grupo('🎨','Colores','herr-colores'));
-      var pasoIdx=0, hoja=null;
-      function actualizarBanner(){ banner.innerHTML='<span class="sp" aria-hidden="true">'+ICONO_ALTAVOZ+'</span><span class="prompt-t">'+PASOS_CREAR[pasoIdx]+'</span>'; hablar(PASOS_CREAR[pasoIdx]); }
-      banner.addEventListener('click',function(){hablar(PASOS_CREAR[pasoIdx]);});
-      function limpiar(){ if(hoja){ hoja.limpiar(); borradorDescartar(); } }
-      var fh=grupo('🧰','Pasos','herr-acciones');
-      var btnListo=toolBtn('<span aria-hidden="true">✅</span><span class="solo-lector">Listo, sigo</span>',function(){
-        if(pasoIdx<PASOS_CREAR.length-1){ sonidoBien(); pasoIdx++; actualizarBanner(); if(hoja && hoja.hay()) borradorCambio(); }
-        else { sonidoGane(); hablar('¡Mira tu dibujo! Qué bonito');
-          if(!reduce()){ var r=btnListo.getBoundingClientRect(); chispas(r.left+r.width/2,r.top+r.height/2); }
-          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(ok){ if(ok && cv.isConnected) borradorDescartar(); desbloquear('crea_win'); }); _crea.crear=false; }catch(e){ registrarError('71-crear:limpiar',e); }
-          btnListo.disabled=true; btnListo.style.opacity='.5';
-        }
-      },fh);
-      toolBtnDoble(ICO_LIMPIAR,function(){ pasoIdx=0; limpiar(); _crea.crear=false; actualizarBanner(); btnListo.disabled=false; btnListo.style.opacity='1'; },fh);
-      function iniciar(){ if(!wrap.clientWidth||!wrap.clientHeight){setTimeout(iniciar,50);return;}
-        if(!cv.isConnected) return;
-        hoja=hojaDibujo({wrap:wrap,cv:cv,modo:'crear',color:function(){return color;},grosor:function(){return 14;},
-          extra:function(){ return {paso:pasoIdx}; }, alDibujar:function(){ _crea.crear=true; }});
-        hoja.restaurar(function(d){ if(!d) return; _crea.crear=true;
-          if(d.extra){ pasoIdx=Math.max(0,Math.min(PASOS_CREAR.length-1,d.extra.paso|0)); actualizarBanner(); } });
-      }
-      setTimeout(iniciar,30); actualizarBanner();
+      cont.classList.add('con-colorear');   // oculta el lienzo y la barra genéricos
+      var caja=el('div',{clase:'col-app crea-app'}); cont.appendChild(caja);
+      conmigoMenu(caja);
     }
 
     function verGaleria(){
@@ -10042,7 +10133,109 @@ var ENGLISH = {
   }
   function exposicion(){ pintar('galeria'); }
 
-  var ICO_LIMPIAR='<span aria-hidden="true">🧹</span><span class="solo-lector">Limpiar (toca dos veces)</span>';
+  /* ---------- DIBUJA CONMIGO ---------- */
+  function conmigoMenu(caja){
+    borradorSoltar(); document.body.classList.remove('lienzo-libre');
+    _crea.crear=false; caja.className='col-app crea-app col-modo-galeria'; caja.innerHTML='';
+    contextoAtras=function(){ mundoCrear(); }; instalarGuardiaCrear();
+    caja.appendChild(el('div',{clase:'col-gal-cab'},[botonEscuchar('¿Qué dibujamos?')]));
+    var grid=el('div',{clase:'col-gal-grid crea-lecciones',attrs:{role:'list','aria-label':'Lecciones'}}); caja.appendChild(grid);
+    LECCIONES.forEach(function(lec){
+      var svg=tzSVG('tz-mini'); svg.setAttribute('aria-hidden','true');
+      lec.pasos.forEach(function(p){ p[1].forEach(function(t){ tzLinea(svg,'',t); }); });
+      var b=el('button',{clase:'col-mini',attrs:{type:'button',role:'listitem','data-leccion':lec.id,'aria-label':'Dibujar: '+lec.nombre},
+        on:{click:function(){ sonidoTap(); conmigoLeccion(caja,lec); }}});
+      b.appendChild(svg); b.appendChild(el('span',{clase:'col-mini-n',texto:lec.nombre})); grid.appendChild(b);
+    });
+    hablar('¿Qué dibujamos? Toca un dibujo.');
+  }
+  function conmigoLeccion(caja,lec){
+    borradorSoltar(); document.body.classList.add('lienzo-libre');
+    caja.className='col-app crea-app libre tz tz-conmigo'; caja.innerHTML='';
+    var paso=0, color=PINTAR_COLORES[4][0], motor=null, ronda=0, terminado=false, listo=false;
+    function salir(){ ronda++; if(motor){ motor.destruir(); motor=null; } conmigoMenu(caja); }
+    contextoAtras=function(){ salir(); };
+
+    var guia=tzSVG('tz-guias'); guia.setAttribute('aria-hidden','true');
+    var cv=document.createElement('canvas'); cv.setAttribute('aria-label','Hoja para dibujar');
+    var cami=personaje('cami','feliz',64); cami.classList.add('tz-cami'); cami.hidden=true;
+    var hoja=el('div',{clase:'tz-hoja lienzo-wrap'},[guia,cv,cami]);
+    var bDes=tzBoton('libre-b','Deshacer',ICO_DESHACER,function(){ sonidoTap(); if(motor) motor.deshacer(); });
+    var armado=false, bLimpiar=tzBoton('libre-b','Limpiar (toca dos veces)','<span aria-hidden="true">🧹</span>',function(){
+      if(!armado){ armado=true; bLimpiar.classList.add('armado'); hablar('¿Borrar todo? Toca otra vez'); _setTimeout(function(){ armado=false; bLimpiar.classList.remove('armado'); },3000); return; }
+      armado=false; bLimpiar.classList.remove('armado'); if(motor) motor.limpiar(); paso=0; terminado=false; mostrar(); });
+    var bListo=tzBoton('libre-b libre-listo','Listo, sigo',ICO_PASO_P,avanzar);
+    caja.appendChild(el('div',{clase:'libre-top'},[tzBoton('libre-b libre-volver','Elegir otro dibujo',ICO_VOLVER_P,function(){ sonidoTap(); irA(salir); }),
+      el('div',{clase:'libre-der'},[bDes,bLimpiar,bListo])]));
+    caja.appendChild(el('div',{clase:'tz-zona'},[hoja]));
+    var banner=el('button',{clase:'prompt crea-banner',attrs:{type:'button'},on:{click:function(){ hablar(lec.pasos[paso][0]); demostrar(); }}});
+    var puntos=el('div',{clase:'tz-puntos',attrs:{role:'img'}});
+    var colores=tzColores(PINTAR_COLORES,function(c){ color=c; if(motor) motor.color(c); });
+    caja.appendChild(el('div',{clase:'libre-cajon tz-cajon'},[banner,
+      el('div',{clase:'tz-fila'},[puntos,tzBoton('libre-b tz-demo','Mira cómo se hace',ICO_DEMO_P,function(){ sonidoTap(); demostrar(); })]),colores]));
+    colores.marcar(color);
+
+    function mostrar(){
+      var p=lec.pasos[paso];
+      guia.textContent=''; p[1].forEach(function(t){ tzLinea(guia,'tz-punteada',t); tzCirculo(guia,'tz-inicio',t[0],2); });
+      banner.innerHTML='<span class="sp" aria-hidden="true">'+ICONO_ALTAVOZ+'</span><span class="prompt-t"></span>';
+      banner.querySelector('.prompt-t').textContent=p[0];
+      puntos.innerHTML=lec.pasos.map(function(_,i){ return '<i'+(i<=paso?' class="si"':'')+'></i>'; }).join('');
+      puntos.setAttribute('aria-label','Paso '+(paso+1)+' de '+lec.pasos.length);
+      bListo.disabled=terminado;
+      borradorCambio(); hablar(p[0]); demostrar();
+    }
+    /* Cami dibuja primero: su línea recorre cada trazo del paso. */
+    function demostrar(){
+      var mia=++ronda, trazos=lec.pasos[paso][1];
+      Array.prototype.forEach.call(guia.querySelectorAll('.tz-demo-l'),function(x){ x.remove(); });
+      cami.hidden=true; if(reduce()) return;
+      var i=0, marcas, linea, ini=null;
+      function trazo(){ marcas=tzRepartir(trazos[i],1.5); linea=tzLinea(guia,'tz-demo-l',[marcas[0]]); ini=null; }
+      function cuadro(ts){
+        if(mia!==ronda || !guia.isConnected) return;
+        if(ini===null) ini=ts;
+        var k=Math.min(marcas.length,1+Math.floor((ts-ini)/18)), q=marcas[k-1];
+        tzPoner(linea,marcas.slice(0,k)); cami.style.left=q[0]+'%'; cami.style.top=q[1]+'%';
+        if(k<marcas.length){ window.requestAnimationFrame(cuadro); return; }
+        if(++i<trazos.length){ trazo(); window.requestAnimationFrame(cuadro); return; }
+        _setTimeout(function(){ if(mia!==ronda) return; cami.hidden=true; Array.prototype.forEach.call(guia.querySelectorAll('.tz-demo-l'),function(x){ x.remove(); }); },700);
+      }
+      cami.hidden=false; trazo(); window.requestAnimationFrame(cuadro);
+    }
+    function avanzar(){
+      if(terminado || !listo) return;
+      if(paso<lec.pasos.length-1){ sonidoBien(); paso++; mostrar(); return; }
+      if(!motor || !motor.hay()){ sonidoTap(); hablar('Primero dibuja en la hoja.'); return; }
+      terminado=true; bListo.disabled=true; ronda++; cami.hidden=true; guia.textContent='';
+      sonidoGane(); hablar('¡Mira tu dibujo! Qué bonito');
+      if(!reduce()){ var r=bListo.getBoundingClientRect(); chispas(r.left+r.width/2,r.top+r.height/2); }
+      var tinta=new Image();
+      tinta.onload=function(){
+        var c=document.createElement('canvas'); c.width=c.height=LADO_GRANDE; var x=c.getContext('2d');
+        x.fillStyle='#FFFFFF'; x.fillRect(0,0,c.width,c.height); x.drawImage(tinta,0,0,c.width,c.height);
+        agregarAGaleria(c.toDataURL('image/png'),function(ok){
+          if(!ok){ hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); return; }
+          _crea.crear=false; if(cv.isConnected){ borradorDescartar(); desbloquear('crea_win'); } });
+      };
+      tinta.src=motor.aPNG(LADO_GRANDE);
+    }
+
+    motor=crearMotor(cv,{fijo:true,transparente:true,alTrazo:function(){ _crea.crear=true; borradorCambio(); }});
+    motor.pincel('pincel'); motor.tamano(22); motor.color(color);
+    var clave=borradorClave('crear:'+lec.id);
+    borradorActivar({clave:clave,cambiado:false,hay:function(){ return !!(motor && motor.hay()); },
+      datos:function(){ return motor && (motor.hay()||paso>0) && !terminado? {v:2,paso:paso,tinta:motor.estado()} : null; }});
+    motor.alCambiar(function(){ borradorCambio(); });
+    borradorLeer(clave,function(d){
+      if(!cv.isConnected) return;
+      function empezar(){ if(!cv.isConnected) return; listo=true; mostrar(); }
+      if(d && d.v===2){ paso=Math.max(0,Math.min(lec.pasos.length-1,d.paso|0)); _crea.crear=true; motor.cargar(d.tinta).then(empezar); return; }
+      empezar();
+    });
+  }
+
+
   /* Guarda en "Mi exposición" (no descarga archivos: eso lo hace un adulto). Lo usa Colorear. */
   function guardarEnExposicion(url,ev,alOk){
     agregarAGaleria(url,function(ok){

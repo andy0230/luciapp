@@ -111,7 +111,7 @@
     patrones_win:{emoji:'🔮',nombre:'Descubriste un patrón'}, historia_win:{emoji:'📖',nombre:'Ordenaste una historia'},
     clasifica_win:{emoji:'🧺',nombre:'Ordenaste las canastas'}, igualdif_win:{emoji:'🔍',nombre:'Miraste con atención'},
     instrucciones_win:{emoji:'👂',nombre:'Escuchaste muy bien'}, emociones_sit:{emoji:'😊',nombre:'Entiendes cómo se sienten'},
-    crea_win:{emoji:'🖌️',nombre:'Dibujaste una carita'}, rompecabezas_try:{emoji:'🧩',nombre:'Armaste un rompecabezas'},
+    crea_win:{emoji:'🖌️',nombre:'Dibujaste con Cami'}, rompecabezas_try:{emoji:'🧩',nombre:'Armaste un rompecabezas'},
     racha_3dias:{emoji:'☀️',nombre:'Volviste a jugar otro día'},
     contar_win:{emoji:'🧮',nombre:'Contaste cinco veces'}, encaja_win:{emoji:'🔷',nombre:'Encajaste las formas'},
     burbujas_win:{emoji:'🫧',nombre:'Reventaste burbujas'},

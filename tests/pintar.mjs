@@ -173,34 +173,35 @@ try {
   comprobar('ya guardado en la exposición, la hoja empieza en blanco', await contar(ROJO) === 0);
 
   console.log('Dibuja conmigo');
-  await abrirCrear('Dibuja conmigo');
+  const abrirCara = async () => { await abrirCrear('Dibuja conmigo'); await pagina.locator('[data-leccion="cara"]').tap(); await esperar(700); };
+  await abrirCara();
+  await pagina.getByRole('button', { name: 'Color rojo', exact: true }).tap(); await esperar();
   const c1 = await en(0.3, 0.3);
   await dedo(c1, [c1[0] + 80, c1[1]]);
   const conmigo = await contar(ROJO);
-  await esperar();
+  await esperar(900);
   await pagina.getByRole('button', { name: 'Listo, sigo' }).tap();
   await esperar();
   comprobar('avanza al paso 2', (await pagina.locator('.crea-banner').innerText()).includes('dos ojos'));
   await recargar();
-  await abrirCrear('Dibuja conmigo');
+  await abrirCara();
   const vuelto = await contar(ROJO), paso = await pagina.locator('.crea-banner').innerText();
   comprobar('vuelven el dibujo y el paso', conmigo > 500 && Math.abs(vuelto - conmigo) / conmigo < 0.05 && paso.includes('dos ojos'), { conmigo, vuelto, paso });
 
   console.log('Trazar');
   await abrirCrear('Trazar');
-  await pagina.getByRole('button', { name: 'Siguiente' }).tap(); await esperar(400);
-  const AZUL = '#4d8bff';
-  const t1 = await en(0.1, 0.15);
+  await pagina.getByRole('button', { name: 'Siguiente' }).tap(); await esperar(900);
+  const huella = () => pagina.locator('.tz-huella').evaluateAll((l) => l.map((p) => p.getAttribute('points')));
+  const hoja = await pagina.locator('.tz-hoja').boundingBox();
+  const t1 = [hoja.x + hoja.width * 0.1, hoja.y + hoja.height * 0.15];
   await dedo(t1, [t1[0] + 60, t1[1]]);
+  const hecha = await huella();
   await pagina.setViewportSize(HORIZONTAL); await esperar();
-  const t2 = await en(0.9, 0.9);
-  await dedo(t2, t2);
-  comprobar('tras girar, tinta a ≤ 3 px del dedo', await desvio(t2) <= 3, await desvio(t2));
   await pagina.setViewportSize(VERTICAL); await esperar();
-  comprobar('al volver, el trazo está donde se hizo', await color([t1[0] + 30, t1[1]]) === AZUL, await color([t1[0] + 30, t1[1]]));
+  comprobar('al girar y volver, el trazo sigue donde se hizo', hecha.length === 1 && JSON.stringify(await huella()) === JSON.stringify(hecha) && hecha[0].startsWith('10,15 '), hecha);
   await recargar();
   await abrirCrear('Trazar');
-  comprobar('tras recargar, vuelve el trazo', await color([t1[0] + 30, t1[1]]) === AZUL);
+  comprobar('tras recargar, vuelve el trazo', JSON.stringify(await huella()) === JSON.stringify(hecha), await huella());
 
   console.log('Colorear');
   await abrirCrear('Colorear');
