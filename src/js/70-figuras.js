@@ -467,5 +467,13 @@
   var FIGURAS=(function(){ var todas=_fgV3.concat(FIGURAS_NUEVAS).concat(typeof FIGURAS_EXTRA!=='undefined'?FIGURAS_EXTRA:[]);
     todas.sort(function(a,b){ var i=_fgOrden.indexOf(a.id), j=_fgOrden.indexOf(b.id); return (i<0?99:i)-(j<0?99:j); }); return todas; })();
   /* Estilo para exportar (al guardar el PNG el SVG va solo, sin el CSS de la página). */
+  /* Grupos de la galería. «Fantasía» recoge todo lo que no esté en los demás. */
+  var FIG_GRUPOS=[
+    ['Animales',['gato','perro','conejo','oso','dinosaurio','tortuga','elefante','abeja','rana','pinguino','mariposa2','mariposa','pez','pecera']],
+    ['Transporte',['carro','tren','velero','cohete','cohete2','globo-aire']],
+    ['Naturaleza',['flor','arbol','jardin','sol','mar']],
+    ['Fantasía',null]
+  ];
+  function figGrupo(id){ for(var i=0;i<FIG_GRUPOS.length;i++){ var l=FIG_GRUPOS[i][1]; if(!l || l.indexOf(id)>=0) return FIG_GRUPOS[i][0]; } }
   function estiloExportSVG(vb){ var w=figTrazo(vb);
     return '<style>.region{stroke:#3A2E4D;stroke-width:'+w+';stroke-linejoin:round;stroke-linecap:round}.linea{fill:none;stroke:#3A2E4D;stroke-width:'+w+';stroke-linecap:round}.linea2{fill:#3A2E4D;stroke:none}.sonrisa{fill:none;stroke:#3A2E4D;stroke-width:'+w+';stroke-linecap:round}.fina{fill:none;stroke:#3A2E4D;stroke-width:'+(w-2)+';stroke-linecap:round}.brillo{fill:#fff;stroke:none}.brillo-l{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}.col-x{display:none}</style>'; }

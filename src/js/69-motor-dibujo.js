@@ -5,6 +5,9 @@
        pincel(id[,emoji]) · color(hex) · tamano(px) · deshacer() · rehacer() · limpiar()
        aPNG(lado) · estado() · cargar(estado)→Promise · alCambiar(fn) · destruir()
      fondo: color CSS o function(ctx,ancho,alto). El canvas se mide por su tamaño en CSS.
+     Para Colorear: transparente (sin fondo), fijo (la hoja es el canvas, no se reencuadra),
+     alEmpezar(e) puede devolver false (no pintar) o el número de zona, y recorte(ctx,zona,lado)
+     limita el trazo a esa zona. alTrazo(t) avisa de cada trazo hecho con el dedo.
 
      Cada trazo se guarda como datos (pincel, color, tamaño, semilla y puntos) en coordenadas
      de la hoja: 0–1 sobre un lado fijo, con 0.5 en el centro. Deshacer es volver a dibujar.
@@ -50,7 +53,7 @@
   function crearMotor(canvas,op){
     op=op||{};
     var ctx=canvas.getContext('2d'), fondo=op.fondo||'#FFFFFF';
-    var L=op.lado||Math.max(window.screen.width||0,window.screen.height||0,canvas.clientWidth,canvas.clientHeight,600);
+    var L=op.fijo? 1000 : op.lado||Math.max(window.screen.width||0,window.screen.height||0,canvas.clientWidth,canvas.clientHeight,600);
     var pincelId='pincel', sello='⭐', colorAct='#FF4D4D', tam=14;
     var trazos=[], rehechos=[], base=null, fotos=[], oyentes=[];   // base = {x,y,w,h,img(canvas)} en unidades de hoja
     var W=0, H=0, dpr=1, k=1, ox=0, oy=0;
@@ -71,7 +74,7 @@
       if(base) c={x0:hx(base.x),y0:hx(base.y),x1:hx(base.x)+base.w*L,y1:hx(base.y)+base.h*L};
       lista.forEach(function(t){
         if(t.b==='limpiar'){ c=null; return; }
-        if(t.b==='borrador') return;
+        if(t.b==='borrador'||t.b==='region') return;
         var m=margen(t);
         for(var i=0;i<t.p.length;i+=2){ var x=hx(t.p[i]), y=hx(t.p[i+1]);
           if(!c) c={x0:x-m,y0:y-m,x1:x+m,y1:y+m};
@@ -80,6 +83,7 @@
       return c;
     }
     function encajar(){
+      if(op.fijo){ k=Math.min(W,H)/L; ox=W/2; oy=H/2; return; }
       var caja=cajaDe(trazos);
       k=caja? Math.min(1,W/(caja.x1-caja.x0),H/(caja.y1-caja.y0)) : 1;
       function centrar(total,a,b){ var min=-a*k, max=total-b*k; return min>max? (min+max)/2 : Math.max(min,Math.min(max,total/2)); }
@@ -152,10 +156,15 @@
        que no se acumule consigo mismo. */
     function trazoEntero(c,t){
       if(t.b==='limpiar'){ c.save(); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,c.canvas.width,c.canvas.height); c.restore(); return; }
+      if(t.b==='region'){ recortado(c,t,function(){ c.clearRect(-L,-L,2*L,2*L); }); return; }
       var destino=c;
       if(t.b==='marcador'){ limpiarCapa(c); destino=cx; }
-      var n=t.p.length/2; for(var i=0;i<n;i++) tramo(destino,t,i); cola(destino,t);
+      recortado(destino,t,function(){ var n=t.p.length/2; for(var i=0;i<n;i++) tramo(destino,t,i); cola(destino,t); });
       if(destino===cx) volcarCapa(c);
+    }
+    function recortado(c,t,pintar){
+      if(t.r==null || !op.recorte){ pintar(); return; }
+      c.save(); op.recorte(c,t.r,L); pintar(); c.restore();
     }
     function limpiarCapa(como){
       if(capa.width!==como.canvas.width||capa.height!==como.canvas.height){ capa.width=como.canvas.width; capa.height=como.canvas.height; }
@@ -187,7 +196,8 @@
       if(zona){ x=Math.max(0,Math.floor(zona.x0)); y=Math.max(0,Math.floor(zona.y0)); w=Math.min(w,Math.ceil(zona.x1))-x; h=Math.min(h,Math.ceil(zona.y1))-y; if(w<=0||h<=0) return; }
       ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
-      if(typeof fondo==='function'){ ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H); fondo(ctx,W,H); }
+      if(op.transparente) ctx.clearRect(0,0,W,H);
+      else if(typeof fondo==='function'){ ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H); fondo(ctx,W,H); }
       else { ctx.fillStyle=fondo; ctx.fillRect(0,0,W,H); }
       ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(tinta,x,y,w,h,x,y,w,h);
       if(vivo && vivo.b==='marcador'){ ctx.globalAlpha=MOTOR_ALFA_MARCADOR; ctx.drawImage(capa,x,y,w,h,x,y,w,h); }
@@ -239,24 +249,27 @@
       var t=vivo, n=t.p.length;
       if(n && Math.hypot(p[0]-t.p[n-2],p[1]-t.p[n-1])*L*k<1.5) return;
       t.p.push(p[0],p[1]);
-      var c=t.b==='marcador'? cx : tx; vistaEn(c); tramo(c,t,t.p.length/2-1); ensuciar(t); pedirCuadro();
+      var c=t.b==='marcador'? cx : tx; vistaEn(c); recortado(c,t,function(){ tramo(c,t,t.p.length/2-1); }); ensuciar(t); pedirCuadro();
     }
     function terminar(){
       if(!vivo) { activo=null; return; }
-      var t=vivo, c=t.b==='marcador'? cx : tx; vistaEn(c); cola(c,t);
+      var t=vivo, c=t.b==='marcador'? cx : tx; vistaEn(c); recortado(c,t,function(){ cola(c,t); });
       if(c===cx){ vistaEn(tx); volcarCapa(tx); }
-      vivo=null; activo=null; componer(); agregar(t);
+      vivo=null; activo=null; componer(); agregar(t); if(op.alTrazo) op.alTrazo(t);
     }
     function abajo(e){
       if(e.button>0 || !W) return;
       // Solo manda el dedo que empezó (la palma se ignora). El lápiz le quita el turno a un toque.
       if(activo!==null && e.pointerId!==activo && !(e.pointerType==='pen' && tipo==='touch')) return;
-      terminar(); e.preventDefault(); activo=e.pointerId; tipo=e.pointerType;
+      terminar(); e.preventDefault();
+      var zona=op.alEmpezar? op.alEmpezar(e) : undefined;
+      if(zona===false) return;
+      activo=e.pointerId; tipo=e.pointerType;
       try{ canvas.setPointerCapture(e.pointerId); }catch(err){ registrarError('motor:captura',err); }
       vivo={b:pincelId,c:colorAct,t:r5(tam/k/L),s:(Math.random()*4294967296)>>>0,p:[]};
       if(pincelId==='sello') vivo.e=sello;
+      if(typeof zona==='number') vivo.r=zona;
       if(vivo.b==='marcador') limpiarCapa(tx);
-      if(op.alEmpezar) op.alEmpezar();
       anotar(aHoja(e));
     }
     function mover(e){
@@ -294,13 +307,13 @@
       /* Datos para guardar (JSON puro). */
       estado:function(){   // incluye el trazo en curso, sin cortarlo (el borrador se guarda mientras se pinta)
         return {v:1,lado:L,
-          trazos:(vivo? trazos.concat(vivo) : trazos).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; }),
+          trazos:(vivo? trazos.concat(vivo) : trazos).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; if(t.r!=null) o.r=t.r; return o; }),
           base:base? {x:base.x,y:base.y,w:base.w,h:base.h,img:base.url||(base.url=base.img.toDataURL('image/png'))} : null}; },
       cargar:function(d){
         terminar();
         if(!d || d.v!==1 || !Array.isArray(d.trazos) || !(d.lado>0)) return Promise.resolve(false);
-        var lista=d.trazos.filter(function(t){ return t && Array.isArray(t.p) && (t.b==='limpiar' || (MOTOR_PINCELES.indexOf(t.b)>=0 && t.p.length>=2 && t.t>0)); })
-          .slice(-MOTOR_MAX_TRAZOS).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; });
+        var lista=d.trazos.filter(function(t){ return t && Array.isArray(t.p) && (t.b==='limpiar' || (t.b==='region' && Array.isArray(t.p)) || (MOTOR_PINCELES.indexOf(t.b)>=0 && t.p.length>=2 && t.t>0)); })
+          .slice(-MOTOR_MAX_TRAZOS).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; if(t.r!=null) o.r=t.r; return o; });
         var esperas=lista.filter(function(t){ return t.b==='sello'; }).map(function(t){ return new Promise(function(ok){ motorSello(t.e,ok); }); });
         var imgBase=null, habia=trazos.length, ladoAntes=L;
         if(d.base && /^data:image\/png;base64,/.test(d.base.img)) esperas.push(new Promise(function(ok){
@@ -316,6 +329,10 @@
           medir(); todo(); avisar(); return true; }); },
       hay:function(){ return !!(vivo||cajaDe(trazos)); },   // la imagen base también cuenta
       repintar:function(){ componer(); },
+      /* Zonas que tienen tinta a la vista, y borrar la de una zona (se puede deshacer). */
+      regiones:function(){ var r={}; (vivo? trazos.concat(vivo) : trazos).forEach(function(t){
+        if(t.b==='limpiar') r={}; else if(t.r!=null){ if(t.b==='region') delete r[t.r]; else if(t.b!=='borrador') r[t.r]=true; } }); return r; },
+      borrarRegion:function(n){ terminar(); var t={b:'region',r:n,p:[]}; vistaEn(tx); trazoEntero(tx,t); agregar(t); componer(); },
       alCambiar:function(fn){ if(typeof fn==='function') oyentes.push(fn); },
       destruir:function(){
         destruido=true; vivo=null; activo=null; oyentes=[]; fotos=[];

@@ -113,3 +113,79 @@ body.lienzo-libre #app > .libre{flex:1; align-self:stretch; width:100%; max-widt
 .ver-seguir{width:120px; border-radius:36px; background:linear-gradient(160deg,#78DB4A,#4CB523);}
 .ver-seguir svg{width:36px; height:60px;}
 .ver-opciones img{display:block; width:100%; max-height:40vh; object-fit:contain; margin-bottom:12px;}
+
+/* =====================================================================
+   COLOREAR (72-colorear.js): la misma estructura que Pintar.
+   ===================================================================== */
+body.lienzo-libre .pintar > .crea-cab, body.lienzo-libre .pintar > .tabs{display:none;}
+body.lienzo-libre #app > .pintar{flex:1; align-self:stretch; width:100%; max-width:none; margin:0; min-width:0; min-height:0; display:flex; flex-direction:column;}
+.col-app.col-libre{display:grid; flex:1; gap:10px; min-height:0;}
+.col-libre .col-zona{grid-area:hoja; align-self:stretch; height:auto; min-width:0; min-height:0; container-type:size; display:grid; place-items:center;
+  background:#fff; border-radius:26px; box-shadow:var(--clay); overflow:hidden;}
+.col-pila{position:relative; width:calc(min(100cqw,100cqh) - 2px); height:calc(min(100cqw,100cqh) - 2px); isolation:isolate;}
+.col-pila > *{position:absolute; inset:0; width:100%; height:100%; display:block;}
+.col-tinta{pointer-events:none; touch-action:none;}
+.col-dedo .col-tinta{pointer-events:auto; cursor:crosshair;}
+.col-dedo.col-modo-sticker .col-tinta{pointer-events:none;}
+.col-linea{mix-blend-mode:multiply; pointer-events:none; overflow:visible;}
+.col-linea .region, .col-mini-lin .region{stroke:#3A2E4D; stroke-width:var(--trazo,5); stroke-linejoin:round; stroke-linecap:round;}
+.col-linea .linea,.col-linea .sonrisa{fill:none; stroke:#3A2E4D; stroke-width:var(--trazo,5); stroke-linecap:round;}
+.col-linea .fina{fill:none; stroke:#3A2E4D; stroke-width:calc(var(--trazo,5) - 2); stroke-linecap:round;}
+.col-linea .linea2{fill:#3A2E4D; stroke:none;} .col-linea .brillo{fill:#fff; stroke:none;} .col-linea .brillo-l{fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round;}
+.col-linea *{pointer-events:none;}
+.col-arriba{pointer-events:none; overflow:visible; touch-action:none;}
+.col-arriba .col-sticker{pointer-events:auto;}
+
+.col-libre .col-herr{justify-content:center; --punta:#EF4B4B;}
+.col-fila-a{display:flex; flex:1 0 100%; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;}
+.col-modos{display:flex; gap:6px;}
+.col-modo svg{width:44px; height:44px;}
+.col-pins,.col-utiles{display:flex; flex:1 0 100%; justify-content:center; align-items:center; gap:8px; min-height:76px;}
+.col-libre .libre-util{height:76px;}
+.col-pins .col-pincel{flex:0 0 auto; width:64px; height:64px;}
+.col-colores{display:grid; flex:1 0 100%; grid-template-columns:repeat(7,64px); gap:8px; justify-content:center;}
+.col-dedo .col-pins, .col-libre:not(.col-dedo) .col-utiles{display:none;}
+.col-libre:not(.col-dedo) .col-fila-a .libre-tams{visibility:hidden;}
+.col-libre .col-btn{width:64px; height:64px;}
+.libre-b .col-stk-ico{font-size:40px; line-height:1;}
+
+@media (orientation:landscape) and (min-height:500px){
+  .col-libre .col-herr{width:298px; justify-content:space-evenly;}
+  .col-fila-a,.col-pins,.col-utiles,.col-colores{flex:0 0 auto;}
+  .col-fila-a{justify-content:center;}
+  .col-pins,.col-utiles,.col-colores{display:grid; grid-template-columns:repeat(4,64px); gap:6px; min-height:0;}
+}
+@media (orientation:landscape) and (min-height:500px) and (max-height:699px){
+  .col-libre .col-herr{width:366px;}
+  .col-pins,.col-utiles,.col-colores{grid-template-columns:repeat(5,64px);}
+}
+@media (max-height:499px){
+  .col-libre .col-herr{width:428px; justify-content:center; gap:4px;}
+  .col-fila-a{flex:0 0 auto; flex-wrap:nowrap; justify-content:center; gap:4px;}
+  .col-modos,.col-fila-a .libre-tams{gap:4px;}
+  .col-fila-a .libre-tams{display:flex; flex-direction:row;}
+  .col-pins,.col-utiles,.col-colores{display:grid; flex:0 0 auto; grid-template-columns:repeat(6,64px); gap:4px; min-height:0;}
+  .col-libre .libre-util{height:64px;}
+}
+@media (orientation:portrait) and (max-width:620px){
+  .col-fila-a{justify-content:center;}
+  .col-fila-a .libre-tams{display:flex; flex-direction:row;}
+  .col-libre:not(.col-dedo) .col-fila-a .libre-tams{display:none;}
+  .col-pins,.col-utiles,.col-colores{display:flex; justify-content:flex-start; overflow-x:auto; padding:8px 4px; scrollbar-width:none; min-width:0; max-width:100%;}
+  .col-dedo .col-pins, .col-libre:not(.col-dedo) .col-utiles{display:none;}
+  .col-colores .col-color,.col-utiles .libre-util{flex:0 0 64px;}
+}
+
+/* ---------- galería por grupos, con los colores de cada dibujo ---------- */
+.col-gal-grupos{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:20px;}
+.col-grupo-t{margin:8px 8px 6px; font:900 26px/1.1 var(--fuente-t); color:var(--tinta);}
+.col-gal-grupos .col-gal-grid{flex:none; overflow:visible; padding:6px 6px 14px;}
+.col-mini-d{position:relative; display:block; width:100%; aspect-ratio:1; isolation:isolate;}
+.col-mini-d > *{position:absolute; inset:0; width:100%; height:100%;}
+.col-mini-d img{pointer-events:none;}
+.col-mini svg.col-mini-lin{mix-blend-mode:multiply;}
+.col-mini svg.col-mini-lin .region{fill:#fff; stroke:var(--tinta-dib,#3A2E4D);}
+.col-medias{position:absolute; top:-8px; right:-6px; width:42px; height:42px; border-radius:50%; background:#fff; box-shadow:var(--clay-s); display:grid; place-items:center; --punta:#4D8BFF;}
+.col-medias svg{position:static; width:20px; height:34px; aspect-ratio:auto;}
+.col-mini .col-medias svg{width:20px; height:34px; aspect-ratio:auto;}
+.col-medias .punta{fill:var(--punta);}
