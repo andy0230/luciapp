@@ -40,7 +40,7 @@
     document.body.classList.add('modo-papas');
     var cont=el('div',{clase:'ip ip-bloqueo'});
     cont.appendChild(el('div',{clase:'ip-candado',attrs:{'aria-hidden':'true'},html:(typeof ICO!=='undefined' && ICO.candado)?ICO.candado:'🔒'}));
-    cont.appendChild(el('h1',{texto:'Configuración de papá'}));
+    cont.appendChild(el('h1',{texto:'Configuración de adultos'}));
     cont.appendChild(el('p',{clase:'ip-sub',texto:'Esta pantalla es para un adulto. Con el PIN eliges cuánto tiempo puede jugar hoy y cómo funciona la app.'}));
     var b=el('button',{clase:'ip-btn primario',html:'<span>Introducir PIN</span>',on:{click:function(){ abrir(); }}});
     cont.appendChild(b);
@@ -61,7 +61,7 @@
     var cont=el('div',{clase:'ip'});
     var cab=el('header',{clase:'ip-cab'});
     cab.appendChild(el('div',{clase:'ip-candado chico',attrs:{'aria-hidden':'true'},html:(typeof ICO!=='undefined' && ICO.candado)?ICO.candado:'🔒'}));
-    var tx=el('div'); tx.appendChild(el('h1',{texto:'Configuración de papá'}));
+    var tx=el('div'); tx.appendChild(el('h1',{texto:'Configuración de adultos'}));
     tx.appendChild(el('p',{clase:'ip-sub',texto:'Elige el tiempo de juego de hoy y los ajustes para que juegue tu peque.'})); cab.appendChild(tx);
     cont.appendChild(cab);
     cont.appendChild(avisoRestaurarRespaldo(configuracionPadres));   // solo si el progreso falta y hay un respaldo automático
