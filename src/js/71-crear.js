@@ -267,15 +267,179 @@
     setTimeout(iniciar,30);
   }
 
+  /* ---------- PINTAR LIBRE ----------
+     La hoja manda: arriba volver, deshacer, stickers y «Listo»; las herramientas van en un cajón.
+     Dibuja sobre el motor (69-motor-dibujo.js). Estilos en 75-pintar.css. */
+  var PINTAR_COLORES=[['#FF4D4D','rojo'],['#FF9F45','naranja'],['#FFD23F','amarillo'],['#4CC26B','verde'],['#4D8BFF','azul'],
+    ['#A66CFF','morado'],['#FF7EC8','rosado'],['#A9744F','café'],['#333333','negro']];
+  var PINTAR_TAMANOS=[[8,'delgado'],[18,'mediano'],[34,'grueso']];
+  /* [pincel del motor, nombre, cuánto multiplica el tamaño, dibujo del objeto (la punta toma el color)] */
+  var PINTAR_UTILES=[
+    ['pincel','Pincel',1,'<path class="punta" d="M20 3C28 14 30 20 28 27H12C10 20 12 14 20 3Z"/><rect x="12" y="27" width="16" height="11" rx="2" fill="#E9E4F8"/><path d="M15 38h10l-1 32a4 4 0 0 1-8 0Z" fill="#C77DFF"/>'],
+    ['crayon','Crayón',1.15,'<path class="punta" d="M20 3L29 22H11Z"/><rect x="9" y="22" width="22" height="50" rx="3" fill="#FF9F45"/><rect x="9" y="29" width="22" height="6" fill="#D97A1E"/>'],
+    ['marcador','Marcador',1.7,'<path class="punta" d="M15 4h10l3 13H12Z"/><rect x="13" y="17" width="14" height="10" fill="#E9E4F8"/><rect x="8" y="27" width="24" height="45" rx="5" fill="#58C132"/><rect x="8" y="27" width="24" height="8" fill="#3F9A1F"/>'],
+    ['aerosol','Aerosol',1.2,'<circle class="punta" cx="20" cy="6" r="4.5"/><circle class="punta" cx="9" cy="11" r="2.5"/><circle class="punta" cx="31" cy="11" r="2.5"/><rect x="15" y="14" width="10" height="9" rx="2" fill="#E9E4F8"/><rect x="7" y="23" width="26" height="46" rx="8" fill="#FF5D6C"/><rect x="12" y="66" width="16" height="6" rx="2" fill="#C93B4A"/>'],
+    ['arcoiris','Pincel arcoíris',1.3,'<path d="M20 3C28 14 30 20 28 27H12C10 20 12 14 20 3Z" fill="#FFC800"/><path d="M14 13C11 19 11 23 12 27h6c-2-5-3-9-4-14Z" fill="#FF4D4D"/><path d="M26 13c3 6 3 10 2 14h-6c2-5 3-9 4-14Z" fill="#4D8BFF"/><rect x="12" y="27" width="16" height="11" rx="2" fill="#E9E4F8"/><rect x="15" y="38" width="10" height="11" fill="#FF4D4D"/><rect x="15" y="49" width="10" height="11" fill="#4CC26B"/><path d="M15 60h10v9a5 5 0 0 1-10 0Z" fill="#4D8BFF"/>'],
+    ['borrador','Borrador (mantén pulsado para limpiar la hoja)',1.2,'<rect x="7" y="10" width="26" height="62" rx="7" fill="#FF86C0"/><path d="M7 17a7 7 0 0 1 7-7h12a7 7 0 0 1 7 7v17H7Z" fill="#fff"/><rect x="7" y="34" width="26" height="4" fill="#E2649F"/>']
+  ];
+  var PINTAR_FONDOS=[
+    ['hoja','Hoja blanca',function(c,w,h){ c.fillStyle='#FFFFFF'; c.fillRect(0,0,w,h); }],
+    ['cielo','Cielo',function(c,w,h){ c.fillStyle='#CDEBFF'; c.fillRect(0,0,w,h); c.fillStyle='#FFFFFF';
+      [[0.22,0.2],[0.72,0.34]].forEach(function(p){ var x=w*p[0], y=h*p[1], r=Math.min(w,h)*0.07;
+        c.beginPath(); c.arc(x-r,y,r*0.8,0,6.3); c.arc(x,y-r*0.45,r,0,6.3); c.arc(x+r,y,r*0.8,0,6.3); c.fill(); });
+      c.fillStyle='#A9E08A'; c.beginPath(); c.ellipse(w*0.5,h*1.04,w*0.8,h*0.16,0,0,6.3); c.fill(); }],
+    ['mar','Mar',function(c,w,h){ c.fillStyle='#D8F1FF'; c.fillRect(0,0,w,h*0.3); c.fillStyle='#7CCBF0'; c.fillRect(0,h*0.3,w,h*0.7);
+      c.strokeStyle='#FFFFFF'; c.lineWidth=Math.max(2,h*0.008); c.lineCap='round';
+      [0.42,0.56,0.7].forEach(function(f,i){ for(var x=(i%2)*w*0.08; x<w; x+=w*0.2){ c.beginPath(); c.arc(x+w*0.05,h*f,w*0.035,0.25*Math.PI,0.75*Math.PI); c.stroke(); } });
+      c.fillStyle='#F6D98B'; c.beginPath(); c.ellipse(w*0.5,h*1.03,w*0.75,h*0.14,0,0,6.3); c.fill(); }],
+    ['noche','Noche',function(c,w,h){ c.fillStyle='#2F3270'; c.fillRect(0,0,w,h);
+      var r=Math.min(w,h)*0.07; c.fillStyle='#FFE58A'; c.beginPath(); c.arc(w*0.82,h*0.18,r,0,6.3); c.fill();
+      c.fillStyle='#2F3270'; c.beginPath(); c.arc(w*0.82+r*0.45,h*0.18-r*0.25,r*0.85,0,6.3); c.fill();
+      var azar=motorAzar(7); c.fillStyle='#FFF4C2';
+      for(var i=0;i<40;i++){ c.beginPath(); c.arc(azar()*w,azar()*h*0.8,1+azar()*Math.min(3,w*0.006),0,6.3); c.fill(); } }],
+    ['cuadricula','Cuadrícula',function(c,w,h){ c.fillStyle='#FFFFFF'; c.fillRect(0,0,w,h); c.strokeStyle='#D9D3F0'; c.lineWidth=1;
+      var p=Math.max(12,Math.min(48,Math.min(w,h)/8)); c.beginPath();
+      for(var x=(w%p)/2;x<=w;x+=p){ c.moveTo(Math.round(x)+0.5,0); c.lineTo(Math.round(x)+0.5,h); }
+      for(var y=(h%p)/2;y<=h;y+=p){ c.moveTo(0,Math.round(y)+0.5); c.lineTo(w,Math.round(y)+0.5); }
+      c.stroke(); }]
+  ];
+  var ICO_VOLVER_P='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 9 L13 20 L24 31" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICO_ESTRELLA_P='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l4.7 9.8 10.8 1.4-7.9 7.5 2 10.7L20 28.2l-9.600 5.200 2-10.700-7.900-7.500 10.800-1.4Z" fill="#FFC800" stroke="#E0A400" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var ICO_COLGAR_P='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="30" height="26" rx="4" fill="#fff"/><rect x="9" y="11" width="22" height="18" rx="2" fill="#8FD3FF"/><circle cx="25" cy="16" r="3" fill="#FFC800"/><path d="M9 29l8-10 6 7 3-3 5 6Z" fill="#3F9A1F"/></svg>';
+
+  function pintarLibre(){
+    pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad('Pintar');
+    document.body.classList.add('lienzo-libre');
+    _crea={modo:'dibujar',dib:false,crear:false}; instalarGuardiaCrear();
+    var util=PINTAR_UTILES[0], color=PINTAR_COLORES[0][0], tam=PINTAR_TAMANOS[1][0], sticker=null, fondo=PINTAR_FONDOS[0];
+    var motor=null, colgado=false;
+
+    function boton(clase,etiqueta,html,fn){ return el('button',{clase:clase,attrs:{type:'button','aria-label':etiqueta},html:html,on:{click:fn}}); }
+    var raiz=el('div',{clase:'libre'});
+    var bDes=boton('libre-b','Deshacer',ICO_DESHACER,function(){ sonidoTap(); if(motor) motor.deshacer(); });
+    var bStk=boton('libre-b','Stickers',ICO_ESTRELLA_P,function(){ sonidoTap(); cajonStickers(); });
+    var bListo=boton('libre-b libre-listo','Listo, colgar mi dibujo',ICO_COLGAR_P,colgar);
+    raiz.appendChild(el('div',{clase:'libre-top'},[
+      boton('libre-b libre-volver','Volver',ICO_VOLVER_P,function(){ btnAtras.click(); }),
+      el('div',{clase:'libre-der'},[bDes,bStk,bListo])]));
+
+    var wrap=el('div',{clase:'lienzo-wrap libre-hoja'}), cv=document.createElement('canvas');
+    cv.setAttribute('aria-label','Hoja para pintar'); wrap.appendChild(cv); raiz.appendChild(wrap);
+
+    function marcar(lista,cual){ lista.forEach(function(b){ var si=b===cual; b.classList.toggle('sel',si); b.setAttribute('aria-pressed',String(si)); }); }
+    function aplicar(){
+      raiz.style.setProperty('--punta',color);
+      if(!motor) return;
+      motor.color(color); motor.tamano(tam*(sticker?1.3:util[2])); motor.pincel(sticker?'sello':util[0], sticker||undefined);
+    }
+
+    /* herramientas, tamaños y colores */
+    var cajon=el('div',{clase:'libre-cajon'});
+    var gUtil=el('div',{clase:'libre-utiles',attrs:{role:'group','aria-label':'Herramientas'}});
+    var botonesUtil=PINTAR_UTILES.map(function(u){
+      var b=boton('libre-util',u[1],'<svg viewBox="0 0 40 74" aria-hidden="true">'+u[3]+'</svg>',function(){
+        util=u; sticker=null; marcar(botonesUtil,b); marcar([bStk],null); sonidoPop(); aplicar(); });
+      b.setAttribute('data-util',u[0]); gUtil.appendChild(b); return b; });
+    var gTam=el('div',{clase:'libre-tams',attrs:{role:'group','aria-label':'Grosor'}});
+    var botonesTam=PINTAR_TAMANOS.map(function(t,i){
+      var b=boton('libre-tam','Trazo '+t[1],'<i style="width:'+(10+i*13)+'px;height:'+(10+i*13)+'px"></i>',function(){ tam=t[0]; marcar(botonesTam,b); sonidoTap(); aplicar(); });
+      gTam.appendChild(b); return b; });
+    var gCol=el('div',{clase:'libre-colores',attrs:{role:'group','aria-label':'Colores'}});
+    var botonesCol=PINTAR_COLORES.map(function(c){
+      var b=boton('libre-color','Color '+c[1],'',function(){ color=c[0]; marcar(botonesCol.concat(bArco),b); sonidoTap(); aplicar(); });
+      b.style.setProperty('--c',c[0]); gCol.appendChild(b); return b; });
+    var bArco=boton('libre-color libre-arco','Más colores, abre el arcoíris','<i></i>',function(){ sonidoTap();
+      abrirEspectro({color:color,alElegir:function(hex){ color=hex; marcar(botonesCol.concat(bArco),bArco); aplicar(); }}); });
+    gCol.appendChild(bArco);
+    cajon.appendChild(gUtil); cajon.appendChild(gTam); cajon.appendChild(gCol); raiz.appendChild(cajon);
+    marcar(botonesUtil,botonesUtil[0]); marcar(botonesTam,botonesTam[1]); marcar(botonesCol.concat(bArco),botonesCol[0]); marcar([bStk],null);
+
+    /* mantener pulsado el borrador 1 s limpia la hoja (se puede deshacer) */
+    var bBorr=botonesUtil[botonesUtil.length-1], reloj=null;
+    function soltarBorr(){ if(reloj){ window.clearTimeout(reloj); reloj=null; } bBorr.classList.remove('llenando'); }
+    bBorr.addEventListener('pointerdown',function(){ soltarBorr(); bBorr.classList.add('llenando');
+      reloj=_setTimeout(function(){ soltarBorr(); if(!bBorr.isConnected || !motor || !motor.limpiar()) return;
+        sonidoBien(); hablar('Hoja limpia. Con la flecha vuelve tu dibujo.'); },1000); });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ bBorr.addEventListener(ev,soltarBorr); });
+    raiz.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+
+    function cajonStickers(){
+      var viejo=raiz.querySelector('.col-cajon'); if(viejo){ viejo.remove(); return; }
+      var caj=el('div',{clase:'col-cajon',attrs:{role:'dialog','aria-label':'Stickers'}}), rejilla=el('div',{clase:'col-cajon-grid'});
+      COL_STICKERS.forEach(function(s){
+        rejilla.appendChild(el('button',{clase:'col-cajon-s',texto:s.e,attrs:{type:'button','aria-label':'Sticker: '+s.n.replace(/^(el|la|los|las) /,'')},on:{click:function(){
+          caj.remove(); sticker=s.e; marcar(botonesUtil,null); marcar([bStk],bStk); sonidoPop(); aplicar(); hablar('Toca la hoja para poner '+s.n+'.'); }}}));
+      });
+      caj.appendChild(rejilla);
+      caj.appendChild(boton('col-cajon-x','Cerrar stickers','<span aria-hidden="true">✕</span>',function(){ sonidoTap(); caj.remove(); }));
+      raiz.appendChild(caj); hablar('Elige un sticker');
+    }
+
+    /* fondos: se ofrecen mientras la hoja está en blanco */
+    var gFondo=el('div',{clase:'libre-fondos',attrs:{role:'group','aria-label':'Fondo de la hoja'}});
+    var botonesFondo=PINTAR_FONDOS.map(function(f){
+      var mini=document.createElement('canvas'); mini.width=mini.height=112; f[2](mini.getContext('2d'),112,112);
+      var b=boton('libre-fondo','Fondo: '+f[1].toLowerCase(),'',function(){ fondo=f; marcar(botonesFondo,b); sonidoTap(); hablar(f[1]); if(motor) motor.repintar(); });
+      b.appendChild(mini); gFondo.appendChild(b); return b; });
+    marcar(botonesFondo,botonesFondo[0]); gFondo.hidden=true; wrap.appendChild(gFondo);
+
+    function colgar(){
+      if(!motor || !motor.hay()){ sonidoTap(); hablar('Primero haz un dibujo.'); return; }
+      if(colgado) return;
+      colgado=true;
+      var url=motor.aPNG(960);
+      agregarAGaleria(url,function(ok){
+        if(!ok){ colgado=false; hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); return; }
+        _crea.dib=false; if(!raiz.isConnected) return;
+        borradorDescartar();
+        var marco=el('div',{clase:'libre-marco'}), img=new Image(); img.alt='Tu dibujo colgado'; img.src=url; marco.appendChild(img);
+        var pared=el('button',{clase:'libre-pared',attrs:{type:'button','aria-label':'Seguir pintando'},on:{click:function(){ pared.remove(); }}},[marco]);
+        raiz.appendChild(pared); sonidoGane(); hablar('¡Lo colgamos en tu exposición!');
+        setTimeout(function(){ pared.remove(); },2800);
+      });
+    }
+
+    raiz.appendChild(el('h1',{clase:'solo-lector',texto:'Pintar'}));
+    app.appendChild(raiz);
+
+    function iniciar(){
+      if(!cv.isConnected) return;
+      if(!wrap.clientWidth||!wrap.clientHeight){ setTimeout(iniciar,50); return; }
+      motor=crearMotor(cv,{fondo:function(c,w,h){ fondo[2](c,w,h); },
+        alEmpezar:function(){ gFondo.hidden=true; colgado=false; _crea.dib=true; if(_borrAct) _borrAct.cambiado=true; }});
+      aplicar();
+      var clave=borradorClave('dibujar');
+      borradorActivar({clave:clave,cambiado:false,hay:motor.hay,
+        datos:function(){ if(!motor.hay()) return null; var d=motor.estado(); d.fondo=fondo[0]; return d; }});
+      var act=_borrAct;
+      function listo(){ if(!cv.isConnected) return;
+        motor.alCambiar(function(){ colgado=false; _crea.dib=motor.hay(); gFondo.hidden=motor.hay(); borradorCambio(); });
+        gFondo.hidden=motor.hay(); }
+      borradorLeer(clave,function(d){
+        if(!d || !cv.isConnected || act!==_borrAct){ listo(); return; }
+        var f=PINTAR_FONDOS.filter(function(x){ return x[0]===d.fondo; })[0];
+        if(f){ fondo=f; marcar(botonesFondo,botonesFondo[PINTAR_FONDOS.indexOf(f)]); }
+        if(!d.trazos && d.img){   // borrador de la versión anterior: entra como imagen de fondo de la tinta
+          var L=Math.max(window.screen.width||0,window.screen.height||0,600);
+          d={v:1,lado:L,trazos:[],base:{x:d.x/L+0.5,y:d.y/L+0.5,w:d.w/L,h:d.h/L,img:d.img}};
+        }
+        motor.cargar(d).then(function(ok){ if(ok) _crea.dib=true; motor.repintar(); listo(); });
+      });
+    }
+    setTimeout(iniciar,30);
+    _setTimeout(function(){ if(raiz.isConnected) hablar('¡A pintar!'); },250);
+  }
+
   /* ---------- PINTAR ---------- */
   /* Estado de "trabajo sin guardar" de Pintar y Dibuja conmigo (lo lee guardiaSalida, ver irA en 30-ui.js). */
   var _crea={modo:'',dib:false,crear:false};
   function crearSucio(){ return (_crea.modo==='dibujar'&&_crea.dib)||(_crea.modo==='crear'&&_crea.crear)||(_crea.modo==='colorear'&&colSucio()); }
   function instalarGuardiaCrear(){ guardiaSalida=crearSucio; }
   function pintar(vistaInicial){
-    pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad(vistaInicial==='galeria'?'Mi exposición':'Pintar');
+    if(!vistaInicial || vistaInicial==='dibujar'){ pintarLibre(); return; }
+    pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad(vistaInicial==='galeria'?'Mi exposición':(vistaInicial==='crear'?'Dibuja conmigo':'Colorear'));
     _crea={modo:'',dib:false,crear:false}; instalarGuardiaCrear();
-    var modo='dibujar', color='#FF4D4D', grosor=14, ultimoGrosor=14;
+    var modo='colorear', color='#FF4D4D';
     var cont=document.createElement('div');cont.className='pintar';
     var tabs=document.createElement('div');tabs.className='tabs';
     var tDib=document.createElement('button');tDib.className='tab';tDib.type='button';tDib.innerHTML='<span aria-hidden="true">✏️</span> Pintar';
@@ -308,10 +472,10 @@
       pal.forEach(function(hex,i){var t=document.createElement('button');t.className='tinta';t.type='button';t.style.setProperty('--c',hex);
         t.setAttribute('aria-label','Color '+nombres[i]); t.setAttribute('aria-pressed',String(hex===color));
         if(hex===color)t.classList.add('sel');
-        t.addEventListener('click',function(){color=hex;if(modo==='dibujar')grosor=ultimoGrosor;arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});t.classList.add('sel');t.setAttribute('aria-pressed','true');marcarMas();});
+        t.addEventListener('click',function(){color=hex;arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});t.classList.add('sel');t.setAttribute('aria-pressed','true');marcarMas();});
         arr.push(t);fila.appendChild(t);});
       mas.addEventListener('click',function(){ sonidoTap();
-        abrirEspectro({color:color,alElegir:function(hex){ color=hex; if(modo==='dibujar')grosor=ultimoGrosor; arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');}); marcarMas(); }}); });
+        abrirEspectro({color:color,alElegir:function(hex){ color=hex; arr.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');}); marcarMas(); }}); });
       marcarMas(); arr.marcar=marcarMas; return arr; }
     function toolBtn(html,fn,padre){var b=document.createElement('button');b.className='toolp';b.type='button';b.innerHTML=html;b.addEventListener('click',fn);(padre||tools).appendChild(b);return b;}
     /* Acciones que borran: piden un segundo toque (el botón tiembla y avisa). */
@@ -325,32 +489,6 @@
       tDib.classList.toggle('sel',m==='dibujar'); tCol.classList.toggle('sel',m==='colorear'); tCrea.classList.toggle('sel',m==='crear'); tGal.classList.toggle('sel',m==='galeria');
       [tDib,tCol,tCrea,tGal].forEach(function(t){ t.setAttribute('aria-pressed',String(t.classList.contains('sel'))); }); 
       var ts=tabs.querySelector('.tab.sel'); if(ts && tabs.scrollWidth>tabs.clientWidth) tabs.scrollLeft=Math.max(0,ts.offsetLeft-26); }
-
-    function verDibujar(){
-      limpiarBanner(); entrar('dibujar');
-      wrap.style.cssText='';wrap.innerHTML='';tools.innerHTML='';
-      var cv=document.createElement('canvas');wrap.appendChild(cv);
-      var sw=paleta(grupo('🎨','Colores','herr-colores'));
-      var fp=grupo('🖌️','Pincel','herr-pincel');
-      var tams=[{v:6,d:8,n:'Pincel delgado'},{v:14,d:16,n:'Pincel mediano'},{v:26,d:26,n:'Pincel grueso'}],tb=[];
-      tams.forEach(function(o){var b=document.createElement('button');b.className='tam';b.type='button';
-        b.innerHTML='<span class="pt" style="width:'+o.d+'px;height:'+o.d+'px"></span>';
-        b.setAttribute('aria-label',o.n); b.setAttribute('aria-pressed',String(o.v===grosor));
-        if(o.v===grosor)b.classList.add('sel');
-        b.addEventListener('click',function(){grosor=o.v;ultimoGrosor=o.v;tb.forEach(function(x){x.classList.remove('sel');x.setAttribute('aria-pressed','false');});b.classList.add('sel');b.setAttribute('aria-pressed','true');});
-        tb.push(b);fp.appendChild(b);});
-      var fh=grupo('🧰','Herramientas','herr-acciones');
-      toolBtn('<span aria-hidden="true">🧽</span><span class="solo-lector">Borrador</span>',function(){color='#FFFFFF';grosor=30;sw.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});sw.marcar();},fh);
-      var hoja=null;
-      toolBtnDoble(ICO_LIMPIAR,function(){ if(hoja){ hoja.limpiar(); borradorDescartar(); } _crea.dib=false;hablar('Hoja limpia');},fh);
-      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev,function(){ _crea.dib=false; if(cv.isConnected) borradorDescartar(); }); }catch(e){ registrarError('71-crear:verDibujar',e); } },fh);
-      function iniciar(){ if(!wrap.clientWidth||!wrap.clientHeight){setTimeout(iniciar,50);return;}
-        if(!cv.isConnected) return;
-        hoja=hojaDibujo({wrap:wrap,cv:cv,modo:'dibujar',color:function(){return color;},grosor:function(){return grosor;},
-          alDibujar:function(){ _crea.dib=true; }});
-        hoja.restaurar(function(d){ if(d) _crea.dib=true; });
-      } setTimeout(iniciar,30);
-    }
 
     /* Colorear v3 vive en 72-colorear.js (galería, pinceles mágicos, stickers, celebración). */
     function verColorear(){
@@ -401,7 +539,7 @@
       if(gal.length===0){
         var v=document.createElement('div');v.className='galeria-vacio';v.style.width='100%';
         v.innerHTML='<div class="vacio-ico" aria-hidden="true">🖼️</div><p class="vacio-t">¡Aquí se cuelgan tus dibujos!</p>'; hablar('Aquí se cuelgan tus dibujos. Pinta algo y guárdalo.');
-        v.appendChild(el('button',{clase:'btng primario',html:'<span aria-hidden="true">🎨</span> Pintar',on:{click:function(){ sonidoTap(); irA(verDibujar); }}}));
+        v.appendChild(el('button',{clase:'btng primario',html:'<span aria-hidden="true">🎨</span> Pintar',on:{click:function(){ sonidoTap(); irA(pintarLibre); }}}));
         wrap.appendChild(v);
       }else{
         var grid=document.createElement('div');grid.className='galeria-grid';
@@ -432,23 +570,14 @@
     }
 
     /* Cambiar de pestaña abandona el trabajo actual: pasa por irA (pregunta si hay algo sin guardar). */
-    tDib.addEventListener('click',function(){ if(modo!=='dibujar') irA(verDibujar); });
+    tDib.addEventListener('click',function(){ irA(pintarLibre); });
     tCol.addEventListener('click',function(){ if(modo!=='colorear') irA(verColorear); else irA(colGaleria); });
     tCrea.addEventListener('click',function(){ if(modo!=='crear') irA(verCrear); });
     tGal.addEventListener('click',function(){ if(modo!=='galeria') irA(verGaleria); });
-    if(vistaInicial==='galeria') verGaleria(); else if(vistaInicial==='colorear') verColorear(); else if(vistaInicial==='crear') verCrear(); else verDibujar();
+    if(vistaInicial==='galeria') verGaleria(); else if(vistaInicial==='colorear') verColorear(); else verCrear();
   }
   function exposicion(){ pintar('galeria'); }
 
-  var ICO_GUARDAR='<span aria-hidden="true">💾</span><span class="solo-lector">Guardar en mi exposición</span>';
   var ICO_LIMPIAR='<span aria-hidden="true">🧹</span><span class="solo-lector">Limpiar (toca dos veces)</span>';
-  /* Guarda en "Mi exposición" (no descarga archivos: eso lo hace un adulto al exportar). */
-  function guardarEnExposicion(url,ev,alOk){
-    agregarAGaleria(url,function(ok,motivo){
-      if(ok){ if(alOk) alOk(); sonidoBien(); if(!reduce()) chispas(ev&&ev.clientX?ev.clientX:window.innerWidth/2,ev&&ev.clientY?ev.clientY:window.innerHeight/2);
-        hablar('¡Lo colgamos en tu exposición!'); reaccionCami(); }
-      else { hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); }
-    });
-  }
   /* Cami (el camaleón) toma el color que elijas. */
   function reaccionCami(color){ var c=document.querySelector('#app .pj-cami'); if(!c) return; if(color) c.style.setProperty('--cami',color); animarPersonaje(c,'celebra'); }

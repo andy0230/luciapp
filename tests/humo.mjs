@@ -80,7 +80,7 @@ try {
     }
   }
 
-  const CREAR = [['Pintar', '#app .pintar canvas'], ['Colorear', '#app .pintar[data-modo="colorear"]'],
+  const CREAR = [['Pintar', '#app .libre-hoja > canvas'], ['Colorear', '#app .pintar[data-modo="colorear"]'],
     ['Dibuja conmigo', '#app .crea-banner'], ['Trazar', '#app canvas'], ['Mi exposición', '#app .pintar-galeria']];
   for (const [nombre, señal] of CREAR) {
     await paso('Crear › ' + nombre, async () => {

@@ -25,11 +25,11 @@ async function dedo(a, b) {
 }
 /* Punto de la pantalla a una fracción (fx,fy) del lienzo. */
 async function en(fx, fy) {
-  const r = await pagina.locator('#app .lienzo-wrap canvas').boundingBox();
+  const r = await pagina.locator('#app .lienzo-wrap > canvas').boundingBox();
   return [Math.round(r.x + r.width * fx), Math.round(r.y + r.height * fy)];
 }
 /* Color del lienzo bajo un punto de la pantalla: 'blanco' o '#rrggbb'. */
-const color = ([x, y]) => pagina.locator('#app .lienzo-wrap canvas').evaluate((cv, p) => {
+const color = ([x, y]) => pagina.locator('#app .lienzo-wrap > canvas').evaluate((cv, p) => {
   const r = cv.getBoundingClientRect(), e = cv.width / cv.clientWidth;
   const d = cv.getContext('2d').getImageData(Math.round((p[0] - r.x - cv.clientLeft) * e), Math.round((p[1] - r.y - cv.clientTop) * e), 1, 1).data;
   return d[0] > 250 && d[1] > 250 && d[2] > 250 ? 'blanco' : '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -47,12 +47,19 @@ async function desvio([x, y]) {
   return peor;
 }
 /* Cuántos píxeles de pantalla tienen tinta del color dado. */
-const contar = (hex) => pagina.locator('#app .lienzo-wrap canvas').evaluate((cv, h) => {
+const contar = (hex) => pagina.locator('#app .lienzo-wrap > canvas').evaluate((cv, h) => {
   const rgb = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0;
   for (let i = 0; i < d.length; i += 4) if (d[i] === rgb[0] && d[i + 1] === rgb[1] && d[i + 2] === rgb[2]) n++;
   return Math.round(n / (cv.width / cv.clientWidth) ** 2);
 }, hex);
+async function mantenerBorrador() {
+  const r = await pagina.locator('[data-util="borrador"]').boundingBox();
+  await toque('touchStart', [[r.x + r.width / 2, r.y + r.height / 2, 9]]);
+  await esperar(1300);
+  await toque('touchEnd', []);
+  await esperar();
+}
 async function abrirCrear(nombre) {
   await abrirSeccion(pagina, 'crear');
   await tocarActividad(pagina, nombre);
@@ -88,8 +95,12 @@ try {
   await pagina.setViewportSize(VERTICAL); await esperar();
   comprobar('tras varios giros no se encoge', await contar(ROJO) >= area0 * 0.9 && await color(await en(0.32, 0.5)) !== undefined, { area0, ahora: await contar(ROJO) });
 
-  await pagina.getByRole('button', { name: 'Limpiar (toca dos veces)' }).tap();
-  await pagina.getByRole('button', { name: 'Limpiar (toca dos veces)' }).tap();
+  await mantenerBorrador();
+  comprobar('mantener el borrador 1 s limpia la hoja', await contar(ROJO) === 0);
+  await pagina.getByRole('button', { name: 'Deshacer' }).tap(); await esperar();
+  comprobar('y deshacer recupera el dibujo', await contar(ROJO) > area0 * 0.9);
+  await mantenerBorrador();
+  await pagina.locator('[data-util="pincel"]').tap();
   const a = await en(0.25, 0.3), palma = await en(0.75, 0.7);
   await toque('touchStart', [[...a, 1]]);
   await toque('touchStart', [[...a, 1], [...palma, 2]]);
@@ -154,8 +165,10 @@ try {
   // el lienzo cambia de alto sin el cronómetro, así que se compara la tinta y no la posición en pantalla
   const despues = await contar(ROJO);
   comprobar('tras el descanso, el dibujo reaparece', antesDescanso > 500 && Math.abs(despues - antesDescanso) / antesDescanso < 0.05, { antesDescanso, despues });
-  await pagina.getByRole('button', { name: 'Guardar en mi exposición' }).tap();
-  await esperar(1500);
+  await pagina.getByRole('button', { name: 'Listo, colgar mi dibujo' }).tap();
+  await pagina.locator('.libre-marco img').waitFor();
+  comprobar('«Listo» cuelga el dibujo', await pagina.evaluate(() => JSON.parse(localStorage.getItem('lucia_p0_galeria')).length === 1));
+  await esperar(3200);
   await abrirCrear('Pintar');
   comprobar('ya guardado en la exposición, la hoja empieza en blanco', await contar(ROJO) === 0);
 

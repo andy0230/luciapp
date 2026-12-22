@@ -292,10 +292,9 @@
         var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(canvas.width*e)); c.height=Math.max(1,Math.round(canvas.height*e));
         c.getContext('2d').drawImage(canvas,0,0,c.width,c.height); return c.toDataURL('image/png'); },
       /* Datos para guardar (JSON puro). */
-      estado:function(){
-        terminar();
+      estado:function(){   // incluye el trazo en curso, sin cortarlo (el borrador se guarda mientras se pinta)
         return {v:1,lado:L,
-          trazos:trazos.map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; }),
+          trazos:(vivo? trazos.concat(vivo) : trazos).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; }),
           base:base? {x:base.x,y:base.y,w:base.w,h:base.h,img:base.img.toDataURL('image/png')} : null}; },
       cargar:function(d){
         terminar();
@@ -303,15 +302,20 @@
         var lista=d.trazos.filter(function(t){ return t && Array.isArray(t.p) && (t.b==='limpiar' || (MOTOR_PINCELES.indexOf(t.b)>=0 && t.p.length>=2 && t.t>0)); })
           .slice(-MOTOR_MAX_TRAZOS).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; });
         var esperas=lista.filter(function(t){ return t.b==='sello'; }).map(function(t){ return new Promise(function(ok){ motorSello(t.e,ok); }); });
-        var imgBase=null;
+        var imgBase=null, habia=trazos.length, ladoAntes=L;
         if(d.base && /^data:image\/png;base64,/.test(d.base.img)) esperas.push(new Promise(function(ok){
           var i=new Image(); i.onload=function(){ imgBase=i; ok(); }; i.onerror=function(){ ok(); }; i.src=d.base.img; }));
         return Promise.all(esperas).then(function(){
           if(destruido) return false;
-          L=d.lado; trazos=lista; rehechos=[]; base=null;
+          terminar();
+          var nuevos=trazos.slice(habia), f=ladoAntes/d.lado;
+          nuevos.forEach(function(t){ t.t=t.t*f; t.p=t.p.map(function(v){ return r5((v-0.5)*f+0.5); }); });
+          L=d.lado; trazos=lista.concat(nuevos); rehechos=[]; base=null;
           if(imgBase){ var c=document.createElement('canvas'); c.width=imgBase.width; c.height=imgBase.height; c.getContext('2d').drawImage(imgBase,0,0);
             base={x:d.base.x,y:d.base.y,w:d.base.w,h:d.base.h,img:c}; }
           medir(); todo(); avisar(); return true; }); },
+      hay:function(){ return !!(vivo||cajaDe(trazos)); },   // la imagen base también cuenta
+      repintar:function(){ componer(); },
       alCambiar:function(fn){ if(typeof fn==='function') oyentes.push(fn); },
       destruir:function(){
         destruido=true; vivo=null; activo=null; oyentes=[]; fotos=[];

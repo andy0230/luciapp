@@ -30,6 +30,7 @@
   function intervaloPantalla(fn,ms){ var h=window.setInterval(fn,ms); _intervalosPantalla.push(h); return h; }
   function nuevaPantalla(){
     pantallaId++;
+    document.body.classList.remove('lienzo-libre');   // Pintar oculta la barra; cualquier otra pantalla la muestra
     _intervalosPantalla.forEach(function(h){ window.clearInterval(h); }); _intervalosPantalla=[];
     if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('00-nucleo:nuevaPantalla',e); } }
     detenerEscucha();

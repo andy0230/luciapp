@@ -1,0 +1,95 @@
+/* =====================================================================
+   75 · PINTAR LIBRE — la hoja manda (71-crear.js → pintarLibre).
+   Vertical: barra, hoja y cajón abajo. Apaisado: cajón a la derecha.
+   Poco alto (<500 px): botones en columna a la izquierda y la hoja al resto.
+   ===================================================================== */
+body.lienzo-libre .barra{display:none;}
+body.lienzo-libre.con-crono{--crono-h:6px!important;}
+body.lienzo-libre .crono{padding:env(safe-area-inset-top) 0 0; gap:0; justify-content:stretch;}
+body.lienzo-libre .crono-ico,body.lienzo-libre .crono-t{display:none;}
+body.lienzo-libre .crono-barra{flex:1; width:100%; height:6px; border-radius:0; box-shadow:none;}
+body.lienzo-libre #app{display:flex; overflow:hidden;
+  padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));}
+body.lienzo-libre #app > .libre{flex:1; align-self:stretch; width:100%; max-width:none; margin:0; min-width:0; min-height:0;}
+
+.libre{position:relative; display:grid; gap:12px; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top" "hoja" "cajon"; --punta:#FF4D4D; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+.libre-top{grid-area:top; display:flex; justify-content:space-between; gap:10px;}
+.libre-der{display:flex; gap:10px;}
+.libre button{-webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; font:inherit; color:var(--tinta);}
+.libre-b{width:68px; height:68px; flex:0 0 auto; display:grid; place-items:center; padding:0; border:0; border-radius:22px;
+  background:linear-gradient(160deg,#fff,#F4F0FB); box-shadow:var(--clay-s);}
+.libre-b svg{width:40px; height:40px;}
+.libre-b.sel{box-shadow:inset 0 0 0 4px var(--lila), var(--clay-s);}
+.libre button.libre-listo{background:linear-gradient(160deg,#78DB4A,#4CB523);}
+.libre-b:active,.libre-color:active,.libre-tam:active{transform:scale(.93);}
+
+.lienzo-wrap.libre-hoja{grid-area:hoja; min-height:0; border:0; border-radius:26px; box-shadow:var(--clay);}
+.libre-hoja canvas{position:absolute; inset:0;}
+.libre-fondos{position:absolute; left:50%; bottom:12px; transform:translateX(-50%); display:flex; gap:8px; padding:8px; border-radius:26px;
+  background:rgba(255,255,255,.94); box-shadow:var(--clay-s); max-width:calc(100% - 16px); flex-wrap:wrap; justify-content:center; width:max-content;}
+.libre-fondos[hidden]{display:none;}
+.libre-fondo{width:64px; height:64px; flex:0 0 auto; padding:0; border:4px solid #fff; border-radius:18px; overflow:hidden; box-shadow:0 0 0 2px rgba(var(--sh),.18);}
+.libre-fondo.sel{box-shadow:0 0 0 4px var(--lila);}
+.libre-fondo canvas{display:block; width:100%; height:100%; position:static;}
+
+.libre-cajon{grid-area:cajon; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px;
+  border-radius:28px; background:rgba(255,255,255,.95); box-shadow:var(--clay-s);}
+.libre-utiles,.libre-tams,.libre-colores{display:flex; gap:6px;}
+.libre-colores{flex:1 0 100%; justify-content:space-between;}
+.libre-util{width:64px; height:88px; padding:2px 0; border:0; border-radius:18px; background:transparent; display:grid; place-items:center;}
+.libre-util svg{width:100%; height:100%; pointer-events:none;}
+.libre-util .punta{fill:var(--punta);}
+.libre-util.sel{transform:translateY(-8px); background:#EEE9FB; box-shadow:inset 0 0 0 3px var(--lila);}
+.libre-util.llenando{animation:libreLlena 1s linear forwards;}
+@keyframes libreLlena{from{box-shadow:inset 0 0 0 0 var(--coral);} to{box-shadow:inset 0 -88px 0 0 var(--coral);}}
+.libre-tam{width:64px; height:64px; padding:0; border:0; border-radius:20px; background:#F3F0FB; display:grid; place-items:center;}
+.libre-tam i{display:block; border-radius:50%; background:var(--punta); box-shadow:0 0 0 2px rgba(var(--sh),.25);}
+.libre-tam.sel{box-shadow:inset 0 0 0 4px var(--lila);}
+.libre-color{width:64px; height:64px; flex:0 0 auto; padding:0; border:4px solid #fff; border-radius:50%; background:var(--c);
+  box-shadow:0 0 0 2px rgba(var(--sh),.16), inset 0 -6px 8px rgba(0,0,0,.12);}
+.libre-color.sel{box-shadow:0 0 0 5px var(--tinta);}
+.libre-arco{background:conic-gradient(#FF4D4D,#FFD23F,#4CC26B,#4D8BFF,#A66CFF,#FF4D4D); display:grid; place-items:center;}
+.libre-arco i{width:26px; height:26px; border-radius:50%; background:#fff;}
+.libre-arco.sel i{background:var(--punta);}
+
+/* «Listo»: el dibujo cuelga en la pared, con su marco */
+.libre-pared{position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:24px; border:0; border-radius:26px;
+  background:repeating-linear-gradient(90deg,#FFE9D6 0 40px,#FFE2CB 40px 80px);}
+.libre-marco{position:relative; padding:18px; border-radius:14px; background:linear-gradient(160deg,#C98B4E,#8E5A2B); box-shadow:0 24px 40px -18px rgba(0,0,0,.5);
+  transform-origin:top center; animation:libreCuelga .8s var(--ease-salto) both;}
+.libre-marco::before{content:""; position:absolute; top:-16px; left:50%; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:#8C79EC; box-shadow:0 3px 6px rgba(0,0,0,.3);}
+.libre-marco img{display:block; width:min(56vw,52vh); height:min(56vw,52vh); object-fit:contain; background:#fff; border:8px solid #fff;}
+@keyframes libreCuelga{0%{transform:translateY(-60px) rotate(-7deg); opacity:0;} 60%{transform:rotate(4deg); opacity:1;} 100%{transform:rotate(0);}}
+.libre > .col-cajon{top:84px; bottom:auto; max-height:calc(100% - 96px); overflow-y:auto;}
+
+@media (orientation:landscape) and (min-height:500px){
+  .libre{grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr); grid-template-areas:"top top" "hoja cajon";}
+  .libre-cajon{flex-direction:column; flex-wrap:nowrap; justify-content:space-evenly; width:232px; overflow-y:auto;}
+  .libre-utiles,.libre-tams,.libre-colores{display:grid; grid-template-columns:repeat(3,64px); gap:8px; flex:0 0 auto;}
+}
+@media (orientation:landscape) and (min-height:500px) and (max-height:699px){
+  .libre-cajon{width:304px;}
+  .libre-utiles,.libre-tams,.libre-colores{grid-template-columns:repeat(4,64px); gap:6px;}
+  .libre-util{height:76px;}
+}
+@media (max-height:499px){
+  .libre{grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); grid-template-areas:"top hoja cajon"; gap:10px;}
+  .libre-top,.libre-der{flex-direction:column; justify-content:flex-start; gap:8px;}
+  .libre-b{width:64px; height:64px;}
+  .libre-cajon{flex-direction:column; flex-wrap:nowrap; justify-content:center; gap:4px; padding:4px; overflow-y:auto;}
+  .libre-utiles,.libre-tams,.libre-colores{display:grid; grid-template-columns:repeat(5,64px); gap:4px; flex:0 0 auto;}
+  .libre-util{height:64px;}
+  .libre-util.sel{transform:none;}
+  .libre > .col-cajon{top:8px; max-height:calc(100% - 16px);}
+}
+@media (orientation:portrait) and (max-width:620px){
+  .libre-utiles{display:grid; grid-template-columns:repeat(3,64px);}
+  .libre-tams{flex-direction:column;}
+  .libre-colores{display:grid; grid-template-columns:repeat(5,64px); justify-content:space-between;}
+  .libre-util{height:72px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .libre-marco{animation:none;}
+  .libre-util.llenando{animation-timing-function:steps(4);}
+}

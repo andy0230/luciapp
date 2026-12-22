@@ -83,6 +83,14 @@ async function ponerDificultad(pagina, valor) {
 
 /* Va a una sección desde cualquier pantalla usando el menú de arriba. */
 export async function abrirSeccion(pagina, clave) {
+  // Pintar esconde la barra de arriba: primero se vuelve a Crear
+  const volver = pagina.locator('.libre-volver');
+  if (await volver.count()) {
+    await volver.tap();
+    const si = pagina.locator('.salir-dibujo').getByRole('button', { name: 'Salir' });
+    if (await si.count()) await si.tap();
+    await volver.waitFor({ state: 'detached' });
+  }
   await pagina.locator('#btnMenu').tap();
   await pagina.locator(`#menuNav .menu-${clave}`).tap();
   // si había un dibujo sin guardar, confirma la salida
