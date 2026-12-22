@@ -3,7 +3,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { abrirApp, pasarPin, teclearPin, abrirSeccion, tocarActividad } from './base.mjs';
+import { abrirApp, pasarPin, teclearPin, abrirSeccion, tocarActividad, entrar } from './base.mjs';
 
 const capturas = process.argv[2];
 const { pagina, errores, cerrar } = await abrirApp();
@@ -31,11 +31,9 @@ async function trazo(fy) {
 const colorEn = (fx, fy) => pagina.locator('.libre-hoja > canvas').evaluate((c, p) =>
   Array.from(c.getContext('2d').getImageData(Math.round(c.width * p[0]), Math.round(c.height * p[1]), 1, 1).data).slice(0, 3), [fx, fy]);
 const oscuro = (c) => c[1] < 140;
-async function entrar() {
+async function volverAEntrar() {
   await pagina.reload();
-  await teclearPin(pagina);
-  await pagina.locator('#ipEmpezar').tap();
-  await pagina.locator('.perfilcard').first().tap();
+  await entrar(pagina);
   await pagina.locator('.mundos').waitFor();
 }
 async function abrir(nombre) { await abrirSeccion(pagina, 'crear'); await tocarActividad(pagina, nombre); await esperar(700); }
@@ -57,7 +55,7 @@ try {
     localStorage.setItem('lucia_p0_galeria', JSON.stringify([{ id: 1000, url }]));
     return url;
   });
-  await entrar();
+  await volverAEntrar();
 
   console.log('Guardar en grande');
   await abrir('Pintar');
@@ -128,8 +126,8 @@ try {
 
   console.log('Respaldo');
   await pagina.reload();
+  await pagina.locator('#btnPapas').tap();
   await teclearPin(pagina);
-  await pagina.getByRole('button', { name: 'Abrir panel completo' }).tap();
   await pagina.locator('.tabs-adulto .tab-a', { hasText: 'Datos' }).tap();
   await pagina.getByRole('button', { name: 'Exportar progreso' }).tap();
   comprobar('pregunta si incluir los dibujos', await pagina.getByRole('button', { name: 'Sí, incluirlos' }).isVisible());
@@ -153,7 +151,7 @@ try {
   await pagina.evaluate(() => { const l = JSON.parse(localStorage.getItem('lucia_p0_galeria'));
     const tpl = l[0]; const c = document.createElement('canvas'); c.width = c.height = 8; const url = c.toDataURL('image/png');
     localStorage.setItem('lucia_p0_galeria', JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ id: 2000 + i, url })))); });
-  await entrar(); await abrir('Pintar'); await trazo(0.4);
+  await volverAEntrar(); await abrir('Pintar'); await trazo(0.4);
   await pagina.getByRole('button', { name: 'Listo, colgar mi dibujo' }).tap(); await esperar(900);
   comprobar('con 100 dibujos no entra otro ni se borra ninguno', (await lista()).length === 100 && !(await pagina.locator('.libre-marco').count()));
 } catch (e) {

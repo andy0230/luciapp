@@ -69,8 +69,8 @@
       return false;
     }
     function textos(){
-      if(creando){ tit.textContent=primero?'Repite el PIN':'Crea un PIN para adultos'; sub.textContent='4 dígitos. Lo pedirá cada vez que se entre a la zona de adultos.'; }
-      else { tit.textContent='Zona de adultos'; sub.textContent='Escribe el PIN de 4 dígitos.'; }
+      if(creando){ tit.textContent=primero?'Repite el PIN':'Crea un PIN para adultos'; sub.textContent='4 dígitos. Se pedirá al elegir jugador y en la zona de adultos.'; }
+      else { tit.textContent=opciones.titulo||'Zona de adultos'; sub.textContent=opciones.texto||'Escribe el PIN de 4 dígitos.'; }
     }
     function pintarPuntos(){ Array.prototype.forEach.call(puntos.children,function(p,i){ p.className=i<valor.length?'on':''; }); }
     function tecla(k){
@@ -263,16 +263,17 @@
     if(perfilActual!=null){
       c.appendChild(tarjeta('Para '+nombrePerfil(),[
         opciones('Dificultad',"Fácil: 3 opciones. Normal: hasta 4 (recomendado a los 3 años). Reto: todos los niveles y juegos originales.",[{v:'facil',t:'Fácil'},{v:'normal',t:'Normal'},{v:'reto',t:'Reto'}],configPerfil.dificultad,function(v){ configPerfil.dificultad=v; guardarConfigPerfil(); }),
-        opciones('Tiempo de juego de hoy','Al llegar, una pantalla amable invita a descansar '+DESCANSO_MIN+' min (aviso 2 min antes). Mientras juega se ve un cronómetro arriba. Al cambiarlo, el tiempo cuenta desde ahora.',[{v:0,t:'Sin límite'},{v:10,t:'10 min'},{v:15,t:'15 min'},{v:20,t:'20 min'},{v:30,t:'30 min'},{v:45,t:'45 min'},{v:60,t:'60 min'}],limiteSesion,function(v){ aplicarTiempoJuego(v); cargarLimite(); fijarBaseLimite(); limiteMostrado=false; avisoPrevio=false; }),
+        opciones('Tiempo de juego de hoy','Al llegar, una pantalla amable invita a descansar '+DESCANSO_MIN+' min (aviso 2 min antes). Mientras juega se ve un cronómetro arriba. Al cambiarlo, el tiempo cuenta desde ahora.',[{v:0,t:'Sin límite'},{v:10,t:'10 min'},{v:15,t:'15 min'},{v:20,t:'20 min'},{v:30,t:'30 min'},{v:45,t:'45 min'},{v:60,t:'60 min'}],limiteSesion,function(v){ aplicarTiempoJuego(v,perfilActual); cargarLimite(); fijarBaseLimite(); limiteMostrado=false; avisoPrevio=false; }),
         enDescanso()? el('button',{clase:'btn-adulto',texto:'Terminar el descanso ahora',on:{click:function(){ levantarDescanso(); aviso('Descanso terminado'); reportePapa('ajustes'); }}}) : null
       ]));
     } else {
-      /* Panel abierto desde la pantalla de inicio de papá (aún no hay jugador elegido): dificultad de cada jugador y tiempo de hoy */
+      /* Panel abierto sin jugador elegido (candado de «¿Quién va a jugar?»): dificultad y tiempo de cada uno */
       var tiemposPanel=[{v:10,t:'10 min'},{v:15,t:'15 min'},{v:20,t:'20 min'},{v:30,t:'30 min'},{v:45,t:'45 min'},{v:60,t:'60 min'},{v:0,t:'Sin límite'}];
-      var filasJug=cargarPerfiles().map(function(p){
-        return opciones('Dificultad de '+p.nombre,'Fácil: 3 opciones. Normal: hasta 4 (recomendado a los 3 años). Reto: todos los niveles y juegos originales.',DIFICULTADES_INICIO,dificultadDe(p.id),function(v){ guardarDificultadDe(p.id,v); });
+      var filasJug=[];
+      cargarPerfiles().forEach(function(p){
+        filasJug.push(opciones('Dificultad de '+p.nombre,'Fácil: 3 opciones. Normal: hasta 4 (recomendado a los 3 años). Reto: todos los niveles y juegos originales.',DIFICULTADES_INICIO,dificultadDe(p.id),function(v){ guardarDificultadDe(p.id,v); }));
+        filasJug.push(opciones('Tiempo de juego de '+p.nombre,'Al cambiarlo, cuenta desde ahora. Al llegar, una pantalla amable invita a descansar '+DESCANSO_MIN+' min.',tiemposPanel,tiempoDe(p.id),function(v){ aplicarTiempoJuego(v,p.id); }));
       });
-      filasJug.push(opciones('Tiempo de juego de hoy','Se aplica a todos los jugadores. Al llegar, una pantalla amable invita a descansar '+DESCANSO_MIN+' min. Mientras juega se ve un cronómetro arriba.',tiemposPanel,tiempoInicioGuardado(),function(v){ aplicarTiempoJuego(v); }));
       c.appendChild(tarjeta('Jugadores',filasJug));
     }
     c.appendChild(tarjeta('Micrófono en "Repeat with me" (opcional)',[

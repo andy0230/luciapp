@@ -113,9 +113,9 @@ try {
 
   await paso('Papás › panel', async () => {
     await pagina.reload();
+    await pagina.locator('#btnPapas').tap();
     await teclearPin(pagina);
-    await pagina.getByRole('button', { name: 'Abrir panel completo' }).tap();
-    await pagina.locator('#ipEmpezar').waitFor({ state: 'detached' });
+    await pagina.locator('.tabs-adulto').waitFor();
     await ver('#app button');
   });
   const pestañas = await pagina.locator('#app .tabs-adulto .tab-a').count();

@@ -1,6 +1,6 @@
 /* Ningún dibujo se pierde ni se deforme (T1): giro, palma, lápiz, ratón, recarga y descanso.
    node tools/build.mjs && node tests/pintar.mjs */
-import { abrirApp, pasarPin, abrirSeccion, tocarActividad, teclearPin } from './base.mjs';
+import { abrirApp, pasarPin, abrirSeccion, tocarActividad, entrar } from './base.mjs';
 
 const VERTICAL = { width: 810, height: 1080 }, HORIZONTAL = { width: 1080, height: 810 };
 const { pagina, errores, cerrar } = await abrirApp();
@@ -68,10 +68,7 @@ async function abrirCrear(nombre) {
 async function recargar() {
   await esperar(1300);   // el borrador se guarda 1 s después de soltar
   await pagina.reload();
-  await teclearPin(pagina);
-  await pagina.locator('#ipEmpezar').tap();
-  await pagina.locator('.perfilcard').first().tap();
-  await pagina.locator('.mundos').waitFor();
+  await entrar(pagina);
 }
 
 try {
@@ -151,7 +148,7 @@ try {
   await pagina.locator('.binf-av').tap();   // volver a elegir jugador carga el límite
   await pagina.evaluate(() => localStorage.removeItem('lucia_p0_sesiones'));
   await pagina.evaluate(() => localStorage.setItem('lucia_p0_extra', JSON.stringify({ fecha: localStorage.getItem('__f'), base: -9.75 })));
-  await pagina.locator('.perfilcard').first().tap();
+  await entrar(pagina);
   await abrirCrear('Pintar');
   const d1 = await en(0.2, 0.9);
   await dedo(d1, [d1[0] + 60, d1[1]]);

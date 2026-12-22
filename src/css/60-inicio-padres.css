@@ -103,3 +103,8 @@ body .frasco.visible{top:calc(16px + var(--crono-h,0px) + env(safe-area-inset-to
 .ip-btn.primario{background:linear-gradient(160deg,#6A56D8,#4B38B5);}
 .ip-pie .link-adulto{color:#4B38B5; font-weight:700; opacity:1;}
 @media (max-width:520px){ .ip-res-cuerpo{flex-direction:column; align-items:stretch; text-align:left;} .ip-cifra{align-self:flex-start;} .ip .repfila{padding:18px;} }
+
+/* ajustes de un jugador (tras tocar su carita) */
+.ip-cab .ip-av{width:72px; height:72px; font-size:36px; flex:0 0 auto;}
+.ip-perfil .chips:only-child{margin-left:0;}
+.ip-perfil:has(> .chips:only-child){border-top:0; padding:0;}

@@ -245,7 +245,7 @@
         el('div',{clase:'sem-cifra'},[el('b',{texto:String(r.sesiones)}),el('span',{texto:r.sesiones===1?'sesión':'sesiones'})]),
         el('div',{clase:'sem-cifra'},[el('b',{texto:String(juegos)}),el('span',{texto:juegos===1?'juego o tema':'juegos y temas'})]) ]));
       fila.appendChild(el('p',{clase:'ip-nota',texto:semComparar(r.minutos,r.minutosAnt,'minuto','minutos')}));
-      fila.appendChild(el('button',{clase:'btn-adulto sem-ver',texto:perfiles.length>1?'Ver semana completa de '+p.nombre:'Ver semana completa',attrs:{'data-perfil':p.id},on:{click:function(){ aplicarTiempoJuego(tiempoInicioGuardado()); cambiarPerfilAdulto(p.id); reportePapa('semana'); }}}));
+      fila.appendChild(el('button',{clase:'btn-adulto sem-ver',texto:perfiles.length>1?'Ver semana completa de '+p.nombre:'Ver semana completa',attrs:{'data-perfil':p.id},on:{click:function(){ cambiarPerfilAdulto(p.id); reportePapa('semana'); }}}));
       sec.appendChild(fila);
     });
     sec.appendChild(el('div',{clase:'sem-ini-resp'},[el('b',{texto:'Respaldo automático'}),lineaRespaldoInicio()]));

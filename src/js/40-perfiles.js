@@ -77,7 +77,7 @@
         b.style.setProperty('--pc',tonos[i]); b.style.animationDelay=(i*70)+'ms';
         var pav=avatarPerfil(perfil,'pav'); b.appendChild(pav);
         b.appendChild(el('span',{clase:'pnombre',texto:perfil.nombre}));
-        b.addEventListener('click',function(){ sonidoTap(); animarTap(pav,'rebota',400); hablar('¡Hola, '+perfil.nombre+'!'); seleccionarPerfil(perfil.id); });
+        b.addEventListener('click',function(){ sonidoTap(); animarTap(pav,'rebota',400); hablar('¡Hola, '+perfil.nombre+'! Pide a un adulto que escriba el PIN.'); entrarComo(perfil); });
         var celda=el('div',{clase:'perfil-celda'}); celda.appendChild(b);
         // La niña puede cambiar su personaje (solo tocar: sin escribir nada).
         celda.appendChild(el('button',{clase:'cambiar-pj',attrs:{'aria-label':'Cambiar el personaje de '+perfil.nombre},html:'<span aria-hidden="true">✨</span> Mi personaje',
@@ -103,8 +103,9 @@
     var duo=el('div',{clase:'guias-duo'}); duo.appendChild(personaje('guiaf','contenta',110)); duo.appendChild(personaje('guiam','contenta',110)); cont.appendChild(duo);
     cont.appendChild(el('h1',{clase:'titulo',texto:'¡Bienvenidos!'}));
     cont.appendChild(el('p',{clase:'asist-sub',texto:'Vamos a crear al primer jugador. Todo lo que haga se guarda solo en este dispositivo, sin cuentas ni internet.'}));
+    cont.appendChild(avisoRestaurarRespaldo(pantallaPerfiles));
     var form=el('div',{clase:'form-perfil asist-form'}); cont.appendChild(form);
-    formularioPerfil(form,'0',null,function(){ var p=cargarPerfiles()[0]; if(p){ aplicarTiempoJuego(tiempoInicioGuardado()); sonidoTap(); seleccionarPerfil(p.id); } else pantallaPerfiles(); });
+    formularioPerfil(form,'0',null,function(){ var p=cargarPerfiles()[0]; if(p){ sonidoTap(); ajustesDeJugador(p); } else pantallaPerfiles(); });
     cont.appendChild(el('button',{clase:'link-adulto',html:'<span aria-hidden="true">📦</span> Ya tengo una copia de seguridad',on:{click:function(){ reportePapa('datos'); }}}));
     app.appendChild(cont);
     _setTimeout(function(){ hablar('¡Bienvenidos! Vamos a crear al primer jugador.'); },400);

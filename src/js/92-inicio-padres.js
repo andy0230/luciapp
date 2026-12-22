@@ -1,12 +1,12 @@
   /* =====================================================================
-     INICIO DE PAPÁ + CRONÓMETRO DE TIEMPO RESTANTE
-     Lo primero que se ve cada vez que se abre la app: puerta con PIN y la
-     «Configuración de papá» (tiempo de juego de hoy y ajustes rápidos). Después
-     «Empezar a jugar» lleva a «¿Quién va a jugar?».
+     ENTRADA + CRONÓMETRO DE TIEMPO RESTANTE
+     La app abre en «¿Quién va a jugar?». Al elegir un jugador, un adulto escribe el PIN y
+     ajusta el tiempo de hoy y la dificultad de ESE jugador; «Empezar a jugar» entra.
+     El primer arranque pide crear el PIN.
      Mientras un perfil juega con límite > 0, una franja fija arriba muestra el
      tiempo restante (mm:ss) con una barra de progreso. Un solo setInterval global.
-     Memoria: lucia_inicio = {tiempo:min}  (se guarda con escribir(): si no hay
-     almacenamiento persistente, queda en memoria durante la sesión).
+     Memoria: lucia_p<id>_limite (tiempo de cada jugador) y lucia_inicio = {tiempo:min}
+     (último elegido: lo hereda un jugador nuevo).
      ===================================================================== */
   var TIEMPOS_INICIO=[10,15,20,30,45,60,0];
   var DIFICULTADES_INICIO=[{v:'facil',t:'Fácil'},{v:'normal',t:'Normal'},{v:'reto',t:'Reto'}];
@@ -20,12 +20,12 @@
     var c=leerJSON(clavePerfil(id,'config'),{},esObjeto); c.dificultad=v; escribir(clavePerfil(id,'config'),c);
     if(perfilActual!=null && String(perfilActual)===String(id)) configPerfil.dificultad=v;
   }
-  /* Aplica el tiempo elegido a TODOS los perfiles: límite por perfil (misma clave que usa
-     el panel), descanso levantado y base del conteo de hoy = lo ya usado → el tiempo
-     elegido es el disponible desde ahora. */
-  function aplicarTiempoJuego(min){
+  /* Aplica el tiempo a un jugador (o a todos si no se indica): límite, descanso levantado y
+     base del conteo de hoy = lo ya usado → el tiempo elegido es el disponible desde ahora. */
+  function aplicarTiempoJuego(min,id){
     escribir('lucia_inicio',{tiempo:min});
     cargarPerfiles().forEach(function(p){
+      if(id!=null && String(p.id)!==String(id)) return;
       escribir(clavePerfil(p.id,'limite'),String(min));
       try{ localStorage.removeItem(clavePerfil(p.id,'descanso')); }catch(e){ registrarError('92-inicio-padres:aplicarTiempoJuego',e); }
       escribir(clavePerfil(p.id,'extra'),{fecha:fechaLocal(),base:minutosUsadosHoyDe(p.id)});
@@ -33,38 +33,50 @@
     limiteMostrado=false; avisoPrevio=false;
     if(perfilActual!=null) cargarLimite();
   }
+  /* El tiempo guardado de un jugador; si nunca se eligió, el último elegido. */
+  function tiempoDe(id){ var v=parseInt(localStorage.getItem(clavePerfil(id,'limite')),10); return TIEMPOS_INICIO.indexOf(v)>=0? v : tiempoInicioGuardado(); }
+  function minutosQueQuedan(id,limite){
+    var b=leerJSON(clavePerfil(id,'extra'),null,esObjeto), base=(b && b.fecha===fechaLocal() && typeof b.base==='number')? b.base : 0;
+    return Math.max(0,Math.ceil(limite-(minutosUsadosHoyDe(id)-base)-1e-6));
+  }
 
+  /* Primera pantalla: sin PIN todavía, se crea; después siempre «¿Quién va a jugar?». */
   function inicioPadres(){
+    if(pinGuardado()){ pantallaPerfiles(); return; }
     guardarSesionActual(); detenerVigilanciaLimite();
     pantallaBase(null,{mundo:'padres'});
     document.body.classList.add('modo-papas');
     var cont=el('div',{clase:'ip ip-bloqueo'});
     cont.appendChild(el('div',{clase:'ip-candado',attrs:{'aria-hidden':'true'},html:(typeof ICO!=='undefined' && ICO.candado)?ICO.candado:'🔒'}));
     cont.appendChild(el('h1',{texto:'Configuración de adultos'}));
-    cont.appendChild(el('p',{clase:'ip-sub',texto:'Esta pantalla es para un adulto. Con el PIN eliges cuánto tiempo puede jugar hoy y cómo funciona la app.'}));
-    var b=el('button',{clase:'ip-btn primario',html:'<span>Introducir PIN</span>',on:{click:function(){ abrir(); }}});
+    cont.appendChild(el('p',{clase:'ip-sub',texto:'Antes de empezar, un adulto crea un PIN. Se pedirá al elegir jugador y en la zona de adultos.'}));
+    var b=el('button',{clase:'ip-btn primario',html:'<span>Crear PIN</span>',on:{click:function(){ abrir(); }}});
     cont.appendChild(b);
     app.appendChild(cont);
     var abierta=false;
     function abrir(){
       if(abierta) return; abierta=true;
-      puertaPadres(function(){ abierta=false; configuracionPadres(); }, function(){ abierta=false; b.focus(); });
+      puertaPadres(function(){ abierta=false; pantallaPerfiles(); }, function(){ abierta=false; b.focus(); });
     }
     abrir();
   }
 
-  function configuracionPadres(){
-    pantallaBase(null,{mundo:'padres'});
+  /* Al tocar un jugador: PIN de adulto y los ajustes de ese jugador. */
+  function entrarComo(perfil){
+    puertaPadres(function(){ ajustesDeJugador(perfil); },null,{titulo:'Jugar con '+perfil.nombre,texto:'Un adulto escribe el PIN de 4 dígitos.'});
+  }
+  function ajustesDeJugador(perfil){
+    var id=perfil.id;
+    pantallaBase(pantallaPerfiles,{mundo:'padres'});
     document.body.classList.add('modo-papas');
-    var perfiles=migrarLegado();
-    var tiempo=tiempoInicioGuardado();
+    var guardado=localStorage.getItem(clavePerfil(id,'limite'))!==null, tiempo=tiempoDe(id), tocado=false;
     var cont=el('div',{clase:'ip'});
     var cab=el('header',{clase:'ip-cab'});
-    cab.appendChild(el('div',{clase:'ip-candado chico',attrs:{'aria-hidden':'true'},html:(typeof ICO!=='undefined' && ICO.candado)?ICO.candado:'🔒'}));
-    var tx=el('div'); tx.appendChild(el('h1',{texto:'Configuración de adultos'}));
-    tx.appendChild(el('p',{clase:'ip-sub',texto:'Elige el tiempo de juego de hoy y los ajustes para que juegue tu peque.'})); cab.appendChild(tx);
+    cab.appendChild(avatarPerfil(perfil,'ip-av'));
+    var tx=el('div'); tx.appendChild(el('h1',{texto:perfil.nombre}));
+    tx.appendChild(el('p',{clase:'ip-sub',texto:'Elige su tiempo de hoy y su dificultad.'})); cab.appendChild(tx);
     cont.appendChild(cab);
-    cont.appendChild(avisoRestaurarRespaldo(configuracionPadres));   // solo si el progreso falta y hay un respaldo automático
+    cont.appendChild(avisoRestaurarRespaldo(pantallaPerfiles));   // solo si el progreso falta y hay un respaldo automático
 
     function seccion(n,titulo,sub,hijos,extra){
       var c=el('section',{clase:'repfila ip-sec'+(extra?' '+extra:''),attrs:{'aria-label':titulo}});
@@ -72,67 +84,46 @@
       h.appendChild(el('span',{clase:'ip-num',attrs:{'aria-hidden':'true'},texto:n}));
       var t=el('div'); t.appendChild(el('h2',{texto:titulo})); if(sub) t.appendChild(el('p',{texto:sub})); h.appendChild(t);
       c.appendChild(h); (hijos||[]).forEach(function(x){ if(x) c.appendChild(x); }); return c; }
-    /* a) tiempo de juego */
-    var gt=el('div',{clase:'chips ip-tiempos',attrs:{role:'radiogroup','aria-label':'Tiempo de juego de hoy'}});
+    function chips(clase,etiqueta,ops,actual,cb){
+      var g=el('div',{clase:'chips'+(clase?' '+clase:''),attrs:{role:'radiogroup','aria-label':etiqueta}});
+      ops.forEach(function(o){ var b=el('button',{clase:'chip'+(o.v===actual?' sel':''),texto:o.t,attrs:{role:'radio','aria-checked':String(o.v===actual),'data-v':String(o.v)},on:{click:function(){
+        Array.prototype.forEach.call(g.children,function(x){ x.classList.remove('sel'); x.setAttribute('aria-checked','false'); }); b.classList.add('sel'); b.setAttribute('aria-checked','true'); cb(o.v); }}}); g.appendChild(b); });
+      return g;
+    }
+    /* a) tiempo: solo se reinicia el conteo si el adulto toca un tiempo */
     var nota=el('p',{clase:'ip-nota'});
-    function pintarNota(){ nota.textContent=tiempo>0? 'Al terminar, aparece una pantalla de descanso de '+DESCANSO_MIN+' minutos. Mientras juega verás un cronómetro con barra arriba.' : 'Sin límite: no habrá cronómetro ni descanso automático.'; }
-    TIEMPOS_INICIO.forEach(function(m){
-      var b=el('button',{clase:'chip'+(m===tiempo?' sel':''),texto:etiquetaTiempo(m),attrs:{role:'radio','aria-checked':String(m===tiempo),'data-min':String(m)},on:{click:function(){
-        tiempo=m; escribir('lucia_inicio',{tiempo:m});
-        Array.prototype.forEach.call(gt.children,function(x){ var s=x===b; x.classList.toggle('sel',s); x.setAttribute('aria-checked',String(s)); });
-        pintarNota(); pintarResumen(); }}});
-      gt.appendChild(b);
-    });
+    function pintarNota(){
+      if(!(tiempo>0)){ nota.textContent='Sin límite: no habrá cronómetro ni descanso automático.'; return; }
+      var quedan=guardado && !tocado? minutosQueQuedan(id,tiempo) : tiempo;
+      nota.textContent=quedan<=0? 'Hoy ya usó su tiempo. Toca un tiempo para darle más.'
+        : quedan<tiempo? 'Hoy le quedan '+quedan+' min. Toca un tiempo para empezar de nuevo.'
+        : 'Al terminar, aparece una pantalla de descanso de '+DESCANSO_MIN+' minutos.';
+    }
+    var gt=chips('ip-tiempos','Tiempo de juego de hoy',TIEMPOS_INICIO.map(function(m){ return {v:m,t:etiquetaTiempo(m)}; }),tiempo,function(m){ tiempo=m; tocado=true; pintarNota(); });
+    Array.prototype.forEach.call(gt.children,function(b){ b.setAttribute('data-min',b.getAttribute('data-v')); });
     pintarNota();
-    cont.appendChild(seccion('1','Tiempo de juego de hoy','Cuánto tiempo puede jugar desde ahora.',[gt,nota]));
+    cont.appendChild(seccion('1','Tiempo de juego de hoy','Cuánto tiempo puede jugar '+perfil.nombre+'.',[gt,nota]));
 
-    /* b) ajustes rápidos */
-    function interruptor(t,desc,val,cb){ var id='ipsw'+Math.random().toString(36).slice(2,7);
-      var inp=el('input',{attrs:{type:'checkbox',id:id,role:'switch'}}); inp.checked=!!val; inp.addEventListener('change',function(){ cb(inp.checked); pintarResumen(); });
-      return el('div',{clase:'ajuste'},[el('label',{attrs:{for:id}},[el('b',{texto:t}),desc?el('span',{texto:desc}):null]),inp]); }
-    function grupo(t,desc,ops,actual,cb){ var g=el('div',{clase:'chips',attrs:{role:'radiogroup','aria-label':t}});
-      ops.forEach(function(o){ var b=el('button',{clase:'chip'+(o.v===actual?' sel':''),texto:o.t,attrs:{role:'radio','aria-checked':String(o.v===actual)},on:{click:function(){
-        Array.prototype.forEach.call(g.children,function(x){ x.classList.remove('sel'); x.setAttribute('aria-checked','false'); }); b.classList.add('sel'); b.setAttribute('aria-checked','true'); cb(o.v); pintarResumen(); }}}); g.appendChild(b); });
-      return el('div',{clase:'ajuste col'},[el('div',{},[el('b',{texto:t}),desc?el('span',{texto:desc}):null]),g]); }
-    var filasDif=perfiles.map(function(p){
-      var fila=el('div',{clase:'ip-perfil'});
-      fila.appendChild(avatarPerfil(p,'ip-av'));
-      fila.appendChild(el('b',{clase:'ip-nom',texto:p.nombre}));
-      var g=el('div',{clase:'chips',attrs:{role:'radiogroup','aria-label':'Dificultad de '+p.nombre}}), actual=dificultadDe(p.id);
-      DIFICULTADES_INICIO.forEach(function(o){ var b=el('button',{clase:'chip'+(o.v===actual?' sel':''),texto:o.t,attrs:{role:'radio','aria-checked':String(o.v===actual)},on:{click:function(){
-        Array.prototype.forEach.call(g.children,function(x){ x.classList.remove('sel'); x.setAttribute('aria-checked','false'); }); b.classList.add('sel'); b.setAttribute('aria-checked','true');
-        guardarDificultadDe(p.id,o.v); difs[p.id]=o.v; pintarResumen(); }}}); g.appendChild(b); });
-      fila.appendChild(g); return fila; });
-    var difs={}; perfiles.forEach(function(p){ difs[p.id]=dificultadDe(p.id); });
-    cont.appendChild(seccion('2','Para que juegue','Sonido e idioma de la app.',[
+    /* b) dificultad */
+    var fila=el('div',{clase:'ip-perfil'},[chips('','Dificultad de '+perfil.nombre,DIFICULTADES_INICIO,dificultadDe(id),function(v){ guardarDificultadDe(id,v); })]);
+    cont.appendChild(seccion('2','Dificultad','Fácil: 3 opciones. Normal: hasta 4 (recomendado a los 3 años). Reto: todos los niveles.',[fila]));
+
+    /* c) sonido e idioma (para todos) */
+    function interruptor(t,desc,val,cb){ var idsw='ipsw'+Math.random().toString(36).slice(2,7);
+      var inp=el('input',{attrs:{type:'checkbox',id:idsw,role:'switch'}}); inp.checked=!!val; inp.addEventListener('change',function(){ cb(inp.checked); });
+      return el('div',{clase:'ajuste'},[el('label',{attrs:{for:idsw}},[el('b',{texto:t}),desc?el('span',{texto:desc}):null]),inp]); }
+    cont.appendChild(seccion('3','Sonido e idioma','Vale para todos los jugadores.',[
       interruptor('Voz y sonido','Apagado, la app no habla ni suena.',ajustes.sonido,function(v){ ajustes.sonido=sonido=v; guardarAjustes(); actualizarBtnSon(); }),
       interruptor('Efectos de sonido','Pitidos de acierto, burbujas, etc.',ajustes.efectos,function(v){ ajustes.efectos=v; guardarAjustes(); }),
-      grupo('Idioma de apoyo en Descubrir','Con inglés, cada tarjeta muestra y dice también la palabra en inglés.',[{v:false,t:'Español'},{v:true,t:'Español + inglés'}],!!modoBilingue,function(v){ modoBilingue=v; guardarBilingue(); actualizarBtnIdioma(); })
+      el('div',{clase:'ajuste col'},[el('div',{},[el('b',{texto:'Idioma de apoyo en Descubrir'}),el('span',{texto:'Con inglés, cada tarjeta muestra y dice también la palabra en inglés.'})]),
+        chips('','Idioma de apoyo en Descubrir',[{v:false,t:'Español'},{v:true,t:'Español + inglés'}],!!modoBilingue,function(v){ modoBilingue=v; guardarBilingue(); actualizarBtnIdioma(); })])
     ]));
-    var cDif=seccion('3','Dificultad por perfil','Fácil: 3 opciones. Normal: hasta 4 (recomendado a los 3 años). Reto: todos los niveles.',filasDif);
-    cont.appendChild(cDif);
+    cont.appendChild(tarjetaSemanaInicio([perfil]));   // su semana + estado del respaldo (95/94)
 
-    /* resumen */
-    var resumen=el('ul',{clase:'ip-resumen',attrs:{'aria-label':'Resumen de lo elegido'}});
-    var cifra=el('div',{clase:'ip-cifra',attrs:{'aria-hidden':'true'}});
-    function pintarResumen(){
-      resumen.innerHTML='';
-      cifra.innerHTML=tiempo>0? '<b>'+tiempo+'</b><span>min hoy</span>' : '<b>∞</b><span>sin límite</span>';
-      var items=[ tiempo>0? 'Hoy: '+tiempo+' min' : 'Sin límite de tiempo', ajustes.sonido?'Sonido sí':'Sonido no', ajustes.efectos?'Efectos sí':'Efectos no', modoBilingue?'Español + inglés':'Solo español' ];
-      perfiles.forEach(function(p){ items.push(p.nombre+': '+(DIFICULTADES_INICIO.filter(function(o){return o.v===difs[p.id];})[0]||{}).t); });
-      items.forEach(function(t){ resumen.appendChild(el('li',{texto:t})); });
-    }
-    pintarResumen();
-    var cRes=el('section',{clase:'repfila ip-res-card',attrs:{'aria-label':'Resumen'}});
-    var cuerpoRes=el('div',{clase:'ip-res-cuerpo'}); cuerpoRes.appendChild(cifra);
-    var colRes=el('div'); colRes.appendChild(el('h2',{texto:'Resumen de lo elegido'})); colRes.appendChild(resumen); cuerpoRes.appendChild(colRes);
-    cRes.appendChild(cuerpoRes); cont.appendChild(cRes);
-    cont.appendChild(tarjetaSemanaInicio(perfiles));   // resumen de la semana + estado del respaldo (95/94)
-
-    /* c) pie: panel completo + empezar */
+    function aplicar(){ if(tocado || !guardado) aplicarTiempoJuego(tiempo,id); }
     var pie=el('div',{clase:'ip-pie'});
-    pie.appendChild(el('button',{clase:'ip-btn primario grande',html:'<span>Empezar a jugar</span>',attrs:{id:'ipEmpezar'},on:{click:function(){ aplicarTiempoJuego(tiempo); pantallaPerfiles(); }}}));
-    pie.appendChild(el('button',{clase:'link-adulto',texto:'Abrir panel completo',on:{click:function(){ aplicarTiempoJuego(tiempo); reportePapa(); }}}));
+    pie.appendChild(el('button',{clase:'ip-btn primario grande',html:'<span>Empezar a jugar</span>',attrs:{id:'ipEmpezar'},on:{click:function(){ aplicar(); hablar('¡Hola, '+perfil.nombre+'!'); seleccionarPerfil(id); }}}));
+    pie.appendChild(el('button',{clase:'link-adulto',texto:'Abrir panel completo',on:{click:function(){ aplicar(); cambiarPerfilAdulto(id); reportePapa(); }}}));
     cont.appendChild(pie);
     if(!almacenamientoDisponible) cont.appendChild(bannerAlmacenamiento());
     app.appendChild(cont);

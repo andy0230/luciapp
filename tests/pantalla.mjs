@@ -1,6 +1,6 @@
 /* Pantalla de Pintar (T4): tamaño de la hoja, botones enteros y de 64 px, fondos, stickers y cronómetro.
    node tools/build.mjs && node tests/pantalla.mjs [carpeta para capturas] */
-import { abrirApp, pasarPin, abrirSeccion, tocarActividad } from './base.mjs';
+import { abrirApp, pasarPin, abrirSeccion, tocarActividad, entrar, elegirJugador } from './base.mjs';
 
 const capturas = process.argv[2];
 const { pagina, errores, cerrar } = await abrirApp();
@@ -82,19 +82,16 @@ try {
       t.objectStore('b').put({ x: -50, y: -50, w: 100, h: 100, img: c.toDataURL('image/png'), extra: null }, 'p0:dibujar'); t.oncomplete = () => ok(); };
   }));
   await pagina.reload();   // sin la copia en memoria
-  for (const d of '1234') await pagina.locator(`.puerta .pin-tecla[aria-label="${d}"]`).tap();
-  await pagina.locator('#ipEmpezar').tap();
-  await pagina.locator('.perfilcard').first().tap();
+  await entrar(pagina);
   await abrirSeccion(pagina, 'crear'); await tocarActividad(pagina, 'Pintar'); await esperar(900);
   const centro = await pagina.locator('.libre-hoja > canvas').evaluate((c) => Array.from(c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data).slice(0, 3));
   comprobar('aparece en la hoja nueva', centro[2] > 240 && centro[0] < 90, centro);
 
   console.log('Cronómetro');
   await pagina.reload();
-  for (const d of '1234') await pagina.locator(`.puerta .pin-tecla[aria-label="${d}"]`).tap();
+  await elegirJugador(pagina);
   await pagina.locator('.ip-tiempos [data-min]:not([data-min="0"])').first().tap();
   await pagina.locator('#ipEmpezar').tap();
-  await pagina.locator('.perfilcard').first().tap();
   await abrirSeccion(pagina, 'crear'); await tocarActividad(pagina, 'Pintar'); await esperar(1500);
   const crono = await pagina.locator('.crono').boundingBox();
   comprobar('es una línea de 6 px', !!crono && Math.round(crono.height) === 6, crono && crono.height);

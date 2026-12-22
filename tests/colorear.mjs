@@ -1,5 +1,5 @@
 // T6: Colorear. node tools/build.mjs && node tests/colorear.mjs
-import { abrirApp, pasarPin, abrirSeccion, tocarActividad } from './base.mjs';
+import { abrirApp, pasarPin, abrirSeccion, tocarActividad, entrar } from './base.mjs';
 
 const { pagina, errores, cerrar } = await abrirApp();
 let fallos = 0;
@@ -86,8 +86,7 @@ comprobar('la galería muestra el gato a medias, con sus colores',
   /medias/.test(await mini.getAttribute('class')) && await mini.locator('img').count() === 1 &&
   await mini.locator('.region').evaluateAll((r) => r.some((x) => /rgb|url/.test(x.style.fill) && !/255, 255, 255/.test(x.style.fill))));
 await pagina.reload();
-for (const d of '1234') await pagina.locator(`.puerta .pin-tecla[aria-label="${d}"]`).tap();
-await pagina.locator('#ipEmpezar').tap(); await pagina.locator('.perfilcard').first().tap(); await pagina.locator('.mundos').waitFor();
+await entrar(pagina);
 await abrirSeccion(pagina, 'crear'); await tocarActividad(pagina, 'Colorear');
 await pagina.locator('[data-fig="gato"]').tap(); await esperar(1200);
 comprobar('tras recargar conserva los colores', await relleno(10) === antes.ojo, await relleno(10));

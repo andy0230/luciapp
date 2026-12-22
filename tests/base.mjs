@@ -49,35 +49,31 @@ export async function teclearPin(pagina, pin = PIN) {
   for (const d of pin) await pagina.locator(`.puerta .pin-tecla[aria-label="${d}"]`).tap();
 }
 
-/* Primer arranque: crea el PIN, deja el tiempo sin límite y dificultad «reto» (para ver todos los juegos),
-   crea el primer jugador y queda en Inicio. */
+/* Desde «¿Quién va a jugar?»: toca el jugador, escribe el PIN y deja abiertos sus ajustes. */
+export async function elegirJugador(pagina, i = 0) {
+  await pagina.locator('.perfilcard').nth(i).tap();
+  await teclearPin(pagina);
+  await pagina.locator('#ipEmpezar').waitFor();
+}
+export async function entrar(pagina, i = 0) {
+  await elegirJugador(pagina, i);
+  await pagina.locator('#ipEmpezar').tap();
+  await pagina.locator('.mundos').waitFor();
+}
+
+/* Primer arranque: crea el PIN y el primer jugador, sin límite de tiempo y en dificultad «reto»
+   (para ver todos los juegos), y queda en Inicio. */
 export async function pasarPin(pagina) {
   await teclearPin(pagina);
   await pagina.getByText('Repite el PIN').waitFor();
   await pagina.waitForTimeout(800);
   await teclearPin(pagina);
-  await pagina.locator('#ipEmpezar').waitFor();
-  await pagina.locator('.ip-tiempos [data-min="0"]').tap();
-  await pagina.locator('#ipEmpezar').tap();
   const nombre = pagina.locator('.asist-form input');
-  if (await nombre.count()) {
-    await nombre.fill(NOMBRE);
-    await pagina.locator('.asist-form').getByRole('button', { name: 'Guardar' }).tap();
-  } else {
-    await pagina.locator('.perfilcard').first().tap();
-  }
-  await pagina.locator('.mundos').waitFor();
-  await ponerDificultad(pagina, 'reto');
-}
-
-/* La dificultad se elige en la configuración de papá, que sale al recargar. */
-async function ponerDificultad(pagina, valor) {
-  await pagina.reload();
-  await teclearPin(pagina);
-  const texto = { facil: 'Fácil', normal: 'Normal', reto: 'Reto' }[valor];
-  await pagina.locator('.ip-perfil').first().getByRole('radio', { name: texto }).tap();
+  await nombre.fill(NOMBRE);
+  await pagina.locator('.asist-form').getByRole('button', { name: 'Guardar' }).tap();
+  await pagina.locator('.ip-tiempos [data-min="0"]').tap();
+  await pagina.getByRole('radio', { name: 'Reto' }).tap();
   await pagina.locator('#ipEmpezar').tap();
-  await pagina.locator('.perfilcard').first().tap();
   await pagina.locator('.mundos').waitFor();
 }
 

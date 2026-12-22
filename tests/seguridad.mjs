@@ -22,8 +22,8 @@ const pellizcoBloqueado = () => pagina.evaluate(() => {
 });
 async function panel() {
   await pagina.reload();
+  await pagina.locator('#btnPapas').tap();
   await teclearPin(pagina);
-  await pagina.getByRole('button', { name: 'Abrir panel completo' }).tap();
   await pagina.locator('.tabs-adulto').waitFor();
 }
 
@@ -53,6 +53,7 @@ try {
 
   console.log('Restablecer PIN');
   await pagina.reload();
+  await pagina.locator('#btnPapas').tap();
   await pagina.locator('.puerta').getByRole('button', { name: '¿Olvidaste el PIN?' }).tap();
   const tarjeta = pagina.locator('.puerta-card');
   comprobar('ya no muestra ninguna frase para copiar', !(await tarjeta.innerText()).includes('BORRAR PIN'));

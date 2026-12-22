@@ -38,4 +38,4 @@
     cargarBilingue(); actualizarBtnIdioma(); actualizarBtnSon();
   try{ escribir('lucia_version',VERSION_APP); }catch(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }
   iniciarCrono();
-  inicioPadres();   // lo primero que se ve: configuración de papá (con PIN), cada vez que se abre la app
+  inicioPadres();   // lo primero que se ve: «¿Quién va a jugar?» (la primera vez, crear el PIN)
