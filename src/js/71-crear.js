@@ -635,5 +635,13 @@
   function exposicion(){ pintar('galeria'); }
 
   var ICO_LIMPIAR='<span aria-hidden="true">🧹</span><span class="solo-lector">Limpiar (toca dos veces)</span>';
+  /* Guarda en "Mi exposición" (no descarga archivos: eso lo hace un adulto). Lo usa Colorear. */
+  function guardarEnExposicion(url,ev,alOk){
+    agregarAGaleria(url,function(ok){
+      if(ok){ if(alOk) alOk(); sonidoBien(); if(!reduce()) chispas(ev&&ev.clientX?ev.clientX:window.innerWidth/2,ev&&ev.clientY?ev.clientY:window.innerHeight/2);
+        hablar('¡Lo colgamos en tu exposición!'); reaccionCami(); }
+      else { hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); }
+    });
+  }
   /* Cami (el camaleón) toma el color que elijas. */
   function reaccionCami(color){ var c=document.querySelector('#app .pj-cami'); if(!c) return; if(color) c.style.setProperty('--cami',color); animarPersonaje(c,'celebra'); }

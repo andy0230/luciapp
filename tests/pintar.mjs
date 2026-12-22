@@ -227,6 +227,10 @@ try {
   comprobar('tras recargar, vuelven los colores', JSON.stringify(await estado()) === JSON.stringify(pintado), await estado());
   comprobar('el patrón se ve (su definición existe)', await pagina.evaluate(() => !!document.querySelector('#col-defs [id^="cp-rayas"]')));
   comprobar('vuelve el sticker', await pagina.locator('.col-sticker').count() === 1);
+  const guardados = () => pagina.evaluate(() => JSON.parse(localStorage.getItem('lucia_p0_galeria') || '[]').length);
+  const antesGuardar = await guardados();
+  await pagina.getByRole('button', { name: 'Guardar en mi exposición' }).tap(); await esperar(1500);
+  comprobar('guarda el dibujo coloreado en la exposición', await guardados() === antesGuardar + 1);
   await pagina.getByRole('button', { name: 'Elegir otro dibujo' }).tap();
   const salir = pagina.locator('.salir-dibujo').getByRole('button', { name: 'Salir' });
   if (await salir.count()) await salir.tap();

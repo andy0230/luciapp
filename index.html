@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-0PR4vm6ITnK3aN2KSbEXmlIvjJS/JvazSO1KvBYhi0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-sJ5KR5T/yGrMOcFqdiT9crILuNkjrK+OIexjWo63Jzc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -9942,6 +9942,14 @@ var ENGLISH = {
   function exposicion(){ pintar('galeria'); }
 
   var ICO_LIMPIAR='<span aria-hidden="true">🧹</span><span class="solo-lector">Limpiar (toca dos veces)</span>';
+  /* Guarda en "Mi exposición" (no descarga archivos: eso lo hace un adulto). Lo usa Colorear. */
+  function guardarEnExposicion(url,ev,alOk){
+    agregarAGaleria(url,function(ok){
+      if(ok){ if(alOk) alOk(); sonidoBien(); if(!reduce()) chispas(ev&&ev.clientX?ev.clientX:window.innerWidth/2,ev&&ev.clientY?ev.clientY:window.innerHeight/2);
+        hablar('¡Lo colgamos en tu exposición!'); reaccionCami(); }
+      else { hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); }
+    });
+  }
   /* Cami (el camaleón) toma el color que elijas. */
   function reaccionCami(color){ var c=document.querySelector('#app .pj-cami'); if(!c) return; if(color) c.style.setProperty('--cami',color); animarPersonaje(c,'celebra'); }
 
