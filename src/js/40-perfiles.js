@@ -28,7 +28,7 @@
   function claves(base){ return 'lucia_p'+(perfilActual==null?'0':perfilActual)+'_'+base; }
   function clavePerfil(id,base){ return 'lucia_p'+id+'_'+base; }
   /* Borra TODOS los datos de una ranura (evita que un perfil nuevo herede los de otro). */
-  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
+  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); galeriaOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
   function migrarLegado(){
     // Versión muy antigua sin perfiles: se crea "Lucía" y se copia su progreso.
     var perfiles=cargarPerfiles();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ASlH/2fj7Nx3JTkBAUNvRr+hpvPskoRy91UPzX1MVh0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-0PR4vm6ITnK3aN2KSbEXmlIvjJS/JvazSO1KvBYhi0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -3056,6 +3056,26 @@ body.lienzo-libre #app > .libre{flex:1; align-self:stretch; width:100%; max-widt
   .libre-util.llenando{animation-timing-function:steps(4);}
 }
 
+/* ---------- Mi exposición: miniaturas enteras y dibujo a pantalla completa ---------- */
+.galeria-item img{object-fit:contain;}
+.ver-obra{position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; gap:12px; background:rgba(46,42,74,.94); --punta:#FF4D4D;
+  padding:calc(96px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));}
+.ver-lienzo{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; touch-action:none;}
+.ver-lienzo img{max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain; pointer-events:none; -webkit-user-drag:none;}
+.ver-b{width:72px; height:72px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:#fff; color:var(--tinta);
+  font-size:30px; box-shadow:0 8px 16px -6px rgba(0,0,0,.5); cursor:pointer; touch-action:manipulation;}
+.ver-b svg{width:40px; height:40px;}
+.ver-b .punta{fill:var(--punta);}
+.ver-b[hidden]{display:none;}
+.ver-antes,.ver-despues{position:absolute; top:50%; margin-top:-36px;}
+.ver-antes{left:calc(10px + env(safe-area-inset-left));}
+.ver-despues{right:calc(10px + env(safe-area-inset-right)); transform:scaleX(-1);}
+.ver-cerrar{position:absolute; top:calc(12px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right));}
+.ver-pie{display:flex; justify-content:center; gap:20px; flex:0 0 auto;}
+.ver-seguir{width:120px; border-radius:36px; background:linear-gradient(160deg,#78DB4A,#4CB523);}
+.ver-seguir svg{width:36px; height:60px;}
+.ver-opciones img{display:block; width:100%; max-height:40vh; object-fit:contain; margin-bottom:12px;}
+
 /* ===== css/91-voces.css ===== */
 /* Panel de voces (adultos) y tarjetas de English World. Estilo Algodón con contraste alto:
    texto >= 4.5:1, bordes y estados >= 3:1 (colores calculados contra fondo blanco/lila claro). */
@@ -3139,6 +3159,7 @@ var VERSION_APP="3.0.0";
   function intervaloPantalla(fn,ms){ var h=window.setInterval(fn,ms); _intervalosPantalla.push(h); return h; }
   function nuevaPantalla(){
     pantallaId++;
+    Array.prototype.forEach.call(document.querySelectorAll('.de-pantalla'),function(n){ n.remove(); });   // ventanas propias de la pantalla que se deja
     document.body.classList.remove('lienzo-libre');   // Pintar oculta la barra; cualquier otra pantalla la muestra
     _intervalosPantalla.forEach(function(h){ window.clearInterval(h); }); _intervalosPantalla=[];
     if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('00-nucleo:nuevaPantalla',e); } }
@@ -4042,7 +4063,9 @@ var VERSION_APP="3.0.0";
           q.aciertos=segInt(s.aciertos,0,1e6,0); q.intentos=segInt(s.intentos,0,1e6,0); r.push(q); }); return JSON.stringify(r);
       case 'galeria':
         if(!Array.isArray(o)) return null; r=[];
-        o.slice(0,30).forEach(function(g){ if(segObj(g) && typeof urlImagenValida==='function' && urlImagenValida(g.url) && typeof g.id==='number' && isFinite(g.id)) r.push({id:g.id,url:g.url,fecha:/^\d{4}-\d\d-\d\d$/.test(String(g.fecha))?g.fecha:''}); }); return JSON.stringify(r);
+        o.slice(0,100).forEach(function(g){ if(segObj(g) && typeof urlImagenValida==='function' && urlImagenValida(g.url) && typeof g.id==='number' && isFinite(g.id)){
+          var q={id:g.id,url:g.url,fecha:/^\d{4}-\d\d-\d\d$/.test(String(g.fecha))?g.fecha:''};
+          if(g.w>0 && g.h>0){ q.w=segInt(g.w,1,4000,1); q.h=segInt(g.h,1,4000,1); } if(g.hd===true) q.hd=true; r.push(q); } }); return JSON.stringify(r);
       case 'ingles':
         if(!segObj(o)) return null; r={palabras:{},historias:{},hoy:{fecha:'',nuevas:[]},soporte:o.soporte==='en'?'en':'es'};
         if(segObj(o.palabras)){ k=Object.keys(o.palabras); if(k.length>2000) return null;
@@ -6234,7 +6257,7 @@ var ENGLISH = {
   function claves(base){ return 'lucia_p'+(perfilActual==null?'0':perfilActual)+'_'+base; }
   function clavePerfil(id,base){ return 'lucia_p'+id+'_'+base; }
   /* Borra TODOS los datos de una ranura (evita que un perfil nuevo herede los de otro). */
-  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
+  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); galeriaOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
   function migrarLegado(){
     // Versión muy antigua sin perfiles: se crea "Lucía" y se copia su progreso.
     var perfiles=cargarPerfiles();
@@ -6878,28 +6901,68 @@ var ENGLISH = {
   }
 
   /* ---------- GALERÍA DE DIBUJOS ----------
-     Miniaturas JPEG de 320 px (≈15–25 KB). Solo se aceptan data:image/(png|jpeg). Si el
-     almacenamiento se llena NO se borran dibujos en silencio: se avisa al adulto. */
-  var MAX_GALERIA=30;
+     Cada dibujo tiene una miniatura de 320 px en localStorage (la lista de siempre, que va en los
+     respaldos) y la versión grande, de 1280 px de lado mayor, en IndexedDB. Los dibujos anteriores
+     solo tienen la miniatura y se muestran con ella. Solo se aceptan data:image/(png|jpeg).
+     Si no cabe, NO se borran dibujos en silencio: se avisa al adulto. */
+  var MAX_GALERIA=100, LADO_GRANDE=1280, LADO_MINI=320, MAX_MINIS_CHARS=3000000;
   function urlImagenValida(u){ return typeof u==='string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length<400000; }
   function cargarGaleria(){ return leerJSON(claves('galeria'),[],Array.isArray).filter(function(g){ return esObjeto(g) && urlImagenValida(g.url); }); }
   function guardarGaleria(arr){ return escribir(claves('galeria'),arr); }
+  function urlGrandeValida(u){ return typeof u==='string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length<8000000; }
+  var _galBD=null;
+  function galeriaBD(cb){
+    if(_galBD){ cb(_galBD); return; }
+    try{ var rq=indexedDB.open('lucia_galeria',1);
+      rq.onupgradeneeded=function(){ rq.result.createObjectStore('obras'); };
+      rq.onsuccess=function(){ _galBD=rq.result; cb(_galBD); };
+      rq.onerror=function(){ cb(null); };
+    }catch(e){ cb(null); }
+  }
+  function galeriaClave(id){ return 'p'+(perfilActual==null?'0':perfilActual)+':'+id; }
+  function galeriaPonerGrande(clave,url,cb){   // cb(true) solo cuando la copia quedó confirmada
+    galeriaBD(function(bd){ if(!bd){ cb(false); return; }
+      try{ var t=bd.transaction('obras','readwrite'); t.objectStore('obras').put(url,clave);
+        t.oncomplete=function(){ cb(true); }; t.onerror=t.onabort=function(){ cb(false); };
+      }catch(e){ registrarError('50-progreso:galeriaPonerGrande',e); cb(false); } });
+  }
+  function galeriaLeerGrande(clave,cb){
+    galeriaBD(function(bd){ if(!bd){ cb(null); return; }
+      try{ var rq=bd.transaction('obras').objectStore('obras').get(clave);
+        rq.onsuccess=function(){ cb(urlGrandeValida(rq.result)? rq.result : null); }; rq.onerror=function(){ cb(null); };
+      }catch(e){ cb(null); } });
+  }
+  function galeriaOlvidar(prefijo){   // un dibujo ('p0:123'), un perfil ('p0:') o todo ('')
+    galeriaBD(function(bd){ if(!bd) return;
+      try{ var st=bd.transaction('obras','readwrite').objectStore('obras'), rq=st.getAllKeys();
+        rq.onsuccess=function(){ rq.result.forEach(function(k){ var c=String(k); if(prefijo.slice(-1)===':'||!prefijo? c.indexOf(prefijo)===0 : c===prefijo) st['delete'](k); }); };
+      }catch(e){ registrarError('50-progreso:galeriaOlvidar',e); } });
+  }
+  function galeriaMinisOcupan(){ var n=0; ['0','1','2'].forEach(function(p){ var v=localStorage.getItem('lucia_p'+p+'_galeria'); if(v) n+=v.length; }); return n; }
+  function imagenA(img,lado){
+    var e=lado/Math.max(img.width,img.height), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*e)); c.height=Math.max(1,Math.round(img.height*e));
+    var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); return c;
+  }
   function agregarAGaleria(dataURL,cb){
+    function fin(ok,motivo){ if(cb) cb(ok,motivo); }
     try{ var img=new Image();
       img.onload=function(){
-        var S=320, c=document.createElement('canvas'); c.width=S;c.height=S; var cx=c.getContext('2d');
-        cx.fillStyle='#fff'; cx.fillRect(0,0,S,S);
-        var e=Math.min(S/img.width,S/img.height), w=img.width*e, h=img.height*e;
-        cx.drawImage(img,(S-w)/2,(S-h)/2,w,h);
-        var gal=cargarGaleria(); gal.push({id:Date.now(),url:c.toDataURL('image/jpeg',0.82),fecha:fechaLocal()});
-        var lleno=gal.length>MAX_GALERIA;
-        if(lleno){ if(cb) cb(false,'lleno'); return; }
-        if(!guardarGaleria(gal)){ if(cb) cb(false,'cuota'); return; }
-        if(gal.length>=5) desbloquear('artista_5'); if(cb)cb(true);
+        try{
+          var grande=imagenA(img,LADO_GRANDE), mini=imagenA(img,LADO_MINI).toDataURL('image/jpeg',0.75);
+          var item={id:Date.now(),url:mini,fecha:fechaLocal(),w:grande.width,h:grande.height};
+          if(cargarGaleria().length>=MAX_GALERIA || galeriaMinisOcupan()+mini.length>MAX_MINIS_CHARS){ fin(false,'lleno'); return; }
+          var clave=galeriaClave(item.id), perfil=perfilActual;
+          galeriaPonerGrande(clave,grande.toDataURL('image/jpeg',0.92),function(copiada){
+            if(perfil!==perfilActual){ fin(false); return; }
+            var gal=cargarGaleria(); if(copiada) item.hd=true; gal.push(item);
+            if(!guardarGaleria(gal)){ galeriaOlvidar(clave); fin(false,'cuota'); return; }
+            if(gal.length>=5) desbloquear('artista_5'); fin(true);
+          });
+        }catch(e){ registrarError('50-progreso:agregarAGaleria',e); fin(false); }
       };
-      img.onerror=function(){ if(cb)cb(false); };
+      img.onerror=function(){ fin(false); };
       img.src=dataURL;
-    }catch(e){ if(cb)cb(false); }
+    }catch(e){ fin(false); }
   }
 
 /* ===== js/55-coleccion-padres-descubrir.js ===== */
@@ -8736,7 +8799,7 @@ var ENGLISH = {
       estado:function(){   // incluye el trazo en curso, sin cortarlo (el borrador se guarda mientras se pinta)
         return {v:1,lado:L,
           trazos:(vivo? trazos.concat(vivo) : trazos).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; }),
-          base:base? {x:base.x,y:base.y,w:base.w,h:base.h,img:base.img.toDataURL('image/png')} : null}; },
+          base:base? {x:base.x,y:base.y,w:base.w,h:base.h,img:base.url||(base.url=base.img.toDataURL('image/png'))} : null}; },
       cargar:function(d){
         terminar();
         if(!d || d.v!==1 || !Array.isArray(d.trazos) || !(d.lado>0)) return Promise.resolve(false);
@@ -9526,6 +9589,7 @@ var ENGLISH = {
     ['arcoiris','Pincel arcoíris',1.3,'<path d="M20 3C28 14 30 20 28 27H12C10 20 12 14 20 3Z" fill="#FFC800"/><path d="M14 13C11 19 11 23 12 27h6c-2-5-3-9-4-14Z" fill="#FF4D4D"/><path d="M26 13c3 6 3 10 2 14h-6c2-5 3-9 4-14Z" fill="#4D8BFF"/><rect x="12" y="27" width="16" height="11" rx="2" fill="#E9E4F8"/><rect x="15" y="38" width="10" height="11" fill="#FF4D4D"/><rect x="15" y="49" width="10" height="11" fill="#4CC26B"/><path d="M15 60h10v9a5 5 0 0 1-10 0Z" fill="#4D8BFF"/>'],
     ['borrador','Borrador (mantén pulsado para limpiar la hoja)',1.2,'<rect x="7" y="10" width="26" height="62" rx="7" fill="#FF86C0"/><path d="M7 17a7 7 0 0 1 7-7h12a7 7 0 0 1 7 7v17H7Z" fill="#fff"/><rect x="7" y="34" width="26" height="4" fill="#E2649F"/>']
   ];
+  function PINTAR_UTILES_ICO(){ return '<svg viewBox="0 0 40 74" aria-hidden="true">'+PINTAR_UTILES[0][3]+'</svg>'; }
   var PINTAR_FONDOS=[
     ['hoja','Hoja blanca',function(c,w,h){ c.fillStyle='#FFFFFF'; c.fillRect(0,0,w,h); }],
     ['cielo','Cielo',function(c,w,h){ c.fillStyle='#CDEBFF'; c.fillRect(0,0,w,h); c.fillStyle='#FFFFFF';
@@ -9551,12 +9615,14 @@ var ENGLISH = {
   var ICO_ESTRELLA_P='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l4.7 9.8 10.8 1.4-7.9 7.5 2 10.7L20 28.2l-9.600 5.200 2-10.700-7.900-7.500 10.800-1.4Z" fill="#FFC800" stroke="#E0A400" stroke-width="2" stroke-linejoin="round"/></svg>';
   var ICO_COLGAR_P='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="30" height="26" rx="4" fill="#fff"/><rect x="9" y="11" width="22" height="18" rx="2" fill="#8FD3FF"/><circle cx="25" cy="16" r="3" fill="#FFC800"/><path d="M9 29l8-10 6 7 3-3 5 6Z" fill="#3F9A1F"/></svg>';
 
-  function pintarLibre(){
+  /* obra = {id, url} para «Seguir pintando»: tiene su propio borrador (no pisa el de la hoja nueva)
+     y al colgarlo se guarda como dibujo nuevo, sin tocar el original. */
+  function pintarLibre(obra){
     pantallaBase(mundoCrear,{mundo:'crear',escena:'jardin'}); marcarActividad('Pintar');
     document.body.classList.add('lienzo-libre');
     _crea={modo:'dibujar',dib:false,crear:false}; instalarGuardiaCrear();
     var util=PINTAR_UTILES[0], color=PINTAR_COLORES[0][0], tam=PINTAR_TAMANOS[1][0], sticker=null, fondo=PINTAR_FONDOS[0];
-    var motor=null, colgado=false;
+    var motor=null, colgado=!!obra, modoBorr=obra? 'obra'+obra.id : 'dibujar';
 
     function boton(clase,etiqueta,html,fn){ return el('button',{clase:clase,attrs:{type:'button','aria-label':etiqueta},html:html,on:{click:fn}}); }
     var raiz=el('div',{clase:'libre'});
@@ -9629,9 +9695,9 @@ var ENGLISH = {
 
     function colgar(){
       if(!motor || !motor.hay()){ sonidoTap(); hablar('Primero haz un dibujo.'); return; }
-      if(colgado) return;
+      if(colgado){ sonidoTap(); hablar('Ya está en tu exposición.'); return; }
       colgado=true;
-      var url=motor.aPNG(960);
+      var url=motor.aPNG(LADO_GRANDE);
       agregarAGaleria(url,function(ok){
         if(!ok){ colgado=false; hablar('Tu exposición está llena. Pídele a un adulto que guarde algunos dibujos.'); return; }
         _crea.dib=false; if(!raiz.isConnected) return;
@@ -9652,15 +9718,27 @@ var ENGLISH = {
       motor=crearMotor(cv,{fondo:function(c,w,h){ fondo[2](c,w,h); },
         alEmpezar:function(){ gFondo.hidden=true; colgado=false; _crea.dib=true; if(_borrAct) _borrAct.cambiado=true; }});
       aplicar();
-      var clave=borradorClave('dibujar');
+      var clave=borradorClave(modoBorr);
       borradorActivar({clave:clave,cambiado:false,hay:motor.hay,
         datos:function(){ if(!motor.hay()) return null; var d=motor.estado(); d.fondo=fondo[0]; return d; }});
       var act=_borrAct;
       function listo(){ if(!cv.isConnected) return;
         motor.alCambiar(function(){ colgado=false; _crea.dib=motor.hay(); gFondo.hidden=motor.hay(); borradorCambio(); });
         gFondo.hidden=motor.hay(); }
+      function desdeObra(){   // la imagen entra debajo de la tinta, encajada en la hoja
+        var im=new Image();
+        im.onload=function(){
+          if(!cv.isConnected) return;
+          var L=Math.max(window.screen.width||0,window.screen.height||0,600), e=Math.min(wrap.clientWidth/im.width,wrap.clientHeight/im.height);
+          var w=im.width*e/L, h=im.height*e/L, c=document.createElement('canvas'); c.width=im.width; c.height=im.height; c.getContext('2d').drawImage(im,0,0);
+          motor.cargar({v:1,lado:L,trazos:[],base:{x:0.5-w/2,y:0.5-h/2,w:w,h:h,img:c.toDataURL('image/png')}}).then(function(){ motor.repintar(); listo(); });
+        };
+        im.onerror=listo; im.src=obra.url;
+      }
       borradorLeer(clave,function(d){
-        if(!d || !cv.isConnected || act!==_borrAct){ listo(); return; }
+        if(!cv.isConnected || act!==_borrAct){ listo(); return; }
+        if(!d){ if(obra) desdeObra(); else listo(); return; }
+        colgado=false;
         var f=PINTAR_FONDOS.filter(function(x){ return x[0]===d.fondo; })[0];
         if(f){ fondo=f; marcar(botonesFondo,botonesFondo[PINTAR_FONDOS.indexOf(f)]); }
         if(!d.trazos && d.img){   // borrador de la versión anterior: entra como imagen de fondo de la tinta
@@ -9787,30 +9865,71 @@ var ENGLISH = {
         wrap.appendChild(v);
       }else{
         var grid=document.createElement('div');grid.className='galeria-grid';
-        gal.forEach(function(item){
-          var b=document.createElement('button');b.type='button';b.className='galeria-item';
-          var im=new Image(); im.alt='Dibujo'; im.src=item.url; b.appendChild(im);
-          b.addEventListener('click',function(){ verImagen(item); });
+        gal.forEach(function(item,i){
+          var b=el('button',{clase:'galeria-item',attrs:{type:'button','aria-label':'Ver dibujo '+(i+1)+' de '+gal.length},on:{click:function(){ sonidoTap(); verImagen(gal,i); }}});
+          var im=new Image(); im.alt=''; im.loading='lazy'; im.src=item.url; b.appendChild(im);
           grid.appendChild(b);
         });
         wrap.appendChild(grid);
       }
     }
-    function verImagen(item){
-      var ov=document.createElement('div');ov.className='overlay';
-      var card=document.createElement('div');card.className='overlay-card';
-      var im2=new Image(); im2.alt='Dibujo'; im2.src=item.url; card.appendChild(im2);
-      var btns=document.createElement('div');btns.className='overlay-btns';
-      var bc=document.createElement('button');bc.className='btng';bc.style.background='var(--cielo)';bc.textContent='Cerrar';
-      bc.addEventListener('click',function(){ov.remove();});
-      var bd=document.createElement('button');bd.className='toolp';
-      bd.innerHTML='🔒 Borrar (adultos)';
-      bd.addEventListener('click',function(){ ov.remove(); puertaPadres(function(){
-        guardarGaleria(cargarGaleria().filter(function(g){return g.id!==item.id;})); pintar('galeria'); },function(){ pintar('galeria'); }); });
-      btns.appendChild(bc);btns.appendChild(bd);
-      card.appendChild(btns);ov.appendChild(card);
-      ov.addEventListener('click',function(e){ if(e.target===ov) ov.remove(); });
+    /* Pantalla completa: se pasa con el dedo o con las flechas. */
+    function verImagen(lista,indice){
+      var i=indice, actual=null, x0=null;
+      var img=new Image(); img.alt='Dibujo';
+      function b(clase,etiqueta,html,fn){ return el('button',{clase:'ver-b '+clase,attrs:{type:'button','aria-label':etiqueta},html:html,on:{click:fn}}); }
+      var antes=b('ver-antes','Dibujo anterior',ICO_VOLVER_P,function(){ sonidoTap(); ir(-1); });
+      var despues=b('ver-despues','Dibujo siguiente',ICO_VOLVER_P,function(){ sonidoTap(); ir(1); });
+      var lienzo=el('div',{clase:'ver-lienzo'},[img]);
+      var ov=el('div',{clase:'ver-obra de-pantalla',attrs:{role:'dialog','aria-modal':'true','aria-label':'Tu dibujo'}},[
+        lienzo, antes, despues,
+        b('ver-cerrar','Cerrar','<span aria-hidden="true">✕</span>',function(){ sonidoTap(); ov.remove(); }),
+        el('div',{clase:'ver-pie'},[
+          b('ver-seguir','Seguir pintando',PINTAR_UTILES_ICO(),function(){ sonidoTap(); var o=actual; ov.remove(); irA(function(){ pintarLibre(o); }); }),
+          b('ver-adultos','Para adultos: compartir o borrar','<span aria-hidden="true">🔒</span>',function(){ var o=actual; ov.remove(); puertaPadres(function(){ pintar('galeria'); obraAdultos(o); },function(){ pintar('galeria'); }); })
+        ])]);
+      function mostrar(){
+        var item=lista[i]; actual={id:item.id,url:item.url};
+        img.src=item.url; antes.hidden=i===0; despues.hidden=i===lista.length-1;
+        if(item.hd){ var yo=actual; galeriaLeerGrande(galeriaClave(item.id),function(u){ if(u && actual===yo){ yo.url=u; img.src=u; } }); }
+      }
+      function ir(d){ var j=Math.max(0,Math.min(lista.length-1,i+d)); if(j!==i){ i=j; mostrar(); } }
+      lienzo.addEventListener('pointerdown',function(e){ x0=e.clientX; try{ lienzo.setPointerCapture(e.pointerId); }catch(err){ registrarError('71-crear:verImagen',err); } });
+      lienzo.addEventListener('pointerup',function(e){ if(x0===null) return; var dx=e.clientX-x0; x0=null; if(Math.abs(dx)>50) ir(dx<0?1:-1); });
+      lienzo.addEventListener('pointercancel',function(){ x0=null; });
+      document.body.appendChild(ov); mostrar();
+    }
+    /* Ya con PIN: guardar en Fotos o compartir, o borrar. */
+    function obraAdultos(obra){
+      var ov=el('div',{clase:'overlay de-pantalla',attrs:{role:'dialog','aria-modal':'true','aria-label':'Opciones del dibujo'}});
+      var im=new Image(); im.alt='Dibujo'; im.src=obra.url;
+      var compartir=el('button',{clase:'btn-adulto primario',texto:'Guardar o compartir',on:{click:function(){ compartirDibujo(obra); }}});
+      var borrar=el('button',{clase:'btn-adulto peligro',texto:'Borrar dibujo',on:{click:function(){
+        ov.remove(); confirmar('¿Borrar este dibujo? No se puede deshacer.','Borrar',function(){
+          guardarGaleria(cargarGaleria().filter(function(g){ return g.id!==obra.id; }));
+          galeriaOlvidar(galeriaClave(obra.id)); borradorPoner(borradorClave('obra'+obra.id),null); pintar('galeria'); }); }}});
+      ov.appendChild(el('div',{clase:'overlay-card adulto ver-opciones'},[ im,
+        el('div',{clase:'overlay-btns'},[compartir,borrar,el('button',{clase:'btn-adulto',texto:'Cerrar',on:{click:function(){ ov.remove(); }}})]) ]));
       document.body.appendChild(ov);
+      galeriaLeerGrande(galeriaClave(obra.id),function(u){ if(u){ obra.url=u; im.src=u; } });
+    }
+    /* Debe llamarse directamente desde un toque: así lo exige navigator.share. */
+    function compartirDibujo(obra){
+      var partes=obra.url.split(','), tipo=partes[0].slice(5,partes[0].indexOf(';')), bin=atob(partes[1]), bytes=new Uint8Array(bin.length);
+      for(var n=0;n<bin.length;n++) bytes[n]=bin.charCodeAt(n);
+      var nombre='dibujo-'+fechaLocal(new Date(obra.id))+(tipo==='image/png'?'.png':'.jpg');
+      function descargar(){
+        var url=URL.createObjectURL(new Blob([bytes],{type:tipo})), a=el('a',{attrs:{href:url,download:nombre}});
+        document.body.appendChild(a); a.click(); a.remove(); _setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+      }
+      try{
+        var archivos=[new File([bytes],nombre,{type:tipo})];
+        if(navigator.share && navigator.canShare && navigator.canShare({files:archivos})){
+          navigator.share({files:archivos}).catch(function(e){ if(!e || e.name!=='AbortError'){ registrarError('71-crear:compartirDibujo',e); descargar(); } });
+          return;
+        }
+      }catch(e){ registrarError('71-crear:compartirDibujo',e); }
+      descargar();
     }
 
     /* Cambiar de pestaña abandona el trabajo actual: pasa por irA (pregunta si hay algo sin guardar). */
@@ -10288,7 +10407,7 @@ var ENGLISH = {
     try{
       var cl=C.svg.cloneNode(true);
       Array.prototype.forEach.call(cl.querySelectorAll('.col-ola,.col-x,.col-clips'),function(n){ n.remove(); });
-      cl.setAttribute('xmlns',SVGNS); cl.setAttribute('width','600'); cl.setAttribute('height','600');
+      cl.setAttribute('xmlns',SVGNS); cl.setAttribute('width','1280'); cl.setAttribute('height','1280');
       cl.removeAttribute('class'); cl.removeAttribute('style');
       var usados={}; Array.prototype.forEach.call(cl.querySelectorAll('[style]'),function(n){ var m=/url\(["']?#([^"')]+)["']?\)/.exec(n.getAttribute('style')); if(m) usados[m[1]]=1; });
       var defs=document.createElementNS(SVGNS,'defs');
@@ -10297,8 +10416,8 @@ var ENGLISH = {
       var tmp=document.createElementNS(SVGNS,'svg'); tmp.innerHTML=estiloExportSVG(C.vb); cl.insertBefore(tmp.firstChild,cl.firstChild);
       var data=new XMLSerializer().serializeToString(cl);
       var img=new Image();
-      img.onload=function(){ try{ var c=document.createElement('canvas'); c.width=600; c.height=600; var cx=c.getContext('2d');
-        cx.fillStyle='#fff'; cx.fillRect(0,0,600,600); cx.drawImage(img,0,0,600,600); cb(c.toDataURL('image/png')); }catch(e){ cb(null); } };
+      img.onload=function(){ try{ var c=document.createElement('canvas'); c.width=1280; c.height=1280; var cx=c.getContext('2d');
+        cx.fillStyle='#fff'; cx.fillRect(0,0,1280,1280); cx.drawImage(img,0,0,1280,1280); cb(c.toDataURL('image/png')); }catch(e){ cb(null); } };
       img.onerror=function(){ cb(null); };
       img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(data)));
     }catch(e){ cb(null); }
@@ -11628,13 +11747,37 @@ var ENGLISH = {
 
   /* ---------- DATOS: exportar, importar, reiniciar ---------- */
   function clavesApp(){ var r=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lucia_')===0) r.push(k); } }catch(e){ registrarError('90-padres:clavesApp',e); } return r; }
-  function exportarDatos(){
+  function descargarRespaldo(dibujos){
     var datos=respaldoInstantanea();   // todo menos el PIN y el bloqueo por intentos
     var paquete={app:'lucia-aprende-jugando',formato:1,version:VERSION_APP,fecha:new Date().toISOString(),datos:datos};
+    if(dibujos) paquete.dibujos=dibujos;
     var blob=new Blob([JSON.stringify(paquete)],{type:'application/json'});
     var url=URL.createObjectURL(blob), a=el('a',{attrs:{href:url,download:'lucia-respaldo-'+fechaLocal()+'.json'}});
     document.body.appendChild(a); a.click(); a.remove(); _setTimeout(function(){ URL.revokeObjectURL(url); },4000);
     aviso('Respaldo descargado');
+  }
+  /* Las versiones grandes pesan: se pregunta. Las miniaturas van siempre. */
+  function exportarDatos(){
+    var claves=[];
+    ['0','1','2'].forEach(function(p){ leerJSON('lucia_p'+p+'_galeria',[],Array.isArray).forEach(function(g){ if(esObjeto(g) && g.hd) claves.push('p'+p+':'+g.id); }); });
+    if(!claves.length){ descargarRespaldo(); return; }
+    function con(){
+      var dibujos={}, faltan=claves.length;
+      claves.forEach(function(c){ galeriaLeerGrande(c,function(u){ if(u) dibujos[c]=u; if(--faltan===0) descargarRespaldo(dibujos); }); });
+    }
+    var ov=el('div',{clase:'overlay',attrs:{role:'dialog','aria-modal':'true','aria-label':'Incluir los dibujos'}});
+    ov.appendChild(el('div',{clase:'overlay-card adulto'},[
+      el('p',{clase:'conf-msg',texto:'¿Incluir los '+claves.length+' dibujos en tamaño grande? El archivo pesará más. Las miniaturas van siempre.'}),
+      el('div',{clase:'overlay-btns'},[
+        el('button',{clase:'btn-adulto primario',texto:'Sí, incluirlos',on:{click:function(){ ov.remove(); con(); }}}),
+        el('button',{clase:'btn-adulto',texto:'Solo miniaturas',on:{click:function(){ ov.remove(); descargarRespaldo(); }}}),
+        el('button',{clase:'btn-adulto',texto:'Cancelar',on:{click:function(){ ov.remove(); }}})
+      ])]));
+    document.body.appendChild(ov);
+  }
+  function importarDibujos(dibujos){   // nunca borra los que ya hay en el dispositivo
+    if(!esObjeto(dibujos)) return;
+    Object.keys(dibujos).slice(0,300).forEach(function(c){ if(/^p[012]:\d{1,16}$/.test(c) && urlGrandeValida(dibujos[c])) galeriaPonerGrande(c,dibujos[c],function(){}); });
   }
   var CLAVE_VALIDA=/^lucia_(perfiles|bilingue|ajustes|completados|stats|galeria|explorado|stickers|p[012]_(niveles|config|completados|stats|explorado|stickers|stickersFechas|adapt|limite|sesiones|galeria|ingles|descanso|premios|colorear|extra|juegos))$/;
   /* Validación y reemplazo compartidos por importarDatos y la restauración automática (94-respaldo-auto.js). */
@@ -11658,13 +11801,13 @@ var ENGLISH = {
     }
   }
   function importarDatos(archivo,cb){
-    if(!archivo || archivo.size>15*1024*1024){ cb('El archivo no es válido o es demasiado grande.'); return; }
+    if(!archivo || archivo.size>120*1024*1024){ cb('El archivo no es válido o es demasiado grande.'); return; }
     var lector=new FileReader();
     lector.onload=function(){
       var p; try{ p=JSON.parse(String(lector.result)); }catch(e){ cb('El archivo no es un respaldo de esta app.'); return; }
       var v=validarPaquete(p); if(v.error){ cb(v.error); return; }
       confirmar('Se reemplazará el progreso actual de este dispositivo por el del respaldo ('+v.claves.length+' datos, del '+String(p.fecha||'').slice(0,10)+'). ¿Continuar?','Importar',function(){
-        cb(reemplazarDatos(v.datos,v.claves));
+        var err=reemplazarDatos(v.datos,v.claves); if(!err) importarDibujos(p.dibujos); cb(err);
       });
     };
     lector.onerror=function(){ cb('No se pudo leer el archivo.'); };
@@ -11708,7 +11851,7 @@ var ENGLISH = {
       el('button',{clase:'btn-adulto peligro',texto:'Borrar toda la información',on:{click:function(){
         confirmar('¿Eliminar TODA la información de la app en este dispositivo? No se puede deshacer.','Eliminar todo',function(){
           clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){ registrarError('90-padres:secDatos',e); } });
-          borradorOlvidar('');
+          borradorOlvidar(''); galeriaOlvidar('');
           ajustes=JSON.parse(JSON.stringify(AJUSTES_DEF)); sonido=true; perfilActual=null; pantallaPerfiles(); }); }}})
     ]));
     c.appendChild(tarjeta('Privacidad',[ el('ul',{clase:'lista'},[

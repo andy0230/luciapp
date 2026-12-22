@@ -542,7 +542,9 @@
           q.aciertos=segInt(s.aciertos,0,1e6,0); q.intentos=segInt(s.intentos,0,1e6,0); r.push(q); }); return JSON.stringify(r);
       case 'galeria':
         if(!Array.isArray(o)) return null; r=[];
-        o.slice(0,30).forEach(function(g){ if(segObj(g) && typeof urlImagenValida==='function' && urlImagenValida(g.url) && typeof g.id==='number' && isFinite(g.id)) r.push({id:g.id,url:g.url,fecha:/^\d{4}-\d\d-\d\d$/.test(String(g.fecha))?g.fecha:''}); }); return JSON.stringify(r);
+        o.slice(0,100).forEach(function(g){ if(segObj(g) && typeof urlImagenValida==='function' && urlImagenValida(g.url) && typeof g.id==='number' && isFinite(g.id)){
+          var q={id:g.id,url:g.url,fecha:/^\d{4}-\d\d-\d\d$/.test(String(g.fecha))?g.fecha:''};
+          if(g.w>0 && g.h>0){ q.w=segInt(g.w,1,4000,1); q.h=segInt(g.h,1,4000,1); } if(g.hd===true) q.hd=true; r.push(q); } }); return JSON.stringify(r);
       case 'ingles':
         if(!segObj(o)) return null; r={palabras:{},historias:{},hoy:{fecha:'',nuevas:[]},soporte:o.soporte==='en'?'en':'es'};
         if(segObj(o.palabras)){ k=Object.keys(o.palabras); if(k.length>2000) return null;

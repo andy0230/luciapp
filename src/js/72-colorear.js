@@ -459,7 +459,7 @@
     try{
       var cl=C.svg.cloneNode(true);
       Array.prototype.forEach.call(cl.querySelectorAll('.col-ola,.col-x,.col-clips'),function(n){ n.remove(); });
-      cl.setAttribute('xmlns',SVGNS); cl.setAttribute('width','600'); cl.setAttribute('height','600');
+      cl.setAttribute('xmlns',SVGNS); cl.setAttribute('width','1280'); cl.setAttribute('height','1280');
       cl.removeAttribute('class'); cl.removeAttribute('style');
       var usados={}; Array.prototype.forEach.call(cl.querySelectorAll('[style]'),function(n){ var m=/url\(["']?#([^"')]+)["']?\)/.exec(n.getAttribute('style')); if(m) usados[m[1]]=1; });
       var defs=document.createElementNS(SVGNS,'defs');
@@ -468,8 +468,8 @@
       var tmp=document.createElementNS(SVGNS,'svg'); tmp.innerHTML=estiloExportSVG(C.vb); cl.insertBefore(tmp.firstChild,cl.firstChild);
       var data=new XMLSerializer().serializeToString(cl);
       var img=new Image();
-      img.onload=function(){ try{ var c=document.createElement('canvas'); c.width=600; c.height=600; var cx=c.getContext('2d');
-        cx.fillStyle='#fff'; cx.fillRect(0,0,600,600); cx.drawImage(img,0,0,600,600); cb(c.toDataURL('image/png')); }catch(e){ cb(null); } };
+      img.onload=function(){ try{ var c=document.createElement('canvas'); c.width=1280; c.height=1280; var cx=c.getContext('2d');
+        cx.fillStyle='#fff'; cx.fillRect(0,0,1280,1280); cx.drawImage(img,0,0,1280,1280); cb(c.toDataURL('image/png')); }catch(e){ cb(null); } };
       img.onerror=function(){ cb(null); };
       img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(data)));
     }catch(e){ cb(null); }

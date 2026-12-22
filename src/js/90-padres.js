@@ -310,13 +310,37 @@
 
   /* ---------- DATOS: exportar, importar, reiniciar ---------- */
   function clavesApp(){ var r=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lucia_')===0) r.push(k); } }catch(e){ registrarError('90-padres:clavesApp',e); } return r; }
-  function exportarDatos(){
+  function descargarRespaldo(dibujos){
     var datos=respaldoInstantanea();   // todo menos el PIN y el bloqueo por intentos
     var paquete={app:'lucia-aprende-jugando',formato:1,version:VERSION_APP,fecha:new Date().toISOString(),datos:datos};
+    if(dibujos) paquete.dibujos=dibujos;
     var blob=new Blob([JSON.stringify(paquete)],{type:'application/json'});
     var url=URL.createObjectURL(blob), a=el('a',{attrs:{href:url,download:'lucia-respaldo-'+fechaLocal()+'.json'}});
     document.body.appendChild(a); a.click(); a.remove(); _setTimeout(function(){ URL.revokeObjectURL(url); },4000);
     aviso('Respaldo descargado');
+  }
+  /* Las versiones grandes pesan: se pregunta. Las miniaturas van siempre. */
+  function exportarDatos(){
+    var claves=[];
+    ['0','1','2'].forEach(function(p){ leerJSON('lucia_p'+p+'_galeria',[],Array.isArray).forEach(function(g){ if(esObjeto(g) && g.hd) claves.push('p'+p+':'+g.id); }); });
+    if(!claves.length){ descargarRespaldo(); return; }
+    function con(){
+      var dibujos={}, faltan=claves.length;
+      claves.forEach(function(c){ galeriaLeerGrande(c,function(u){ if(u) dibujos[c]=u; if(--faltan===0) descargarRespaldo(dibujos); }); });
+    }
+    var ov=el('div',{clase:'overlay',attrs:{role:'dialog','aria-modal':'true','aria-label':'Incluir los dibujos'}});
+    ov.appendChild(el('div',{clase:'overlay-card adulto'},[
+      el('p',{clase:'conf-msg',texto:'¿Incluir los '+claves.length+' dibujos en tamaño grande? El archivo pesará más. Las miniaturas van siempre.'}),
+      el('div',{clase:'overlay-btns'},[
+        el('button',{clase:'btn-adulto primario',texto:'Sí, incluirlos',on:{click:function(){ ov.remove(); con(); }}}),
+        el('button',{clase:'btn-adulto',texto:'Solo miniaturas',on:{click:function(){ ov.remove(); descargarRespaldo(); }}}),
+        el('button',{clase:'btn-adulto',texto:'Cancelar',on:{click:function(){ ov.remove(); }}})
+      ])]));
+    document.body.appendChild(ov);
+  }
+  function importarDibujos(dibujos){   // nunca borra los que ya hay en el dispositivo
+    if(!esObjeto(dibujos)) return;
+    Object.keys(dibujos).slice(0,300).forEach(function(c){ if(/^p[012]:\d{1,16}$/.test(c) && urlGrandeValida(dibujos[c])) galeriaPonerGrande(c,dibujos[c],function(){}); });
   }
   var CLAVE_VALIDA=/^lucia_(perfiles|bilingue|ajustes|completados|stats|galeria|explorado|stickers|p[012]_(niveles|config|completados|stats|explorado|stickers|stickersFechas|adapt|limite|sesiones|galeria|ingles|descanso|premios|colorear|extra|juegos))$/;
   /* Validación y reemplazo compartidos por importarDatos y la restauración automática (94-respaldo-auto.js). */
@@ -340,13 +364,13 @@
     }
   }
   function importarDatos(archivo,cb){
-    if(!archivo || archivo.size>15*1024*1024){ cb('El archivo no es válido o es demasiado grande.'); return; }
+    if(!archivo || archivo.size>120*1024*1024){ cb('El archivo no es válido o es demasiado grande.'); return; }
     var lector=new FileReader();
     lector.onload=function(){
       var p; try{ p=JSON.parse(String(lector.result)); }catch(e){ cb('El archivo no es un respaldo de esta app.'); return; }
       var v=validarPaquete(p); if(v.error){ cb(v.error); return; }
       confirmar('Se reemplazará el progreso actual de este dispositivo por el del respaldo ('+v.claves.length+' datos, del '+String(p.fecha||'').slice(0,10)+'). ¿Continuar?','Importar',function(){
-        cb(reemplazarDatos(v.datos,v.claves));
+        var err=reemplazarDatos(v.datos,v.claves); if(!err) importarDibujos(p.dibujos); cb(err);
       });
     };
     lector.onerror=function(){ cb('No se pudo leer el archivo.'); };
@@ -390,7 +414,7 @@
       el('button',{clase:'btn-adulto peligro',texto:'Borrar toda la información',on:{click:function(){
         confirmar('¿Eliminar TODA la información de la app en este dispositivo? No se puede deshacer.','Eliminar todo',function(){
           clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){ registrarError('90-padres:secDatos',e); } });
-          borradorOlvidar('');
+          borradorOlvidar(''); galeriaOlvidar('');
           ajustes=JSON.parse(JSON.stringify(AJUSTES_DEF)); sonido=true; perfilActual=null; pantallaPerfiles(); }); }}})
     ]));
     c.appendChild(tarjeta('Privacidad',[ el('ul',{clase:'lista'},[

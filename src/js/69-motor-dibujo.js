@@ -295,7 +295,7 @@
       estado:function(){   // incluye el trazo en curso, sin cortarlo (el borrador se guarda mientras se pinta)
         return {v:1,lado:L,
           trazos:(vivo? trazos.concat(vivo) : trazos).map(function(t){ var o={b:t.b,c:t.c,t:t.t,s:t.s,p:t.p.slice()}; if(t.e) o.e=t.e; return o; }),
-          base:base? {x:base.x,y:base.y,w:base.w,h:base.h,img:base.img.toDataURL('image/png')} : null}; },
+          base:base? {x:base.x,y:base.y,w:base.w,h:base.h,img:base.url||(base.url=base.img.toDataURL('image/png'))} : null}; },
       cargar:function(d){
         terminar();
         if(!d || d.v!==1 || !Array.isArray(d.trazos) || !(d.lado>0)) return Promise.resolve(false);

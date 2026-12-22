@@ -158,26 +158,66 @@
   }
 
   /* ---------- GALERÍA DE DIBUJOS ----------
-     Miniaturas JPEG de 320 px (≈15–25 KB). Solo se aceptan data:image/(png|jpeg). Si el
-     almacenamiento se llena NO se borran dibujos en silencio: se avisa al adulto. */
-  var MAX_GALERIA=30;
+     Cada dibujo tiene una miniatura de 320 px en localStorage (la lista de siempre, que va en los
+     respaldos) y la versión grande, de 1280 px de lado mayor, en IndexedDB. Los dibujos anteriores
+     solo tienen la miniatura y se muestran con ella. Solo se aceptan data:image/(png|jpeg).
+     Si no cabe, NO se borran dibujos en silencio: se avisa al adulto. */
+  var MAX_GALERIA=100, LADO_GRANDE=1280, LADO_MINI=320, MAX_MINIS_CHARS=3000000;
   function urlImagenValida(u){ return typeof u==='string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length<400000; }
   function cargarGaleria(){ return leerJSON(claves('galeria'),[],Array.isArray).filter(function(g){ return esObjeto(g) && urlImagenValida(g.url); }); }
   function guardarGaleria(arr){ return escribir(claves('galeria'),arr); }
+  function urlGrandeValida(u){ return typeof u==='string' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u) && u.length<8000000; }
+  var _galBD=null;
+  function galeriaBD(cb){
+    if(_galBD){ cb(_galBD); return; }
+    try{ var rq=indexedDB.open('lucia_galeria',1);
+      rq.onupgradeneeded=function(){ rq.result.createObjectStore('obras'); };
+      rq.onsuccess=function(){ _galBD=rq.result; cb(_galBD); };
+      rq.onerror=function(){ cb(null); };
+    }catch(e){ cb(null); }
+  }
+  function galeriaClave(id){ return 'p'+(perfilActual==null?'0':perfilActual)+':'+id; }
+  function galeriaPonerGrande(clave,url,cb){   // cb(true) solo cuando la copia quedó confirmada
+    galeriaBD(function(bd){ if(!bd){ cb(false); return; }
+      try{ var t=bd.transaction('obras','readwrite'); t.objectStore('obras').put(url,clave);
+        t.oncomplete=function(){ cb(true); }; t.onerror=t.onabort=function(){ cb(false); };
+      }catch(e){ registrarError('50-progreso:galeriaPonerGrande',e); cb(false); } });
+  }
+  function galeriaLeerGrande(clave,cb){
+    galeriaBD(function(bd){ if(!bd){ cb(null); return; }
+      try{ var rq=bd.transaction('obras').objectStore('obras').get(clave);
+        rq.onsuccess=function(){ cb(urlGrandeValida(rq.result)? rq.result : null); }; rq.onerror=function(){ cb(null); };
+      }catch(e){ cb(null); } });
+  }
+  function galeriaOlvidar(prefijo){   // un dibujo ('p0:123'), un perfil ('p0:') o todo ('')
+    galeriaBD(function(bd){ if(!bd) return;
+      try{ var st=bd.transaction('obras','readwrite').objectStore('obras'), rq=st.getAllKeys();
+        rq.onsuccess=function(){ rq.result.forEach(function(k){ var c=String(k); if(prefijo.slice(-1)===':'||!prefijo? c.indexOf(prefijo)===0 : c===prefijo) st['delete'](k); }); };
+      }catch(e){ registrarError('50-progreso:galeriaOlvidar',e); } });
+  }
+  function galeriaMinisOcupan(){ var n=0; ['0','1','2'].forEach(function(p){ var v=localStorage.getItem('lucia_p'+p+'_galeria'); if(v) n+=v.length; }); return n; }
+  function imagenA(img,lado){
+    var e=lado/Math.max(img.width,img.height), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*e)); c.height=Math.max(1,Math.round(img.height*e));
+    var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); return c;
+  }
   function agregarAGaleria(dataURL,cb){
+    function fin(ok,motivo){ if(cb) cb(ok,motivo); }
     try{ var img=new Image();
       img.onload=function(){
-        var S=320, c=document.createElement('canvas'); c.width=S;c.height=S; var cx=c.getContext('2d');
-        cx.fillStyle='#fff'; cx.fillRect(0,0,S,S);
-        var e=Math.min(S/img.width,S/img.height), w=img.width*e, h=img.height*e;
-        cx.drawImage(img,(S-w)/2,(S-h)/2,w,h);
-        var gal=cargarGaleria(); gal.push({id:Date.now(),url:c.toDataURL('image/jpeg',0.82),fecha:fechaLocal()});
-        var lleno=gal.length>MAX_GALERIA;
-        if(lleno){ if(cb) cb(false,'lleno'); return; }
-        if(!guardarGaleria(gal)){ if(cb) cb(false,'cuota'); return; }
-        if(gal.length>=5) desbloquear('artista_5'); if(cb)cb(true);
+        try{
+          var grande=imagenA(img,LADO_GRANDE), mini=imagenA(img,LADO_MINI).toDataURL('image/jpeg',0.75);
+          var item={id:Date.now(),url:mini,fecha:fechaLocal(),w:grande.width,h:grande.height};
+          if(cargarGaleria().length>=MAX_GALERIA || galeriaMinisOcupan()+mini.length>MAX_MINIS_CHARS){ fin(false,'lleno'); return; }
+          var clave=galeriaClave(item.id), perfil=perfilActual;
+          galeriaPonerGrande(clave,grande.toDataURL('image/jpeg',0.92),function(copiada){
+            if(perfil!==perfilActual){ fin(false); return; }
+            var gal=cargarGaleria(); if(copiada) item.hd=true; gal.push(item);
+            if(!guardarGaleria(gal)){ galeriaOlvidar(clave); fin(false,'cuota'); return; }
+            if(gal.length>=5) desbloquear('artista_5'); fin(true);
+          });
+        }catch(e){ registrarError('50-progreso:agregarAGaleria',e); fin(false); }
       };
-      img.onerror=function(){ if(cb)cb(false); };
+      img.onerror=function(){ fin(false); };
       img.src=dataURL;
-    }catch(e){ if(cb)cb(false); }
+    }catch(e){ fin(false); }
   }
