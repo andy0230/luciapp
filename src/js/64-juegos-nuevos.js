@@ -19,7 +19,7 @@
     try{ var n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
       for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.min(1,i/(n*0.15))*Math.min(1,(n-i)/(n*0.4));
       var s=c.createBufferSource(); s.buffer=b; var f=c.createBiquadFilter(); f.type=tipo||'bandpass'; f.frequency.value=frec; f.Q.value=q||1;
-      var g=c.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(c.destination); s.start(); }catch(e){} }
+      var g=c.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(c.destination); s.start(); }catch(e){ registrarError('64-juegos-nuevos:jeRuido',e); } }
 
   /* ---------- ESCONDIDAS (¿dónde se escondió?) ---------- */
   var ESCONDIDOS=[{e:'🐰',n:'el conejo'},{e:'🐶',n:'el perro'},{e:'🐱',n:'el gato'},{e:'🦆',n:'el pato'},{e:'🐸',n:'la rana'},{e:'🐻',n:'el oso'},
@@ -69,7 +69,7 @@
         if(nuevo.every(function(b,i){return b===bs[i];})) nuevo.reverse();
         nuevo.forEach(function(b){ campo.appendChild(b); });
         if(reduce()) return;
-        bs.forEach(function(b,i){ var r=b.getBoundingClientRect(); try{ b.animate([{transform:'translate('+(r0[i].left-r.left)+'px,'+(r0[i].top-r.top)+'px)'},{transform:'none'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'}); }catch(e){} });
+        bs.forEach(function(b,i){ var r=b.getBoundingClientRect(); try{ b.animate([{transform:'translate('+(r0[i].left-r.left)+'px,'+(r0[i].top-r.top)+'px)'},{transform:'none'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'}); }catch(e){ registrarError('64-juegos-nuevos:mezclar',e); } });
       }
       ronda();
     }});
@@ -135,7 +135,7 @@
     }});
   function animTap(n,c){ animarTap(n,c,600); }
   function aDe(n){ return n.indexOf('el ')===0 ? 'al '+n.slice(3) : 'a '+n; }
-  function nombreJugador(){ var p=null; try{ p=perfilActivo(); }catch(e){} return p?p.nombre:'tu amiga'; }
+  function nombreJugador(){ var p=null; try{ p=perfilActivo(); }catch(e){ registrarError('64-juegos-nuevos:nombreJugador',e); } return p?p.nombre:'tu peque'; }
   function listoLista(){ return generoGuiaActual()==='m'?'listo':'lista'; }
 
   /* ---------- ¡A VESTIRSE! (ropa según la situación) ---------- */
@@ -153,7 +153,7 @@
   var VEST_NIV=[{s:3,r:1,d:2},{s:3,r:1,d:3},{s:4,r:2,d:2},{s:5,r:2,d:3},{s:6,r:2,d:4},{s:7,r:3,d:3},{s:8,r:3,d:3},{s:9,r:3,d:4},{s:10,r:3,d:4},{s:10,r:3,d:5}];
   function visteLucia(){ abrirJuego('vestir'); }
   defJuego({id:'vestir',titulo:'¡A vestirse!',ico:'🧣',escena:'cielo',niveles:10,
-    intro:'Mira qué tiempo hace y elige la ropa que ponerle a Lucía.',
+    get intro(){ return 'Mira qué tiempo hace y elige la ropa para '+nombreJugador()+'.'; },
     rondas:function(n){ return Math.min(6,3+Math.floor(n/3)); },
     iniciar:function(ctx){
       var cf=VEST_NIV[ctx.nivel-1], orden=jeSortear(VEST.slice(0,cf.s),cf.s), i=0;
@@ -304,7 +304,7 @@
           } else { setTimeout(guiar,700); }
         }
         tina.style.touchAction='none';   // frotar con el dedo no debe desplazar la página
-        tina.addEventListener('pointerdown',function(e){ if(terminado) return; tina.dataset.d='1'; prev=null; cursor.classList.add('on'); try{ tina.setPointerCapture(e.pointerId); }catch(_){ } mover(e,true); });
+        tina.addEventListener('pointerdown',function(e){ if(terminado) return; tina.dataset.d='1'; prev=null; cursor.classList.add('on'); try{ tina.setPointerCapture(e.pointerId); }catch(_){ registrarError('64-juegos-nuevos:siguiente',_); } mover(e,true); });
         tina.addEventListener('pointermove',function(e){ if(tina.dataset.d!=='1') return; e.preventDefault(); mover(e,false); });
         ['pointerup','pointercancel'].forEach(function(ev){ tina.addEventListener(ev,function(){ tina.dataset.d=''; prev=null; cursor.classList.remove('on'); }); });
         manchas.forEach(pintar);

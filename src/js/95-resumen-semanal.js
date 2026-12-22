@@ -172,12 +172,12 @@
     function viejo(){
       var ta=el('textarea',{attrs:{readonly:'readonly','aria-hidden':'true',tabindex:'-1'}}); ta.value=texto;
       ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;'; document.body.appendChild(ta);
-      var ok=false; try{ ta.focus(); ta.select(); ta.setSelectionRange(0,texto.length); ok=document.execCommand('copy'); }catch(e){}
+      var ok=false; try{ ta.focus(); ta.select(); ta.setSelectionRange(0,texto.length); ok=document.execCommand('copy'); }catch(e){ registrarError('95-resumen-semanal:viejo',e); }
       ta.remove(); if(ok) cb('execCommand'); else manual();
     }
     try{
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(function(){ cb('clipboard'); },viejo); return; }
-    }catch(e){}
+    }catch(e){ registrarError('95-resumen-semanal:viejo',e); }
     viejo();
   }
 

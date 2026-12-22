@@ -63,9 +63,9 @@
      Muñecos vectoriales planos (src/js/19-munecos.js). 'lucia' = la guía del perfil activo: niña si es
      mujer, niño si es hombre (g:'f'/'m'). Poses/animaciones (rebota, celebra, gira, saluda, piensa…) y
      ánimos funcionan igual que siempre; partes animables: .pj-ojos, .pj-brazo-i/d, .pj-boca. */
-  function generoGuiaActual(){ var p=null; try{ p=(perfilActual!=null)?perfilActivo():null; }catch(e){} return generoDePj(p&&p.pj); }
+  function generoGuiaActual(){ var p=null; try{ p=(perfilActual!=null)?perfilActivo():null; }catch(e){ registrarError('20-personajes:generoGuiaActual',e); } return generoDePj(p&&p.pj); }
   var PERSONAJES={
-    lucia:{nombre:'Tu amiga', guia:true, dibujar:function(mood){ return munecoGuia(generoGuiaActual(),mood); }},
+    lucia:{nombre:'Tu guía', guia:true, dibujar:function(mood){ return munecoGuia(generoGuiaActual(),mood); }},
     guiaf:{nombre:'Tu amiga', guia:true, dibujar:function(mood){ return munecoGuia('f',mood); }},
     guiam:{nombre:'Tu amigo', guia:true, dibujar:function(mood){ return munecoGuia('m',mood); }},
     ollie:{nombre:'Ollie', dibujar:function(mood){ return munecoOllie(mood); }},

@@ -302,7 +302,7 @@
     function pieza(p){
       var ini=null, movido=false;
       p.style.touchAction='none';   // táctil: el dedo arrastra la pieza (sin esto el iPad desplaza la página y cancela el arrastre)
-      p.addEventListener('pointerdown',function(e){ if(p.dataset.fijo) return; ini={x:e.clientX,y:e.clientY}; movido=false; try{p.setPointerCapture(e.pointerId);}catch(_){} });
+      p.addEventListener('pointerdown',function(e){ if(p.dataset.fijo) return; ini={x:e.clientX,y:e.clientY}; movido=false; try{p.setPointerCapture(e.pointerId);}catch(_){ registrarError('63-juegos:pieza',_); } });
       p.addEventListener('pointermove',function(e){ if(!ini) return; var dx=e.clientX-ini.x, dy=e.clientY-ini.y;
         if(!movido && Math.sqrt(dx*dx+dy*dy)>12){ movido=true; deseleccionar(); p.classList.add('arrastrando'); if(cfg.alTomar) cfg.alTomar(p); }
         if(movido){ e.preventDefault(); p.style.transform='translate('+dx+'px,'+dy+'px) scale(1.08)';
@@ -485,8 +485,8 @@
     {texto:'Recibe un regalo',e:'🎁',resp:'feliz'},{texto:'Juega con su mejor amigo',e:'🥳',resp:'feliz'},{texto:'Va al parque',e:'🛝',resp:'feliz'},{texto:'Come su helado favorito',e:'🍦',resp:'feliz'},
     {texto:'Perdió su juguete',e:'🧸',resp:'triste'},{texto:'Se cayó y se raspó la rodilla',e:'🤕',resp:'triste'},{texto:'Su globo se voló al cielo',e:'🎈',resp:'triste'},{texto:'Su amigo se fue a su casa',e:'👋',resp:'triste'},
     {texto:'Le quitaron su juguete',e:'😠',resp:'enojado'},{texto:'Alguien rompió su torre de bloques',e:'🧱',resp:'enojado'},{texto:'No la dejan seguir jugando',e:'🚫',resp:'enojado'},
-    {texto:'Ve una araña grande',e:'🕷️',resp:'asustado'},{texto:'Escucha un trueno muy fuerte',e:'⛈️',resp:'asustado'},{texto:'Está oscuro y está sola',e:'🌑',resp:'asustado'},
-    {texto:'Está lista para dormir',e:'🌙',resp:'con sueño'},{texto:'Bosteza después de un día largo',e:'🥱',resp:'con sueño'},{texto:'Es la hora de la siesta',e:'🛏️',resp:'con sueño'},
+    {texto:'Ve una araña grande',e:'🕷️',resp:'asustado'},{texto:'Escucha un trueno muy fuerte',e:'⛈️',resp:'asustado'},{texto:'Está oscuro y no hay nadie cerca',e:'🌑',resp:'asustado'},
+    {texto:'Ya tiene puesta la pijama',e:'🌙',resp:'con sueño'},{texto:'Bosteza después de un día largo',e:'🥱',resp:'con sueño'},{texto:'Es la hora de la siesta',e:'🛏️',resp:'con sueño'},
     {texto:'Su mamá la abraza',e:'🤗',resp:'con amor'},{texto:'Su abuela le da un besito',e:'👵',resp:'con amor'},{texto:'Abraza a su peluche favorito',e:'🧸',resp:'con amor'},
     {texto:'Ve algo muy gracioso',e:'🤡',resp:'riendo'},{texto:'Alguien le hace cosquillas',e:'😆',resp:'riendo'},{texto:'Su papá hace una cara chistosa',e:'🤪',resp:'riendo'},
     {texto:'Encontró una sorpresa',e:'🎉',resp:'sorprendido'},{texto:'Abre la caja y salta un muñeco',e:'📦',resp:'sorprendido'},{texto:'Ve un arcoíris enorme',e:'🌈',resp:'sorprendido'},
@@ -494,7 +494,7 @@
     {texto:'Escucha música suave',e:'🎶',resp:'tranquilo'},{texto:'Mira las nubes pasar',e:'🌤️',resp:'tranquilo'},{texto:'Respira despacito',e:'🌬️',resp:'tranquilo'},
     {texto:'Todos la miran cantar',e:'🎤',resp:'con vergüenza'},{texto:'Conoce a alguien nuevo',e:'🙈',resp:'con vergüenza'},{texto:'Se le cayó la comida en la mesa',e:'🍝',resp:'con vergüenza'},
     {texto:'Su mamá se tardó en llegar',e:'⏰',resp:'preocupado'},{texto:'Su perrito está enfermo',e:'🤒',resp:'preocupado'},{texto:'No encuentra a su hermanito',e:'🔍',resp:'preocupado'},
-    {texto:'Armó el rompecabezas ella sola',e:'🧩',resp:'orgulloso'},{texto:'Aprendió a ponerse los zapatos',e:'👟',resp:'orgulloso'},{texto:'Ganó una estrella por ayudar',e:'🏅',resp:'orgulloso'}
+    {texto:'Armó todo el rompecabezas',e:'🧩',resp:'orgulloso'},{texto:'Aprendió a ponerse los zapatos',e:'👟',resp:'orgulloso'},{texto:'Ganó una estrella por ayudar',e:'🏅',resp:'orgulloso'}
   ];
   function situaciones(volver){ abrirJuego('situaciones',null,volver); }
   defJuego({id:'situaciones',titulo:'¿Cómo se siente?',ico:'😊',escena:'jardin',

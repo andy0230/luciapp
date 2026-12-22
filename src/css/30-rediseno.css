@@ -251,6 +251,7 @@ body.tiene-barrainf #app{padding-bottom:calc(124px + env(safe-area-inset-bottom)
 .overlay{background:rgba(45,38,56,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);}
 .overlay-card.adulto{font-family:var(--fuente-adulto); border:none; border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.25); padding:24px; max-width:min(92vw,420px); width:100%; align-items:stretch; color:#1F1B26;}
 .overlay-card.adulto h2{margin:0; font-size:22px; text-align:center;}
+.puerta-cuenta{margin:0; font-size:28px; font-weight:700; text-align:center;}
 .puerta-sub,.conf-msg{margin:0; font-size:15px; color:#4B4558; text-align:center; line-height:1.45;}
 .pin-puntos{display:flex; gap:16px; justify-content:center; margin:8px 0;}
 .pin-puntos i{width:18px; height:18px; border-radius:50%; border:2px solid #4B4558;}

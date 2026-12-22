@@ -97,7 +97,7 @@
   function baseLimite(){ var b=leerJSON(claves('extra'),null,esObjeto); return (b && b.fecha===fechaLocal() && typeof b.base==='number')? b.base : 0; }
   function fijarBaseLimite(){ escribir(claves('extra'),{fecha:fechaLocal(),base:minutosUsadosHoy()}); }
   function limiteAgotado(){ return limiteSesion>0 && minutosUsadosHoy()-baseLimite()>=limiteSesion; }
-  function levantarDescanso(){ try{ localStorage.removeItem(claves('descanso')); }catch(e){} fijarBaseLimite(); limiteMostrado=false; avisoPrevio=false; }
+  function levantarDescanso(){ try{ localStorage.removeItem(claves('descanso')); }catch(e){ registrarError('50-progreso:levantarDescanso',e); } fijarBaseLimite(); limiteMostrado=false; avisoPrevio=false; }
   function detenerVigilanciaLimite(){ if(intervaloLimite){ window.clearInterval(intervaloLimite); intervaloLimite=null; } }
   function iniciarVigilanciaLimite(){
     limiteMostrado=false; avisoPrevio=false; detenerVigilanciaLimite();

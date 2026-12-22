@@ -110,7 +110,7 @@
     });
     app.appendChild(enProgreso());
     app.appendChild(box);
-    _setTimeout(function(){ hablarEN('Hello! Welcome to English World!',{fin:function(){ if(progIngles.soporte==='es') hablar('¡Hola! Bienvenida al mundo en inglés','es',{encolar:true}); }}); },350);
+    _setTimeout(function(){ hablarEN('Hello! Welcome to English World!',{fin:function(){ if(progIngles.soporte==='es') hablar('¡Hola! Este es el mundo en inglés','es',{encolar:true}); }}); },350);
   }
   /* Cambiar el apoyo: español + inglés, o solo inglés. */
   function selectorSoporte(){

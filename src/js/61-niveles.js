@@ -70,7 +70,7 @@
         b.innerHTML='<span class="circ" aria-hidden="true" style="background:'+COLS_NIVEL[i%COLS_NIVEL.length]+'">'+nv.ico+'</span><span class="num" aria-hidden="true">'+(i+1)+'</span>'+(hecho?'<span class="estado" aria-hidden="true">⭐</span>':'');
         if(esActual) actualBtn=b;
         b.addEventListener('click',function(){
-          if(futuro){ hablar('Primero hay que ganar el nivel '+(actual+1)+'. ¡Vamos a jugarlo!'); if(actualBtn){ animarTap(actualBtn,'rebota',500); try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){} } animarPersonaje(personajeActual,'senala'); return; }
+          if(futuro){ hablar('Primero hay que ganar el nivel '+(actual+1)+'. ¡Vamos a jugarlo!'); if(actualBtn){ animarTap(actualBtn,'rebota',500); try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){ registrarError('61-niveles:mapa',e); } } animarPersonaje(personajeActual,'senala'); return; }
           sonidoTap(); nivel(idx);
         });
         li.appendChild(b); li.appendChild(el('span',{clase:'nodo-t',texto:nv.t,attrs:{'aria-hidden':'true'}}));
@@ -80,7 +80,7 @@
     });
     app.appendChild(ruta);
     if(actual<0) app.appendChild(el('p',{clase:'subtitulo',texto:'¡Recorriste todo el camino! Puedes repetir el que quieras.'}));
-    if(actualBtn){ setTimeout(function(){ try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){} },350); }
+    if(actualBtn){ setTimeout(function(){ try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){ registrarError('61-niveles:mapa',e); } },350); }
     _setTimeout(function(){ hablar(actual>=0?'Toca el nivel '+(actual+1)+', el que salta':'¡Recorriste todo el camino!'); },400);
   }
 

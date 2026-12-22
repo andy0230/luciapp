@@ -129,7 +129,7 @@
   function guardarExplorado(){ escribir(claves('explorado'),explorado); }
   function cargarStickers(){ return leerJSON(claves('stickers'),[],Array.isArray).filter(function(id){ return typeof id==='string' && STICKERS[id]; }); }
   function guardarStickers(arr){ escribir(claves('stickers'),arr); }
-  function desbloquear(id){ if(!STICKERS[id]||perfilActual==null)return; var d=cargarStickers(); if(d.indexOf(id)<0){ d.push(id); guardarStickers(d); try{ var sf=leerJSON(claves('stickersFechas'),{},esObjeto); sf[id]=fechaLocal(); escribir(claves('stickersFechas'),sf); }catch(e){} mostrarLogro(id); } }
+  function desbloquear(id){ if(!STICKERS[id]||perfilActual==null)return; var d=cargarStickers(); if(d.indexOf(id)<0){ d.push(id); guardarStickers(d); try{ var sf=leerJSON(claves('stickersFechas'),{},esObjeto); sf[id]=fechaLocal(); escribir(claves('stickersFechas'),sf); }catch(e){ registrarError('10-datos:desbloquear',e); } mostrarLogro(id); } }
   function tocarAprender(catId,key,total){
     if(!explorado[catId]) explorado[catId]={};
     if(!explorado[catId][key]){ explorado[catId][key]=true; guardarExplorado();

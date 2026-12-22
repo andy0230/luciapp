@@ -16,7 +16,7 @@
     arr.forEach(function(p){
       if(!perfilValido(p)) return; var id=String(p.id); if(vistos[id]) return; vistos[id]=true;
       var av=AVATARES.indexOf(p.avatar)>=0?p.avatar:'🌟';
-      out.push({id:id, nombre:limpiarNombre(p.nombre)||'Amiguito', avatar:av, pj:avValido(p.pj)?{id:p.pj.id,s:segAcc('s',p.pj.s),m:segAcc('m',p.pj.m),g:generoDePj(p.pj)}:pjInicial(av,id)});
+      out.push({id:id, nombre:limpiarNombre(p.nombre)||'Peque', avatar:av, pj:avValido(p.pj)?{id:p.pj.id,s:segAcc('s',p.pj.s),m:segAcc('m',p.pj.m),g:generoDePj(p.pj)}:pjInicial(av,id)});
     });
     return out;
   }
@@ -28,7 +28,7 @@
   function claves(base){ return 'lucia_p'+(perfilActual==null?'0':perfilActual)+'_'+base; }
   function clavePerfil(id,base){ return 'lucia_p'+id+'_'+base; }
   /* Borra TODOS los datos de una ranura (evita que un perfil nuevo herede los de otro). */
-  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){} }); }
+  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
   function migrarLegado(){
     // Versión muy antigua sin perfiles: se crea "Lucía" y se copia su progreso.
     var perfiles=cargarPerfiles();
@@ -126,7 +126,7 @@
     var inp=el('input',{attrs:{type:'text',maxlength:'14',autocomplete:'off',spellcheck:'false'}}); inp.value=existente?existente.nombre:'';
     lab.appendChild(inp); cont.appendChild(lab); pintarVista();
     cont.appendChild(el('button',{clase:'btn-adulto primario',texto:'Guardar',on:{click:function(){
-      var nombre=limpiarNombre(inp.value)||'Amiguito';
+      var nombre=limpiarNombre(inp.value)||'Peque';
       var arr=cargarPerfiles().filter(function(x){return x.id!==String(id);});
       if(!existente) borrarDatosPerfil(id);      // ranura limpia para el perfil nuevo
       arr.push({id:String(id),nombre:nombre,avatar:existente?existente.avatar:'🌟',pj:pjSel}); arr.sort(function(a,b){return a.id<b.id?-1:1;});

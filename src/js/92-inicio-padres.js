@@ -27,7 +27,7 @@
     escribir('lucia_inicio',{tiempo:min});
     cargarPerfiles().forEach(function(p){
       escribir(clavePerfil(p.id,'limite'),String(min));
-      try{ localStorage.removeItem(clavePerfil(p.id,'descanso')); }catch(e){}
+      try{ localStorage.removeItem(clavePerfil(p.id,'descanso')); }catch(e){ registrarError('92-inicio-padres:aplicarTiempoJuego',e); }
       escribir(clavePerfil(p.id,'extra'),{fecha:fechaLocal(),base:minutosUsadosHoyDe(p.id)});
     });
     limiteMostrado=false; avisoPrevio=false;

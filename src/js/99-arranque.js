@@ -19,10 +19,10 @@
 
   /* Service worker: solo cuando se sirve por http(s) (GitHub Pages). Abierto como archivo, no aplica. */
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }); });
   }
   /* Pide al navegador que NO borre el progreso por falta de uso (Safari puede limpiar sitios no instalados). */
-  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }); }catch(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }
 
   /* Candado de papás en la barra superior (como en la propuesta Algodón). Solo se ve en
      "¿Quién va a jugar?" y en el inicio; abre la puerta con PIN. */
@@ -36,6 +36,6 @@
     on:{click:function(){ sonidoTap(); hablar('¿Quién va a jugar?'); pantallaPerfiles(); }}});
   btnPapas.parentNode.insertBefore(btnPerfil,btnPapas);
     cargarBilingue(); actualizarBtnIdioma(); actualizarBtnSon();
-  try{ escribir('lucia_version',VERSION_APP); }catch(e){}
+  try{ escribir('lucia_version',VERSION_APP); }catch(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }
   iniciarCrono();
   inicioPadres();   // lo primero que se ve: configuración de papá (con PIN), cada vez que se abre la app

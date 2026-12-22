@@ -40,7 +40,7 @@
      pantallaBase() limpia la guardia, así que cada pantalla de dibujo la vuelve a poner. */
   var guardiaSalida=null;
   function irA(fn){
-    if(typeof guardiaSalida==='function'){ var hay=false; try{ hay=!!guardiaSalida(); }catch(e){}
+    if(typeof guardiaSalida==='function'){ var hay=false; try{ hay=!!guardiaSalida(); }catch(e){ registrarError('30-ui:irA',e); }
       if(hay){ confirmarSalirDibujo(function(){ guardiaSalida=null; fn(); }); return; } }
     guardiaSalida=null; fn();
   }
@@ -125,10 +125,11 @@
   /* Repite la instrucción si no hay interacción en 9 s (una sola vez por ronda). */
   var _ultimaInteraccion=Date.now();
   document.addEventListener('pointerdown',function(){ _ultimaInteraccion=Date.now(); },true);
+  function enZonaPapas(){ return document.body.classList.contains('modo-papas'); }
   /* iPad/Safari ignora user-scalable=no: sin esto, un pellizco (o dos dedos al dibujar) amplía la página
      y la deja desplazada. Se bloquean el gesto de Safari y el pellizco de dos dedos. */
-  ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
-  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1 && e.cancelable) e.preventDefault(); },{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ if(!enZonaPapas()) e.preventDefault(); },{passive:false}); });
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1 && e.cancelable && !enZonaPapas()) e.preventDefault(); },{passive:false});
   function recordarSiInactivo(fn,ms){
     var marca=Date.now(); ms=ms||9000;
     setTimeout(function(){ if(_ultimaInteraccion<=marca) fn(); },ms);

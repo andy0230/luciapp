@@ -57,7 +57,7 @@
       if(clave==='lucia_ajustes'){ segAplicarAjustes(segJSON(txt,{})); return; }
       var m=/^lucia_p([012])_([a-z]+)$/.exec(clave);
       if(m && perfilActual!=null && String(perfilActual)===m[1]) segRecargar(m[2]);
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segDespuesDeEscribir',e); }
   }
   /* Recarga en memoria el dato de UN perfil activo (después de fusionar o de un evento). */
   function segRecargar(base){
@@ -69,7 +69,7 @@
       else if(base==='ingles') cargarIngles();
       else if(base==='config') cargarConfigPerfil();
       else if(base==='limite') cargarLimite();
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segRecargar',e); }
   }
 
   /* ---------- Perfiles: existencia y "generación" de la ranura ----------
@@ -93,12 +93,12 @@
       est.saliendo=false; est.gen=null;
       if(perfilActual==null) return;
       perfilActual=null;
-      try{ if(typeof detenerVigilanciaLimite==='function') detenerVigilanciaLimite(); }catch(e){}
+      try{ if(typeof detenerVigilanciaLimite==='function') detenerVigilanciaLimite(); }catch(e){ registrarError('01-seguridad:segPerfilDesaparecio',e); }
       try{
         document.querySelectorAll('body > .overlay').forEach(function(n){ n.remove(); });
         if(document.body.classList.contains('modo-papas')) reportePapa('perfiles'); else pantallaPerfiles();
         aviso('Ese perfil ya no está en este dispositivo. ¿Quién va a jugar?');
-      }catch(e){}
+      }catch(e){ registrarError('01-seguridad:segPerfilDesaparecio',e); }
     },0);
   }
 
@@ -273,8 +273,8 @@
     Object.keys(v).forEach(function(k){
       if(!segMismos(ajustes[k],v[k])){ ajustes[k]=v[k]; if(/^voz|^generoVoz|^vocesEnLinea/.test(k)) vozCambio=true; } });
     sonido=ajustes.sonido;
-    try{ actualizarBtnSon(); }catch(e){}
-    if(vozCambio){ try{ elegirVoz(); }catch(e){} }
+    try{ actualizarBtnSon(); }catch(e){ registrarError('01-seguridad:segAplicarAjustes',e); }
+    if(vozCambio){ try{ elegirVoz(); }catch(e){ registrarError('01-seguridad:segAplicarAjustes',e); } }
   }
   function segRefrescarAjustes(){
     var raw=localStorage.getItem('lucia_ajustes'); if(raw==null) return;
@@ -300,7 +300,7 @@
         segRefrescarListaPerfiles(); return;
       }
       if(k==='lucia_ajustes'){ segRefrescarAjustes(); return; }
-      if(k==='lucia_bilingue'){ try{ cargarBilingue(); actualizarBtnIdioma(); }catch(x){} return; }
+      if(k==='lucia_bilingue'){ try{ cargarBilingue(); actualizarBtnIdioma(); }catch(x){ registrarError('01-seguridad:segRefrescarAjustes',x); } return; }
       var m=/^lucia_p([012])_([a-z]+)$/.exec(k);
       if(m){
         if(perfilActual!=null && String(perfilActual)===m[1]){
@@ -308,7 +308,7 @@
           segRecargar(m[2]);
         }
       }
-    }catch(x){}
+    }catch(x){ registrarError('01-seguridad:segRefrescarAjustes',x); }
   });
   /* Si otra pestaña cambió quiénes son los jugadores y esta muestra «¿Quién va a jugar?», se repinta. */
   function segRefrescarListaPerfiles(){
@@ -317,7 +317,7 @@
       if(!document.querySelector('#app .perfiles') || document.querySelector('body > .overlay')) return;
       if(document.body.classList.contains('modo-papas')) return;
       pantallaPerfiles();
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segRefrescarListaPerfiles',e); }
   }
 
   /* ---------- Presencia entre pestañas ---------- */
@@ -326,7 +326,7 @@
     try{
       if(est.canal) est.canal.postMessage(msg);
       else if(almacenamientoDisponible){ window.localStorage.setItem('lucia_presencia',JSON.stringify(msg)); window.localStorage.removeItem('lucia_presencia'); }
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segEnviarPresencia',e); }
   }
   function segRecibirPresencia(m){
     if(!segObj(m) || typeof m.id!=='string') return;
@@ -346,7 +346,7 @@
       b=document.createElement('div'); b.id='segInsignia'; b.className='seg-insignia'; b.setAttribute('role','status');
       document.body.appendChild(b);
     }
-    var txt=n>0?'Lucía está abierta en otra ventana. Cada jugador guarda su progreso por separado; si es el mismo jugador, el progreso se une solo.':'';
+    var txt=n>0?'La app está abierta en otra ventana. Cada jugador guarda su progreso por separado; si es el mismo jugador, el progreso se une solo.':'';
     if(b.textContent!==txt) b.textContent=txt;
     b.classList.toggle('on',n>0);
   }
@@ -377,7 +377,7 @@
           document.body.classList.remove('modo-papas');
           if(enInicio && typeof inicioPadres==='function') inicioPadres(); else pantallaPerfiles();
           aviso('La zona de adultos se cerró por inactividad.');
-        }catch(e){}
+        }catch(e){ registrarError('01-seguridad:actividad',e); }
       }
     },4000);
   })();
@@ -438,7 +438,7 @@
     var e=unescape(encodeURIComponent(String(s))), o=new Uint8Array(e.length); for(var i=0;i<e.length;i++) o[i]=e.charCodeAt(i); return o; }
   function segAleatorios(n){
     var u=new Uint8Array(n);
-    try{ if(window.crypto && window.crypto.getRandomValues){ window.crypto.getRandomValues(u); return Array.prototype.slice.call(u); } }catch(e){}
+    try{ if(window.crypto && window.crypto.getRandomValues){ window.crypto.getRandomValues(u); return Array.prototype.slice.call(u); } }catch(e){ registrarError('01-seguridad:segAleatorios',e); }
     for(var i=0;i<n;i++) u[i]=(Math.floor(Math.random()*256) ^ (Date.now()>>>(i%24)))&255;
     return Array.prototype.slice.call(u);
   }
@@ -454,7 +454,7 @@
           .then(function(k){ return sub.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sal,iterations:iter},k,256); })
           .then(function(buf){ return segHex(new Uint8Array(buf)); })
           .catch(enJs);
-      }catch(e){}
+      }catch(e){ registrarError('01-seguridad:enJs',e); }
     }
     return enJs();
   }
@@ -503,7 +503,7 @@
         if(!Array.isArray(o) || o.length>3) return null; r=[]; var vistos={};
         o.forEach(function(p){
           if(!segObj(p) || ['0','1','2'].indexOf(String(p.id))<0 || vistos[String(p.id)]) return; vistos[String(p.id)]=1;
-          var pj=segObj(p.pj)?p.pj:null, q={id:String(p.id), nombre:segTexto(p.nombre,14).trim()||'Amiguito',
+          var pj=segObj(p.pj)?p.pj:null, q={id:String(p.id), nombre:segTexto(p.nombre,14).trim()||'Peque',
             avatar:(typeof AVATARES!=='undefined' && AVATARES.indexOf(p.avatar)>=0)?p.avatar:'🌟'};
           if(pj && typeof avPorId==='function' && avPorId(pj.id)) q.pj={id:pj.id,s:segAcc('s',pj.s),m:segAcc('m',pj.m),g:(pj.g==='m'?'m':'f')};
           if(typeof p.g==='string' && /^[a-f0-9]{4,24}$/.test(p.g)) q.g=p.g;

@@ -257,7 +257,7 @@
       if(stk){ colActivarSticker(stk); var p0=colPunto(svg,e), t0=colTraslado(stk);
         drag={g:stk,p0:p0,t0:t0,movio:false,id:e.pointerId,
           timer:_setTimeout(function(){ if(drag && !drag.movio && _col===C){ var g=drag.g; drag=null; colQuitarSticker(g,true); } },650)};
-        try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+        try{ svg.setPointerCapture(e.pointerId); }catch(_){ registrarError('72-colorear:colEventosLienzo',_); }
         return; }
       colActivarSticker(null);
       if(C.sticker){ colPonerSticker(colPunto(svg,e),e); return; }
@@ -307,7 +307,7 @@
     })(t0);
     _setTimeout(function(){ if(r._tok===tok){ r.style.fill=fill; colCancelarOla(r); } },dur+250); // por si rAF se pausa
   }
-  function colCancelarOla(r){ if(r._ola){ try{ r._ola.g.remove(); r._ola.cp.remove(); }catch(_){} r._ola=null; } }
+  function colCancelarOla(r){ if(r._ola){ try{ r._ola.g.remove(); r._ola.cp.remove(); }catch(_){ registrarError('72-colorear:colCancelarOla',_); } r._ola=null; } }
 
   function colPintarRegion(r,e){
     var C=_col, paint=colPinturaActual(), antes=r.getAttribute('data-p')||'', i=r.getAttribute('data-i');
@@ -576,7 +576,7 @@
     function fin(){ var hx=hexAct; recordarColor(hx); pintarRec(); hablar(nombreColor(hx)); }
     function arrastrar(f,fn){ var act=false;
       function p(e){ var r=f.getBoundingClientRect(); return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); }
-      f.addEventListener('pointerdown',function(e){ act=true; e.preventDefault(); try{ f.setPointerCapture(e.pointerId); }catch(_){} fn(p(e)); f.focus(); });
+      f.addEventListener('pointerdown',function(e){ act=true; e.preventDefault(); try{ f.setPointerCapture(e.pointerId); }catch(_){ registrarError('72-colorear:p',_); } fn(p(e)); f.focus(); });
       f.addEventListener('pointermove',function(e){ if(act){ e.preventDefault(); fn(p(e)); } });
       function soltar(){ if(act){ act=false; fin(); } }
       f.addEventListener('pointerup',soltar); f.addEventListener('pointercancel',soltar);

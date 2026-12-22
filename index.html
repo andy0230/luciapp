@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-pcG5iU2fepoCC9P3vGp2RlDniIi39iG0xkhn07WrP1k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Js4CaLN8F8+DZnr6WRH8h9S9pjED+2Cim+obs0ruwYE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -705,6 +705,7 @@ body.tiene-barrainf #app{padding-bottom:calc(124px + env(safe-area-inset-bottom)
 .overlay{background:rgba(45,38,56,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);}
 .overlay-card.adulto{font-family:var(--fuente-adulto); border:none; border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.25); padding:24px; max-width:min(92vw,420px); width:100%; align-items:stretch; color:#1F1B26;}
 .overlay-card.adulto h2{margin:0; font-size:22px; text-align:center;}
+.puerta-cuenta{margin:0; font-size:28px; font-weight:700; text-align:center;}
 .puerta-sub,.conf-msg{margin:0; font-size:15px; color:#4B4558; text-align:center; line-height:1.45;}
 .pin-puntos{display:flex; gap:16px; justify-content:center; margin:8px 0;}
 .pin-puntos i{width:18px; height:18px; border-radius:50%; border:2px solid #4B4558;}
@@ -3015,6 +3016,20 @@ var VERSION_APP="3.0.0";
      Todos los archivos de src/js comparten este ámbito (ver tools/build.mjs).
      ===================================================================== */
 
+  /* ---------- DIAGNÓSTICO ----------
+     Los últimos 30 errores, solo en memoria: no se guardan ni se envían. Se ven en Papás → Datos.
+     Uno que se repite seguido suma en vez de ocupar otra línea. */
+  var MAX_ERRORES=30;
+  function listaErrores(){ return registrarError.lista || (registrarError.lista=[]); }
+  function registrarError(donde,e){
+    var l=listaErrores(), msg=String((e && (e.name && e.message? e.name+': '+e.message : e.message)) || e || 'sin detalle').slice(0,200);
+    var u=l[l.length-1];
+    if(u && u.donde===donde && u.msg===msg){ u.veces++; u.hora=Date.now(); return; }
+    l.push({donde:donde,msg:msg,veces:1,hora:Date.now()}); if(l.length>MAX_ERRORES) l.shift();
+  }
+  window.addEventListener('error',function(ev){ registrarError('sin capturar',ev.error||ev.message); });
+  window.addEventListener('unhandledrejection',function(ev){ registrarError('promesa',ev.reason); });
+
   /* ---------- TEMPORIZADORES LIGADOS A LA PANTALLA ----------
      Cada cambio de pantalla incrementa pantallaId; los temporizadores de la pantalla
      anterior simplemente no se ejecutan (evita que una ronda vieja se dibuje encima
@@ -3028,7 +3043,7 @@ var VERSION_APP="3.0.0";
   function nuevaPantalla(){
     pantallaId++;
     _intervalosPantalla.forEach(function(h){ window.clearInterval(h); }); _intervalosPantalla=[];
-    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('00-nucleo:nuevaPantalla',e); } }
     detenerEscucha();
   }
 
@@ -3079,7 +3094,7 @@ var VERSION_APP="3.0.0";
     if(!almacenamientoDisponible) return;
     almacenamientoDisponible=false;
     // Copiamos lo que haya para no perder la sesión en curso.
-    try{ for(var i=0;i<window.localStorage.length;i++){ var k=window.localStorage.key(i); if(k&&k.indexOf('lucia_')===0) _memoriaAlmacen[k]=window.localStorage.getItem(k); } }catch(e){}
+    try{ for(var i=0;i<window.localStorage.length;i++){ var k=window.localStorage.key(i); if(k&&k.indexOf('lucia_')===0) _memoriaAlmacen[k]=window.localStorage.getItem(k); } }catch(e){ registrarError('00-nucleo:marcarAlmacenamientoFallido',e); }
     localStorage=crearAlmacenMemoria();
   }
   /* Lectura JSON validada: si el dato está corrupto o tiene otra forma, se usa el
@@ -3106,7 +3121,7 @@ var VERSION_APP="3.0.0";
     }catch(e){
       // Cuota llena: no marcamos fallo general, quien llama decide (ej. galería recorta).
       if(e && (e.name==='QuotaExceededError' || e.code===22)) return false;
-      marcarAlmacenamientoFallido(); try{ localStorage.setItem(clave,txt); }catch(e2){}
+      marcarAlmacenamientoFallido(); try{ localStorage.setItem(clave,txt); }catch(e2){ registrarError('00-nucleo:escribir',e2); }
       return false;
     }
   }
@@ -3120,7 +3135,7 @@ var VERSION_APP="3.0.0";
     if(r.velocidadVoz<0.6||r.velocidadVoz>1.2) r.velocidadVoz=0.9;
     /* Migración de voz (una sola vez): quien tenía 'auto' pasa a voz de mujer y la velocidad
        «Normal» antigua (0,95) pasa a 0,9. Si luego un adulto elige otra cosa, se respeta. */
-    if(a.vozV!==2){ if(r.generoVoz==='auto') r.generoVoz='mujer'; if(r.velocidadVoz===0.95) r.velocidadVoz=0.9; r.vozV=2; if(Object.keys(a).length){ try{ window.localStorage.setItem('lucia_ajustes',JSON.stringify(Object.assign({},a,{generoVoz:r.generoVoz,velocidadVoz:r.velocidadVoz,vozV:2}))); }catch(e){} } }
+    if(a.vozV!==2){ if(r.generoVoz==='auto') r.generoVoz='mujer'; if(r.velocidadVoz===0.95) r.velocidadVoz=0.9; r.vozV=2; if(Object.keys(a).length){ try{ window.localStorage.setItem('lucia_ajustes',JSON.stringify(Object.assign({},a,{generoVoz:r.generoVoz,velocidadVoz:r.velocidadVoz,vozV:2}))); }catch(e){ registrarError('00-nucleo:esObjeto',e); } } }
     return r;
   })();
   function guardarAjustes(){ escribir('lucia_ajustes',ajustes); }
@@ -3273,7 +3288,7 @@ var VERSION_APP="3.0.0";
       if(!opciones.voz && !(en?vozEN:vozES)) elegirVoz();                     // reintento perezoso (iOS)
       var txt=prepararHabla(t,en,opciones);
       if(!txt){ if(opciones.fin) _setTimeout(opciones.fin,50); return; }
-      var ahora=Date.now(), ocupado=false; try{ ocupado=!!(synth.speaking||synth.pending); }catch(e){}
+      var ahora=Date.now(), ocupado=false; try{ ocupado=!!(synth.speaking||synth.pending); }catch(e){ registrarError('00-nucleo:hablar',e); }
       if(!opciones.encolar){
         if(ocupado && !opciones.fin && txt===_ultTxt && ahora-_ultT<450) return; // doble toque: no se pisa a sí misma
         _genVoz++; synth.cancel();
@@ -3289,8 +3304,8 @@ var VERSION_APP="3.0.0";
       var fin=function(){ if(gen!==_genVoz) return; if(alHablar) alHablar(false); if(opciones.fin) opciones.fin(); };
       u.onend=fin; u.onerror=function(ev){ if(ev && (ev.error==='interrupted'||ev.error==='canceled')) return; fin(); };
       /* iOS/Safari: un speak() justo después de cancel() a veces se pierde; si había algo sonando se espera un instante */
-      if(!opciones.encolar && ocupado){ _setTimeout(function(){ if(gen!==_genVoz) return; try{ synth.speak(u); }catch(e){} },70); }
-      else synth.speak(u); }catch(e){} }
+      if(!opciones.encolar && ocupado){ _setTimeout(function(){ if(gen!==_genVoz) return; try{ synth.speak(u); }catch(e){ registrarError('00-nucleo:hablar',e); } },70); }
+      else synth.speak(u); }catch(e){ registrarError('00-nucleo:hablar',e); } }
   /* Habla texto o una lista de pasos [{t,idioma,op}] (para mezclar inglés y español sin que la voz española lea inglés). */
   function decirPasos(x,op){ if(Array.isArray(x)) secuenciaVoz(x); else hablar(x,'es',op); }
   function hablarEN(t,op){ hablar(t,'en',op); }
@@ -3316,17 +3331,17 @@ var VERSION_APP="3.0.0";
 
   /* ---------- SONIDOS (Web Audio, independientes de la voz) ---------- */
   var audioCtx=null;
-  function ctxAudio(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return audioCtx; }
-  document.addEventListener('pointerdown', function(){ var c=ctxAudio(); if(c && c.state==='suspended'){ try{c.resume();}catch(e){} } }, {once:true});
+  function ctxAudio(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ registrarError('00-nucleo:ctxAudio',e); } } return audioCtx; }
+  document.addEventListener('pointerdown', function(){ var c=ctxAudio(); if(c && c.state==='suspended'){ try{c.resume();}catch(e){ registrarError('00-nucleo:ctxAudio',e); } } }, {once:true});
   function beep(freq,dur,tipo,vol){ if(!sonido || !ajustes.efectos)return; var c=ctxAudio(); if(!c)return;
     try{ var o=c.createOscillator(), g=c.createGain(); o.type=tipo||'sine'; o.frequency.value=freq;
       var t=c.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.14,t+0.012); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03); }catch(e){} }
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03); }catch(e){ registrarError('00-nucleo:beep',e); } }
   function tono(f1,f2,dur,tipo,vol){ if(!sonido || !ajustes.efectos)return; var c=ctxAudio(); if(!c)return;
     try{ var o=c.createOscillator(), g=c.createGain(); o.type=tipo||'sine';
       var t=c.currentTime; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(Math.max(f2,1),t+dur);
       g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.16,t+0.01); g.gain.exponentialRampToValueAtTime(0.001,t+dur+0.02);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05); }catch(e){} }
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05); }catch(e){ registrarError('00-nucleo:tono',e); } }
   function sonidoBien(){ beep(660,0.11); _setTimeout(function(){beep(880,0.15);},100); }
   // "Casi": dos notas suaves que bajan (sin zumbidos ni alarmas)
   function sonidoMal(){ beep(392,0.13,'triangle',0.08); _setTimeout(function(){beep(330,0.18,'triangle',0.07);},120); }
@@ -3339,7 +3354,7 @@ var VERSION_APP="3.0.0";
   function nota(f,dur){ if(!sonido)return; var c=ctxAudio(); if(!c)return;
     try{ var t=c.currentTime, g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.015); g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.6)); g.connect(c.destination);
       [1,2].forEach(function(m,i){ var o=c.createOscillator(); o.type=i?'sine':'triangle'; o.frequency.value=f*m; var gg=c.createGain(); gg.gain.value=i?0.25:1; o.connect(gg); gg.connect(g); o.start(t); o.stop(t+(dur||0.6)+0.05); });
-    }catch(e){} }
+    }catch(e){ registrarError('00-nucleo:nota',e); } }
 
   /* ---------- RECONOCIMIENTO DE VOZ (opcional, apagado por defecto) ----------
      Solo si un adulto lo activa en el panel. No se graba ni se guarda audio: el
@@ -3348,7 +3363,7 @@ var VERSION_APP="3.0.0";
      Apple/Google; por eso es opcional y se explica en el panel de papás. */
   var _reconocedor=null;
   function micDisponible(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
-  function detenerEscucha(){ if(_reconocedor){ try{ _reconocedor.onresult=_reconocedor.onerror=_reconocedor.onend=null; _reconocedor.abort(); }catch(e){} _reconocedor=null; } }
+  function detenerEscucha(){ if(_reconocedor){ try{ _reconocedor.onresult=_reconocedor.onerror=_reconocedor.onend=null; _reconocedor.abort(); }catch(e){ registrarError('00-nucleo:detenerEscucha',e); } _reconocedor=null; } }
   function escuchar(lang,cb){ // cb({ok:bool, texto:string|null, error?:string})
     detenerEscucha();
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -3356,11 +3371,11 @@ var VERSION_APP="3.0.0";
     try{
       var r=new SR(); _reconocedor=r; r.lang=lang||'en-US'; r.interimResults=false; r.maxAlternatives=4; r.continuous=false;
       var hecho=false; function fin(x){ if(hecho)return; hecho=true; _reconocedor=null; cb(x); }
-      r.onresult=function(ev){ var alts=[]; try{ for(var i=0;i<ev.results[0].length;i++) alts.push(String(ev.results[0][i].transcript||'').toLowerCase()); }catch(e){} fin({ok:true,texto:alts.join(' | ')}); };
+      r.onresult=function(ev){ var alts=[]; try{ for(var i=0;i<ev.results[0].length;i++) alts.push(String(ev.results[0][i].transcript||'').toLowerCase()); }catch(e){ registrarError('00-nucleo:fin',e); } fin({ok:true,texto:alts.join(' | ')}); };
       r.onerror=function(ev){ fin({ok:false,texto:null,error:ev&&ev.error||'error'}); };
       r.onend=function(){ fin({ok:false,texto:null,error:'sin-voz'}); };
       r.start();
-      _setTimeout(function(){ if(_reconocedor===r){ try{ r.stop(); }catch(e){} } },6000);
+      _setTimeout(function(){ if(_reconocedor===r){ try{ r.stop(); }catch(e){ registrarError('00-nucleo:fin',e); } } },6000);
     }catch(e){ cb({ok:false,texto:null,error:'error'}); }
   }
 
@@ -3382,7 +3397,7 @@ var VERSION_APP="3.0.0";
       else if(tipo==='saxofon'){ [311,349,392].forEach(function(f,i){ osc('sawtooth',f,i*0.25,0.28,0.06); osc('square',f/2,i*0.25,0.28,0.03); }); }
       else if(tipo==='acordeon'){ [261.6,329.6].forEach(function(f){ osc('square',f,0,0.9,0.05); osc('square',f*1.005,0,0.9,0.05); }); }
       else if(tipo==='campana'){ [880,1320,1760].forEach(function(f,i){ osc('sine',f,0,1.4-i*0.3,0.12/(i+1)); }); }
-    }catch(e){} }
+    }catch(e){ registrarError('00-nucleo:ruido',e); } }
 
 /* ===== js/01-seguridad.js ===== */
   /* =====================================================================
@@ -3444,7 +3459,7 @@ var VERSION_APP="3.0.0";
       if(clave==='lucia_ajustes'){ segAplicarAjustes(segJSON(txt,{})); return; }
       var m=/^lucia_p([012])_([a-z]+)$/.exec(clave);
       if(m && perfilActual!=null && String(perfilActual)===m[1]) segRecargar(m[2]);
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segDespuesDeEscribir',e); }
   }
   /* Recarga en memoria el dato de UN perfil activo (después de fusionar o de un evento). */
   function segRecargar(base){
@@ -3456,7 +3471,7 @@ var VERSION_APP="3.0.0";
       else if(base==='ingles') cargarIngles();
       else if(base==='config') cargarConfigPerfil();
       else if(base==='limite') cargarLimite();
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segRecargar',e); }
   }
 
   /* ---------- Perfiles: existencia y "generación" de la ranura ----------
@@ -3480,12 +3495,12 @@ var VERSION_APP="3.0.0";
       est.saliendo=false; est.gen=null;
       if(perfilActual==null) return;
       perfilActual=null;
-      try{ if(typeof detenerVigilanciaLimite==='function') detenerVigilanciaLimite(); }catch(e){}
+      try{ if(typeof detenerVigilanciaLimite==='function') detenerVigilanciaLimite(); }catch(e){ registrarError('01-seguridad:segPerfilDesaparecio',e); }
       try{
         document.querySelectorAll('body > .overlay').forEach(function(n){ n.remove(); });
         if(document.body.classList.contains('modo-papas')) reportePapa('perfiles'); else pantallaPerfiles();
         aviso('Ese perfil ya no está en este dispositivo. ¿Quién va a jugar?');
-      }catch(e){}
+      }catch(e){ registrarError('01-seguridad:segPerfilDesaparecio',e); }
     },0);
   }
 
@@ -3660,8 +3675,8 @@ var VERSION_APP="3.0.0";
     Object.keys(v).forEach(function(k){
       if(!segMismos(ajustes[k],v[k])){ ajustes[k]=v[k]; if(/^voz|^generoVoz|^vocesEnLinea/.test(k)) vozCambio=true; } });
     sonido=ajustes.sonido;
-    try{ actualizarBtnSon(); }catch(e){}
-    if(vozCambio){ try{ elegirVoz(); }catch(e){} }
+    try{ actualizarBtnSon(); }catch(e){ registrarError('01-seguridad:segAplicarAjustes',e); }
+    if(vozCambio){ try{ elegirVoz(); }catch(e){ registrarError('01-seguridad:segAplicarAjustes',e); } }
   }
   function segRefrescarAjustes(){
     var raw=localStorage.getItem('lucia_ajustes'); if(raw==null) return;
@@ -3687,7 +3702,7 @@ var VERSION_APP="3.0.0";
         segRefrescarListaPerfiles(); return;
       }
       if(k==='lucia_ajustes'){ segRefrescarAjustes(); return; }
-      if(k==='lucia_bilingue'){ try{ cargarBilingue(); actualizarBtnIdioma(); }catch(x){} return; }
+      if(k==='lucia_bilingue'){ try{ cargarBilingue(); actualizarBtnIdioma(); }catch(x){ registrarError('01-seguridad:segRefrescarAjustes',x); } return; }
       var m=/^lucia_p([012])_([a-z]+)$/.exec(k);
       if(m){
         if(perfilActual!=null && String(perfilActual)===m[1]){
@@ -3695,7 +3710,7 @@ var VERSION_APP="3.0.0";
           segRecargar(m[2]);
         }
       }
-    }catch(x){}
+    }catch(x){ registrarError('01-seguridad:segRefrescarAjustes',x); }
   });
   /* Si otra pestaña cambió quiénes son los jugadores y esta muestra «¿Quién va a jugar?», se repinta. */
   function segRefrescarListaPerfiles(){
@@ -3704,7 +3719,7 @@ var VERSION_APP="3.0.0";
       if(!document.querySelector('#app .perfiles') || document.querySelector('body > .overlay')) return;
       if(document.body.classList.contains('modo-papas')) return;
       pantallaPerfiles();
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segRefrescarListaPerfiles',e); }
   }
 
   /* ---------- Presencia entre pestañas ---------- */
@@ -3713,7 +3728,7 @@ var VERSION_APP="3.0.0";
     try{
       if(est.canal) est.canal.postMessage(msg);
       else if(almacenamientoDisponible){ window.localStorage.setItem('lucia_presencia',JSON.stringify(msg)); window.localStorage.removeItem('lucia_presencia'); }
-    }catch(e){}
+    }catch(e){ registrarError('01-seguridad:segEnviarPresencia',e); }
   }
   function segRecibirPresencia(m){
     if(!segObj(m) || typeof m.id!=='string') return;
@@ -3733,7 +3748,7 @@ var VERSION_APP="3.0.0";
       b=document.createElement('div'); b.id='segInsignia'; b.className='seg-insignia'; b.setAttribute('role','status');
       document.body.appendChild(b);
     }
-    var txt=n>0?'Lucía está abierta en otra ventana. Cada jugador guarda su progreso por separado; si es el mismo jugador, el progreso se une solo.':'';
+    var txt=n>0?'La app está abierta en otra ventana. Cada jugador guarda su progreso por separado; si es el mismo jugador, el progreso se une solo.':'';
     if(b.textContent!==txt) b.textContent=txt;
     b.classList.toggle('on',n>0);
   }
@@ -3764,7 +3779,7 @@ var VERSION_APP="3.0.0";
           document.body.classList.remove('modo-papas');
           if(enInicio && typeof inicioPadres==='function') inicioPadres(); else pantallaPerfiles();
           aviso('La zona de adultos se cerró por inactividad.');
-        }catch(e){}
+        }catch(e){ registrarError('01-seguridad:actividad',e); }
       }
     },4000);
   })();
@@ -3825,7 +3840,7 @@ var VERSION_APP="3.0.0";
     var e=unescape(encodeURIComponent(String(s))), o=new Uint8Array(e.length); for(var i=0;i<e.length;i++) o[i]=e.charCodeAt(i); return o; }
   function segAleatorios(n){
     var u=new Uint8Array(n);
-    try{ if(window.crypto && window.crypto.getRandomValues){ window.crypto.getRandomValues(u); return Array.prototype.slice.call(u); } }catch(e){}
+    try{ if(window.crypto && window.crypto.getRandomValues){ window.crypto.getRandomValues(u); return Array.prototype.slice.call(u); } }catch(e){ registrarError('01-seguridad:segAleatorios',e); }
     for(var i=0;i<n;i++) u[i]=(Math.floor(Math.random()*256) ^ (Date.now()>>>(i%24)))&255;
     return Array.prototype.slice.call(u);
   }
@@ -3841,7 +3856,7 @@ var VERSION_APP="3.0.0";
           .then(function(k){ return sub.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:sal,iterations:iter},k,256); })
           .then(function(buf){ return segHex(new Uint8Array(buf)); })
           .catch(enJs);
-      }catch(e){}
+      }catch(e){ registrarError('01-seguridad:enJs',e); }
     }
     return enJs();
   }
@@ -3890,7 +3905,7 @@ var VERSION_APP="3.0.0";
         if(!Array.isArray(o) || o.length>3) return null; r=[]; var vistos={};
         o.forEach(function(p){
           if(!segObj(p) || ['0','1','2'].indexOf(String(p.id))<0 || vistos[String(p.id)]) return; vistos[String(p.id)]=1;
-          var pj=segObj(p.pj)?p.pj:null, q={id:String(p.id), nombre:segTexto(p.nombre,14).trim()||'Amiguito',
+          var pj=segObj(p.pj)?p.pj:null, q={id:String(p.id), nombre:segTexto(p.nombre,14).trim()||'Peque',
             avatar:(typeof AVATARES!=='undefined' && AVATARES.indexOf(p.avatar)>=0)?p.avatar:'🌟'};
           if(pj && typeof avPorId==='function' && avPorId(pj.id)) q.pj={id:pj.id,s:segAcc('s',pj.s),m:segAcc('m',pj.m),g:(pj.g==='m'?'m':'f')};
           if(typeof p.g==='string' && /^[a-f0-9]{4,24}$/.test(p.g)) q.g=p.g;
@@ -4092,7 +4107,7 @@ var IMG3D_FALTAN=[];
     return im;
   }
   function precargarEmoji(lista){
-    (lista||[]).forEach(function(e){ var im=imagen3d(e); if(im&&im.decode) im.decode().catch(function(){}); });
+    (lista||[]).forEach(function(e){ var im=imagen3d(e); if(im&&im.decode) im.decode().catch(function(e){ registrarError('06-render3d:precargarEmoji',e); }); });
   }
   function dibujarEmoji(ctx,e,x,y,tam){
     var im=imagen3d(e);
@@ -4594,7 +4609,7 @@ var SVG_PROPIOS_ALIAS={"🔈":"🔊","👐":"👏","🌲":"🌳","🌴":"🌳","
   function guardarExplorado(){ escribir(claves('explorado'),explorado); }
   function cargarStickers(){ return leerJSON(claves('stickers'),[],Array.isArray).filter(function(id){ return typeof id==='string' && STICKERS[id]; }); }
   function guardarStickers(arr){ escribir(claves('stickers'),arr); }
-  function desbloquear(id){ if(!STICKERS[id]||perfilActual==null)return; var d=cargarStickers(); if(d.indexOf(id)<0){ d.push(id); guardarStickers(d); try{ var sf=leerJSON(claves('stickersFechas'),{},esObjeto); sf[id]=fechaLocal(); escribir(claves('stickersFechas'),sf); }catch(e){} mostrarLogro(id); } }
+  function desbloquear(id){ if(!STICKERS[id]||perfilActual==null)return; var d=cargarStickers(); if(d.indexOf(id)<0){ d.push(id); guardarStickers(d); try{ var sf=leerJSON(claves('stickersFechas'),{},esObjeto); sf[id]=fechaLocal(); escribir(claves('stickersFechas'),sf); }catch(e){ registrarError('10-datos:desbloquear',e); } mostrarLogro(id); } }
   function tocarAprender(catId,key,total){
     if(!explorado[catId]) explorado[catId]={};
     if(!explorado[catId][key]){ explorado[catId][key]=true; guardarExplorado();
@@ -4741,7 +4756,7 @@ var ENGLISH = {
      'pair' es homófono exacto de 'pear' (se dice igual), por eso es seguro. */
 
   metodologia: [
-    'Escuchar: la niña oye la palabra en español y luego en inglés, dos veces, con voz lenta ("Perro… dog. Dog!").',
+    'Escuchar: se oye la palabra en español y luego en inglés, dos veces, con voz lenta ("Perro… dog. Dog!").',
     'Observar: cada palabra aparece con un emoji grande; tocarlo repite la palabra y la frase corta.',
     'Asociar: emparejar la palabra oída con su imagen (2 opciones al inicio, 3 después).',
     'Reconocer: "Touch the dog!" entre 2–3 imágenes ya conocidas; sin penalizar el error, se nombra lo que tocó.',
@@ -5024,7 +5039,7 @@ var ENGLISH = {
       { e: '👖', en: 'Pants, please!', es: '¡Pantalón, por favor!' },
       { e: '🧥', en: 'A coat. It is cold!', es: 'Un abrigo. ¡Hace frío!' },
       { e: '🥾', en: 'Boots on!', es: '¡Botas puestas!' },
-      { e: '😊', en: 'I am ready!', es: '¡Estoy lista!' }
+      { e: '😊', en: 'I am ready!', es: '¡Ya me preparé!' }
     ]},
     { id: 'h_park', titulo: 'Un día en el parque', tituloEn: 'A day at the park', ico: '🌳', paginas: [
       { e: '🌳', en: 'We go to the park.', es: 'Vamos al parque.' },
@@ -5373,9 +5388,9 @@ var ENGLISH = {
      Muñecos vectoriales planos (src/js/19-munecos.js). 'lucia' = la guía del perfil activo: niña si es
      mujer, niño si es hombre (g:'f'/'m'). Poses/animaciones (rebota, celebra, gira, saluda, piensa…) y
      ánimos funcionan igual que siempre; partes animables: .pj-ojos, .pj-brazo-i/d, .pj-boca. */
-  function generoGuiaActual(){ var p=null; try{ p=(perfilActual!=null)?perfilActivo():null; }catch(e){} return generoDePj(p&&p.pj); }
+  function generoGuiaActual(){ var p=null; try{ p=(perfilActual!=null)?perfilActivo():null; }catch(e){ registrarError('20-personajes:generoGuiaActual',e); } return generoDePj(p&&p.pj); }
   var PERSONAJES={
-    lucia:{nombre:'Tu amiga', guia:true, dibujar:function(mood){ return munecoGuia(generoGuiaActual(),mood); }},
+    lucia:{nombre:'Tu guía', guia:true, dibujar:function(mood){ return munecoGuia(generoGuiaActual(),mood); }},
     guiaf:{nombre:'Tu amiga', guia:true, dibujar:function(mood){ return munecoGuia('f',mood); }},
     guiam:{nombre:'Tu amigo', guia:true, dibujar:function(mood){ return munecoGuia('m',mood); }},
     ollie:{nombre:'Ollie', dibujar:function(mood){ return munecoOllie(mood); }},
@@ -5604,7 +5619,7 @@ var ENGLISH = {
      pantallaBase() limpia la guardia, así que cada pantalla de dibujo la vuelve a poner. */
   var guardiaSalida=null;
   function irA(fn){
-    if(typeof guardiaSalida==='function'){ var hay=false; try{ hay=!!guardiaSalida(); }catch(e){}
+    if(typeof guardiaSalida==='function'){ var hay=false; try{ hay=!!guardiaSalida(); }catch(e){ registrarError('30-ui:irA',e); }
       if(hay){ confirmarSalirDibujo(function(){ guardiaSalida=null; fn(); }); return; } }
     guardiaSalida=null; fn();
   }
@@ -5689,10 +5704,11 @@ var ENGLISH = {
   /* Repite la instrucción si no hay interacción en 9 s (una sola vez por ronda). */
   var _ultimaInteraccion=Date.now();
   document.addEventListener('pointerdown',function(){ _ultimaInteraccion=Date.now(); },true);
+  function enZonaPapas(){ return document.body.classList.contains('modo-papas'); }
   /* iPad/Safari ignora user-scalable=no: sin esto, un pellizco (o dos dedos al dibujar) amplía la página
      y la deja desplazada. Se bloquean el gesto de Safari y el pellizco de dos dedos. */
-  ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); },{passive:false}); });
-  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1 && e.cancelable) e.preventDefault(); },{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ if(!enZonaPapas()) e.preventDefault(); },{passive:false}); });
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1 && e.cancelable && !enZonaPapas()) e.preventDefault(); },{passive:false});
   function recordarSiInactivo(fn,ms){
     var marca=Date.now(); ms=ms||9000;
     setTimeout(function(){ if(_ultimaInteraccion<=marca) fn(); },ms);
@@ -6050,7 +6066,7 @@ var ENGLISH = {
       var m=document.body.getAttribute('data-mundo')||'';
       btnMenu.hidden=!(perfilActual!=null && NAV_MUNDOS.indexOf(m)>=0 && !document.body.classList.contains('modo-papas'));
     }
-    try{ new MutationObserver(sincronizar).observe(document.body,{attributes:true,attributeFilter:['data-mundo','class']}); }catch(e){}
+    try{ new MutationObserver(sincronizar).observe(document.body,{attributes:true,attributeFilter:['data-mundo','class']}); }catch(e){ registrarError('34-menu:sincronizar',e); }
     sincronizar();
   })();
 
@@ -6108,7 +6124,7 @@ var ENGLISH = {
     arr.forEach(function(p){
       if(!perfilValido(p)) return; var id=String(p.id); if(vistos[id]) return; vistos[id]=true;
       var av=AVATARES.indexOf(p.avatar)>=0?p.avatar:'🌟';
-      out.push({id:id, nombre:limpiarNombre(p.nombre)||'Amiguito', avatar:av, pj:avValido(p.pj)?{id:p.pj.id,s:segAcc('s',p.pj.s),m:segAcc('m',p.pj.m),g:generoDePj(p.pj)}:pjInicial(av,id)});
+      out.push({id:id, nombre:limpiarNombre(p.nombre)||'Peque', avatar:av, pj:avValido(p.pj)?{id:p.pj.id,s:segAcc('s',p.pj.s),m:segAcc('m',p.pj.m),g:generoDePj(p.pj)}:pjInicial(av,id)});
     });
     return out;
   }
@@ -6120,7 +6136,7 @@ var ENGLISH = {
   function claves(base){ return 'lucia_p'+(perfilActual==null?'0':perfilActual)+'_'+base; }
   function clavePerfil(id,base){ return 'lucia_p'+id+'_'+base; }
   /* Borra TODOS los datos de una ranura (evita que un perfil nuevo herede los de otro). */
-  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){} }); }
+  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
   function migrarLegado(){
     // Versión muy antigua sin perfiles: se crea "Lucía" y se copia su progreso.
     var perfiles=cargarPerfiles();
@@ -6218,7 +6234,7 @@ var ENGLISH = {
     var inp=el('input',{attrs:{type:'text',maxlength:'14',autocomplete:'off',spellcheck:'false'}}); inp.value=existente?existente.nombre:'';
     lab.appendChild(inp); cont.appendChild(lab); pintarVista();
     cont.appendChild(el('button',{clase:'btn-adulto primario',texto:'Guardar',on:{click:function(){
-      var nombre=limpiarNombre(inp.value)||'Amiguito';
+      var nombre=limpiarNombre(inp.value)||'Peque';
       var arr=cargarPerfiles().filter(function(x){return x.id!==String(id);});
       if(!existente) borrarDatosPerfil(id);      // ranura limpia para el perfil nuevo
       arr.push({id:String(id),nombre:nombre,avatar:existente?existente.avatar:'🌟',pj:pjSel}); arr.sort(function(a,b){return a.id<b.id?-1:1;});
@@ -6518,7 +6534,7 @@ var ENGLISH = {
   function inicio(saludar){
     pantallaBase(null,{mundo:'inicio',barra:true,escena:'menu'});
     var actual=perfilActivo();
-    var nombre=actual?actual.nombre:'Lucía';
+    var nombre=actual?actual.nombre:'Peque';
     var home=el('div',{clase:'home'});
     var cab=el('div',{clase:'home-cab stagger'});
     var pj=personaje('lucia','feliz',120); cab.appendChild(pj);
@@ -6703,7 +6719,7 @@ var ENGLISH = {
   function baseLimite(){ var b=leerJSON(claves('extra'),null,esObjeto); return (b && b.fecha===fechaLocal() && typeof b.base==='number')? b.base : 0; }
   function fijarBaseLimite(){ escribir(claves('extra'),{fecha:fechaLocal(),base:minutosUsadosHoy()}); }
   function limiteAgotado(){ return limiteSesion>0 && minutosUsadosHoy()-baseLimite()>=limiteSesion; }
-  function levantarDescanso(){ try{ localStorage.removeItem(claves('descanso')); }catch(e){} fijarBaseLimite(); limiteMostrado=false; avisoPrevio=false; }
+  function levantarDescanso(){ try{ localStorage.removeItem(claves('descanso')); }catch(e){ registrarError('50-progreso:levantarDescanso',e); } fijarBaseLimite(); limiteMostrado=false; avisoPrevio=false; }
   function detenerVigilanciaLimite(){ if(intervaloLimite){ window.clearInterval(intervaloLimite); intervaloLimite=null; } }
   function iniciarVigilanciaLimite(){
     limiteMostrado=false; avisoPrevio=false; detenerVigilanciaLimite();
@@ -6893,7 +6909,7 @@ var ENGLISH = {
       if(tourI>=items.length){ detenerTour(); hablar('¡Los escuchaste todos!'); return; }
       tarjetas.forEach(function(x){x.classList.remove('foco-tour');});
       var card=tarjetas[tourI], it=items[tourI]; card.classList.add('foco-tour');
-      try{ card.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){}
+      try{ card.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){ registrarError('55-coleccion-padres-descubrir:pasoTour',e); }
       if(it.son) sonidoInstrumento(it.son);
       tocarAprender(id,it.clave,TOTALES[id]); card.classList.add('visto'); actualizarBarra();
       tourI++;
@@ -7013,7 +7029,7 @@ var ENGLISH = {
         b.innerHTML='<span class="circ" aria-hidden="true" style="background:'+COLS_NIVEL[i%COLS_NIVEL.length]+'">'+nv.ico+'</span><span class="num" aria-hidden="true">'+(i+1)+'</span>'+(hecho?'<span class="estado" aria-hidden="true">⭐</span>':'');
         if(esActual) actualBtn=b;
         b.addEventListener('click',function(){
-          if(futuro){ hablar('Primero hay que ganar el nivel '+(actual+1)+'. ¡Vamos a jugarlo!'); if(actualBtn){ animarTap(actualBtn,'rebota',500); try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){} } animarPersonaje(personajeActual,'senala'); return; }
+          if(futuro){ hablar('Primero hay que ganar el nivel '+(actual+1)+'. ¡Vamos a jugarlo!'); if(actualBtn){ animarTap(actualBtn,'rebota',500); try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){ registrarError('61-niveles:mapa',e); } } animarPersonaje(personajeActual,'senala'); return; }
           sonidoTap(); nivel(idx);
         });
         li.appendChild(b); li.appendChild(el('span',{clase:'nodo-t',texto:nv.t,attrs:{'aria-hidden':'true'}}));
@@ -7023,7 +7039,7 @@ var ENGLISH = {
     });
     app.appendChild(ruta);
     if(actual<0) app.appendChild(el('p',{clase:'subtitulo',texto:'¡Recorriste todo el camino! Puedes repetir el que quieras.'}));
-    if(actualBtn){ setTimeout(function(){ try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){} },350); }
+    if(actualBtn){ setTimeout(function(){ try{ actualBtn.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){ registrarError('61-niveles:mapa',e); } },350); }
     _setTimeout(function(){ hablar(actual>=0?'Toca el nivel '+(actual+1)+', el que salta':'¡Recorriste todo el camino!'); },400);
   }
 
@@ -7499,7 +7515,7 @@ var ENGLISH = {
     function pieza(p){
       var ini=null, movido=false;
       p.style.touchAction='none';   // táctil: el dedo arrastra la pieza (sin esto el iPad desplaza la página y cancela el arrastre)
-      p.addEventListener('pointerdown',function(e){ if(p.dataset.fijo) return; ini={x:e.clientX,y:e.clientY}; movido=false; try{p.setPointerCapture(e.pointerId);}catch(_){} });
+      p.addEventListener('pointerdown',function(e){ if(p.dataset.fijo) return; ini={x:e.clientX,y:e.clientY}; movido=false; try{p.setPointerCapture(e.pointerId);}catch(_){ registrarError('63-juegos:pieza',_); } });
       p.addEventListener('pointermove',function(e){ if(!ini) return; var dx=e.clientX-ini.x, dy=e.clientY-ini.y;
         if(!movido && Math.sqrt(dx*dx+dy*dy)>12){ movido=true; deseleccionar(); p.classList.add('arrastrando'); if(cfg.alTomar) cfg.alTomar(p); }
         if(movido){ e.preventDefault(); p.style.transform='translate('+dx+'px,'+dy+'px) scale(1.08)';
@@ -7682,8 +7698,8 @@ var ENGLISH = {
     {texto:'Recibe un regalo',e:'🎁',resp:'feliz'},{texto:'Juega con su mejor amigo',e:'🥳',resp:'feliz'},{texto:'Va al parque',e:'🛝',resp:'feliz'},{texto:'Come su helado favorito',e:'🍦',resp:'feliz'},
     {texto:'Perdió su juguete',e:'🧸',resp:'triste'},{texto:'Se cayó y se raspó la rodilla',e:'🤕',resp:'triste'},{texto:'Su globo se voló al cielo',e:'🎈',resp:'triste'},{texto:'Su amigo se fue a su casa',e:'👋',resp:'triste'},
     {texto:'Le quitaron su juguete',e:'😠',resp:'enojado'},{texto:'Alguien rompió su torre de bloques',e:'🧱',resp:'enojado'},{texto:'No la dejan seguir jugando',e:'🚫',resp:'enojado'},
-    {texto:'Ve una araña grande',e:'🕷️',resp:'asustado'},{texto:'Escucha un trueno muy fuerte',e:'⛈️',resp:'asustado'},{texto:'Está oscuro y está sola',e:'🌑',resp:'asustado'},
-    {texto:'Está lista para dormir',e:'🌙',resp:'con sueño'},{texto:'Bosteza después de un día largo',e:'🥱',resp:'con sueño'},{texto:'Es la hora de la siesta',e:'🛏️',resp:'con sueño'},
+    {texto:'Ve una araña grande',e:'🕷️',resp:'asustado'},{texto:'Escucha un trueno muy fuerte',e:'⛈️',resp:'asustado'},{texto:'Está oscuro y no hay nadie cerca',e:'🌑',resp:'asustado'},
+    {texto:'Ya tiene puesta la pijama',e:'🌙',resp:'con sueño'},{texto:'Bosteza después de un día largo',e:'🥱',resp:'con sueño'},{texto:'Es la hora de la siesta',e:'🛏️',resp:'con sueño'},
     {texto:'Su mamá la abraza',e:'🤗',resp:'con amor'},{texto:'Su abuela le da un besito',e:'👵',resp:'con amor'},{texto:'Abraza a su peluche favorito',e:'🧸',resp:'con amor'},
     {texto:'Ve algo muy gracioso',e:'🤡',resp:'riendo'},{texto:'Alguien le hace cosquillas',e:'😆',resp:'riendo'},{texto:'Su papá hace una cara chistosa',e:'🤪',resp:'riendo'},
     {texto:'Encontró una sorpresa',e:'🎉',resp:'sorprendido'},{texto:'Abre la caja y salta un muñeco',e:'📦',resp:'sorprendido'},{texto:'Ve un arcoíris enorme',e:'🌈',resp:'sorprendido'},
@@ -7691,7 +7707,7 @@ var ENGLISH = {
     {texto:'Escucha música suave',e:'🎶',resp:'tranquilo'},{texto:'Mira las nubes pasar',e:'🌤️',resp:'tranquilo'},{texto:'Respira despacito',e:'🌬️',resp:'tranquilo'},
     {texto:'Todos la miran cantar',e:'🎤',resp:'con vergüenza'},{texto:'Conoce a alguien nuevo',e:'🙈',resp:'con vergüenza'},{texto:'Se le cayó la comida en la mesa',e:'🍝',resp:'con vergüenza'},
     {texto:'Su mamá se tardó en llegar',e:'⏰',resp:'preocupado'},{texto:'Su perrito está enfermo',e:'🤒',resp:'preocupado'},{texto:'No encuentra a su hermanito',e:'🔍',resp:'preocupado'},
-    {texto:'Armó el rompecabezas ella sola',e:'🧩',resp:'orgulloso'},{texto:'Aprendió a ponerse los zapatos',e:'👟',resp:'orgulloso'},{texto:'Ganó una estrella por ayudar',e:'🏅',resp:'orgulloso'}
+    {texto:'Armó todo el rompecabezas',e:'🧩',resp:'orgulloso'},{texto:'Aprendió a ponerse los zapatos',e:'👟',resp:'orgulloso'},{texto:'Ganó una estrella por ayudar',e:'🏅',resp:'orgulloso'}
   ];
   function situaciones(volver){ abrirJuego('situaciones',null,volver); }
   defJuego({id:'situaciones',titulo:'¿Cómo se siente?',ico:'😊',escena:'jardin',
@@ -7882,7 +7898,7 @@ var ENGLISH = {
     try{ var n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
       for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.min(1,i/(n*0.15))*Math.min(1,(n-i)/(n*0.4));
       var s=c.createBufferSource(); s.buffer=b; var f=c.createBiquadFilter(); f.type=tipo||'bandpass'; f.frequency.value=frec; f.Q.value=q||1;
-      var g=c.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(c.destination); s.start(); }catch(e){} }
+      var g=c.createGain(); g.gain.value=vol; s.connect(f); f.connect(g); g.connect(c.destination); s.start(); }catch(e){ registrarError('64-juegos-nuevos:jeRuido',e); } }
 
   /* ---------- ESCONDIDAS (¿dónde se escondió?) ---------- */
   var ESCONDIDOS=[{e:'🐰',n:'el conejo'},{e:'🐶',n:'el perro'},{e:'🐱',n:'el gato'},{e:'🦆',n:'el pato'},{e:'🐸',n:'la rana'},{e:'🐻',n:'el oso'},
@@ -7932,7 +7948,7 @@ var ENGLISH = {
         if(nuevo.every(function(b,i){return b===bs[i];})) nuevo.reverse();
         nuevo.forEach(function(b){ campo.appendChild(b); });
         if(reduce()) return;
-        bs.forEach(function(b,i){ var r=b.getBoundingClientRect(); try{ b.animate([{transform:'translate('+(r0[i].left-r.left)+'px,'+(r0[i].top-r.top)+'px)'},{transform:'none'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'}); }catch(e){} });
+        bs.forEach(function(b,i){ var r=b.getBoundingClientRect(); try{ b.animate([{transform:'translate('+(r0[i].left-r.left)+'px,'+(r0[i].top-r.top)+'px)'},{transform:'none'}],{duration:800,easing:'cubic-bezier(.4,0,.2,1)'}); }catch(e){ registrarError('64-juegos-nuevos:mezclar',e); } });
       }
       ronda();
     }});
@@ -7998,7 +8014,7 @@ var ENGLISH = {
     }});
   function animTap(n,c){ animarTap(n,c,600); }
   function aDe(n){ return n.indexOf('el ')===0 ? 'al '+n.slice(3) : 'a '+n; }
-  function nombreJugador(){ var p=null; try{ p=perfilActivo(); }catch(e){} return p?p.nombre:'tu amiga'; }
+  function nombreJugador(){ var p=null; try{ p=perfilActivo(); }catch(e){ registrarError('64-juegos-nuevos:nombreJugador',e); } return p?p.nombre:'tu peque'; }
   function listoLista(){ return generoGuiaActual()==='m'?'listo':'lista'; }
 
   /* ---------- ¡A VESTIRSE! (ropa según la situación) ---------- */
@@ -8016,7 +8032,7 @@ var ENGLISH = {
   var VEST_NIV=[{s:3,r:1,d:2},{s:3,r:1,d:3},{s:4,r:2,d:2},{s:5,r:2,d:3},{s:6,r:2,d:4},{s:7,r:3,d:3},{s:8,r:3,d:3},{s:9,r:3,d:4},{s:10,r:3,d:4},{s:10,r:3,d:5}];
   function visteLucia(){ abrirJuego('vestir'); }
   defJuego({id:'vestir',titulo:'¡A vestirse!',ico:'🧣',escena:'cielo',niveles:10,
-    intro:'Mira qué tiempo hace y elige la ropa que ponerle a Lucía.',
+    get intro(){ return 'Mira qué tiempo hace y elige la ropa para '+nombreJugador()+'.'; },
     rondas:function(n){ return Math.min(6,3+Math.floor(n/3)); },
     iniciar:function(ctx){
       var cf=VEST_NIV[ctx.nivel-1], orden=jeSortear(VEST.slice(0,cf.s),cf.s), i=0;
@@ -8167,7 +8183,7 @@ var ENGLISH = {
           } else { setTimeout(guiar,700); }
         }
         tina.style.touchAction='none';   // frotar con el dedo no debe desplazar la página
-        tina.addEventListener('pointerdown',function(e){ if(terminado) return; tina.dataset.d='1'; prev=null; cursor.classList.add('on'); try{ tina.setPointerCapture(e.pointerId); }catch(_){ } mover(e,true); });
+        tina.addEventListener('pointerdown',function(e){ if(terminado) return; tina.dataset.d='1'; prev=null; cursor.classList.add('on'); try{ tina.setPointerCapture(e.pointerId); }catch(_){ registrarError('64-juegos-nuevos:siguiente',_); } mover(e,true); });
         tina.addEventListener('pointermove',function(e){ if(tina.dataset.d!=='1') return; e.preventDefault(); mover(e,false); });
         ['pointerup','pointercancel'].forEach(function(ev){ tina.addEventListener(ev,function(){ tina.dataset.d=''; prev=null; cursor.classList.remove('on'); }); });
         manchas.forEach(pintar);
@@ -8306,7 +8322,7 @@ var ENGLISH = {
             if(total<=0.001 && !hechoLimpio) fin();
           }
           zona.style.touchAction='none';   // limpiar con el dedo no debe desplazar la página
-          zona.addEventListener('pointerdown',function(e){ abajo=true; prev=null; cursor.classList.add('on'); try{ zona.setPointerCapture(e.pointerId); }catch(_){ } limpiar(e,true); });
+          zona.addEventListener('pointerdown',function(e){ abajo=true; prev=null; cursor.classList.add('on'); try{ zona.setPointerCapture(e.pointerId); }catch(_){ registrarError('65-burbujas:limpiar',_); } limpiar(e,true); });
           zona.addEventListener('pointermove',function(e){ if(!abajo) return; e.preventDefault(); limpiar(e,false); });
           ['pointerup','pointercancel'].forEach(function(ev){ zona.addEventListener(ev,function(){ abajo=false; prev=null; cursor.classList.remove('on'); }); });
           var vig=setInterval(function(){ if(!document.body.contains(zona)){ cursor.remove(); clearInterval(vig); } },700);
@@ -8813,7 +8829,7 @@ var ENGLISH = {
   function borradorPoner(clave,dato){   // dato null = borrar
     _borrMem[clave]=dato;
     borradorBD(function(bd){ if(!bd) return;
-      try{ var st=bd.transaction('b','readwrite').objectStore('b'); if(dato) st.put(dato,clave); else st['delete'](clave); }catch(e){} });
+      try{ var st=bd.transaction('b','readwrite').objectStore('b'); if(dato) st.put(dato,clave); else st['delete'](clave); }catch(e){ registrarError('71-crear:borradorPoner',e); } });
   }
   function borradorLeer(clave,cb){
     if(clave in _borrMem){ cb(_borrMem[clave]); return; }
@@ -8828,7 +8844,7 @@ var ENGLISH = {
     Object.keys(_borrMem).forEach(function(k){ if(k.indexOf(prefijo)===0) _borrMem[k]=null; });
     borradorBD(function(bd){ if(!bd) return;
       try{ var st=bd.transaction('b','readwrite').objectStore('b'), rq=st.getAllKeys();
-        rq.onsuccess=function(){ rq.result.forEach(function(k){ if(String(k).indexOf(prefijo)===0) st['delete'](k); }); }; }catch(e){} });
+        rq.onsuccess=function(){ rq.result.forEach(function(k){ if(String(k).indexOf(prefijo)===0) st['delete'](k); }); }; }catch(e){ registrarError('71-crear:borradorOlvidar',e); } });
   }
   function borradorClave(modo){ return 'p'+(perfilActual==null?'0':perfilActual)+':'+modo; }
   /* La pantalla de dibujo activa: {clave, datos():objeto|null, hay():bool, cambiado} */
@@ -8837,7 +8853,7 @@ var ENGLISH = {
   function borradorGuardarYa(){
     if(_borrReloj){ clearTimeout(_borrReloj); _borrReloj=null; }
     var a=_borrAct; if(!a || !a.cambiado) return;
-    a.cambiado=false; try{ borradorPoner(a.clave,a.datos()); }catch(e){}
+    a.cambiado=false; try{ borradorPoner(a.clave,a.datos()); }catch(e){ registrarError('71-crear:borradorGuardarYa',e); }
   }
   function borradorSoltar(){ borradorGuardarYa(); _borrAct=null; }
   function borradorDescartar(){ if(!_borrAct) return; _borrAct.cambiado=false; borradorPoner(_borrAct.clave,null); }
@@ -8900,7 +8916,7 @@ var ENGLISH = {
       // Solo manda el dedo que empezó (la palma se ignora). El lápiz le quita el turno a un toque.
       if(activo!==null && e.pointerId!==activo && !(e.pointerType==='pen' && tipo==='touch')) return;
       e.preventDefault(); activo=e.pointerId; tipo=e.pointerType;
-      try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){ registrarError('71-crear:soltar',_); }
       var p=pos(e); ux=p.x; uy=p.y; if(_borrAct) _borrAct.cambiado=true; if(op.alDibujar) op.alDibujar(); trazo(null,p);
     });
     cv.addEventListener('pointermove',function(e){
@@ -8993,7 +9009,7 @@ var ENGLISH = {
             if(!(datos[i]>250 && datos[i+1]>250 && datos[i+2]>250)){ pts.push({x:x/dpr,y:y/dpr}); }
           }
         }
-      }catch(e){}
+      }catch(e){ registrarError('71-crear:calcularMascara',e); }
       // Reduce a un número manejable de puntos representativos.
       if(pts.length>220){ var k=Math.ceil(pts.length/220); pts=pts.filter(function(_,i){return i%k===0;}); }
       return pts;
@@ -9045,7 +9061,7 @@ var ENGLISH = {
       registrarStat('trazado', r.nivel==='alto');
       if(r.nivel==='alto'){ sonidoGane(); hablar('¡Muy bien!'); if(!reduce()){var rc=wrap.getBoundingClientRect(); chispas(rc.left+rc.width/2,rc.top+rc.height/2);} setTimeout(function(){ir(1);},900); }
       else if(r.nivel==='medio'){ sonidoBien(); hablar('¡Muy bien! Probemos otra vez'); setTimeout(function(){guia();decir();},900); }
-      else { sonidoBien(); hablar('¡Lo intentaste! Hagámoslo otra vez juntas'); setTimeout(function(){guia();decir();},900); }
+      else { sonidoBien(); hablar('¡Lo intentaste! Vamos a hacerlo otra vez'); setTimeout(function(){guia();decir();},900); }
     });
     tA.addEventListener('click',function(){guia();setL='ABC';idx=0;marcarSet();if(hoja)hoja.repintar();decir();});
     tN.addEventListener('click',function(){guia();setL='123';idx=0;marcarSet();if(hoja)hoja.repintar();decir();});
@@ -9091,7 +9107,7 @@ var ENGLISH = {
     cab.appendChild(el('div',{clase:'mc-txt'},[cabT,cabS]));
     var cabPj=personaje('cami','feliz',96); cabPj.classList.add('mc-pj'); cab.appendChild(cabPj);
     _setTimeout(function(){ animarPersonaje(cabPj.querySelector('svg'),'saluda'); },300);
-    var TITULOS={dibujar:['Pintar','Pinta lo que quieras'],colorear:['Colorear','Elige un dibujo y píntalo'],crear:['Dibuja conmigo','Paso a paso, juntas'],galeria:['Mi exposición','Tus dibujos colgados']};
+    var TITULOS={dibujar:['Pintar','Pinta lo que quieras'],colorear:['Colorear','Elige un dibujo y píntalo'],crear:['Dibuja conmigo','Paso a paso'],galeria:['Mi exposición','Tus dibujos colgados']};
     cont.appendChild(cab);
     cont.appendChild(tabs);cont.appendChild(wrap);cont.appendChild(tools);app.appendChild(cont);
 
@@ -9143,7 +9159,7 @@ var ENGLISH = {
       toolBtn('<span aria-hidden="true">🧽</span><span class="solo-lector">Borrador</span>',function(){color='#FFFFFF';grosor=30;sw.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});sw.marcar();},fh);
       var hoja=null;
       toolBtnDoble(ICO_LIMPIAR,function(){ if(hoja){ hoja.limpiar(); borradorDescartar(); } _crea.dib=false;hablar('Hoja limpia');},fh);
-      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev,function(){ _crea.dib=false; if(cv.isConnected) borradorDescartar(); }); }catch(e){} },fh);
+      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev,function(){ _crea.dib=false; if(cv.isConnected) borradorDescartar(); }); }catch(e){ registrarError('71-crear:verDibujar',e); } },fh);
       function iniciar(){ if(!wrap.clientWidth||!wrap.clientHeight){setTimeout(iniciar,50);return;}
         if(!cv.isConnected) return;
         hoja=hojaDibujo({wrap:wrap,cv:cv,modo:'dibujar',color:function(){return color;},grosor:function(){return grosor;},
@@ -9179,7 +9195,7 @@ var ENGLISH = {
         if(pasoIdx<PASOS_CREAR.length-1){ sonidoBien(); pasoIdx++; actualizarBanner(); if(hoja && hoja.hay()) borradorCambio(); }
         else { sonidoGane(); hablar('¡Mira tu dibujo! Qué bonito');
           if(!reduce()){ var r=btnListo.getBoundingClientRect(); chispas(r.left+r.width/2,r.top+r.height/2); }
-          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(ok){ if(ok && cv.isConnected) borradorDescartar(); desbloquear('crea_win'); }); _crea.crear=false; }catch(e){}
+          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(ok){ if(ok && cv.isConnected) borradorDescartar(); desbloquear('crea_win'); }); _crea.crear=false; }catch(e){ registrarError('71-crear:limpiar',e); }
           btnListo.disabled=true; btnListo.style.opacity='.5';
         }
       },fh);
@@ -9513,7 +9529,7 @@ var ENGLISH = {
       if(stk){ colActivarSticker(stk); var p0=colPunto(svg,e), t0=colTraslado(stk);
         drag={g:stk,p0:p0,t0:t0,movio:false,id:e.pointerId,
           timer:_setTimeout(function(){ if(drag && !drag.movio && _col===C){ var g=drag.g; drag=null; colQuitarSticker(g,true); } },650)};
-        try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+        try{ svg.setPointerCapture(e.pointerId); }catch(_){ registrarError('72-colorear:colEventosLienzo',_); }
         return; }
       colActivarSticker(null);
       if(C.sticker){ colPonerSticker(colPunto(svg,e),e); return; }
@@ -9563,7 +9579,7 @@ var ENGLISH = {
     })(t0);
     _setTimeout(function(){ if(r._tok===tok){ r.style.fill=fill; colCancelarOla(r); } },dur+250); // por si rAF se pausa
   }
-  function colCancelarOla(r){ if(r._ola){ try{ r._ola.g.remove(); r._ola.cp.remove(); }catch(_){} r._ola=null; } }
+  function colCancelarOla(r){ if(r._ola){ try{ r._ola.g.remove(); r._ola.cp.remove(); }catch(_){ registrarError('72-colorear:colCancelarOla',_); } r._ola=null; } }
 
   function colPintarRegion(r,e){
     var C=_col, paint=colPinturaActual(), antes=r.getAttribute('data-p')||'', i=r.getAttribute('data-i');
@@ -9832,7 +9848,7 @@ var ENGLISH = {
     function fin(){ var hx=hexAct; recordarColor(hx); pintarRec(); hablar(nombreColor(hx)); }
     function arrastrar(f,fn){ var act=false;
       function p(e){ var r=f.getBoundingClientRect(); return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); }
-      f.addEventListener('pointerdown',function(e){ act=true; e.preventDefault(); try{ f.setPointerCapture(e.pointerId); }catch(_){} fn(p(e)); f.focus(); });
+      f.addEventListener('pointerdown',function(e){ act=true; e.preventDefault(); try{ f.setPointerCapture(e.pointerId); }catch(_){ registrarError('72-colorear:p',_); } fn(p(e)); f.focus(); });
       f.addEventListener('pointermove',function(e){ if(act){ e.preventDefault(); fn(p(e)); } });
       function soltar(){ if(act){ act=false; fin(); } }
       f.addEventListener('pointerup',soltar); f.addEventListener('pointercancel',soltar);
@@ -9974,7 +9990,7 @@ var ENGLISH = {
     });
     app.appendChild(enProgreso());
     app.appendChild(box);
-    _setTimeout(function(){ hablarEN('Hello! Welcome to English World!',{fin:function(){ if(progIngles.soporte==='es') hablar('¡Hola! Bienvenida al mundo en inglés','es',{encolar:true}); }}); },350);
+    _setTimeout(function(){ hablarEN('Hello! Welcome to English World!',{fin:function(){ if(progIngles.soporte==='es') hablar('¡Hola! Este es el mundo en inglés','es',{encolar:true}); }}); },350);
   }
   /* Cambiar el apoyo: español + inglés, o solo inglés. */
   function selectorSoporte(){
@@ -10450,7 +10466,7 @@ var ENGLISH = {
     if(_nocheM){
       if(!sonido || !ajustes.efectos){ musicaNocheDetener(); nocheMusicaUI(); }
       else { NOCHE.vol=+f.toFixed(3);
-        try{ _nocheM.master.gain.setTargetAtTime(NOCHE_NIVEL*f*f,_nocheM.c.currentTime,0.5); }catch(e){} }
+        try{ _nocheM.master.gain.setTargetAtTime(NOCHE_NIVEL*f*f,_nocheM.c.currentTime,0.5); }catch(e){ registrarError('86-noche:nocheTick',e); } }
     }
     nocheResta();
   }
@@ -10492,7 +10508,7 @@ var ENGLISH = {
     }
     NOCHE.apagado=true; NOCHE.pendiente=false; NOCHE.hablando=false; NOCHE.fin=0; NOCHE.min=0;
     musicaNocheDetener(); _genVoz++;
-    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('86-noche:nocheTerminar',e); } }
     nocheApagonMostrar();
   }
   function nocheApagonMostrar(){
@@ -10503,7 +10519,7 @@ var ENGLISH = {
     var b=el('button',{clase:'noche-btn',html:'<span aria-hidden="true">←</span> Volver',on:{click:function(){ mundoNoche(); }}});
     ov.appendChild(b);
     document.body.appendChild(ov);
-    try{ b.focus({preventScroll:true}); }catch(e){}
+    try{ b.focus({preventScroll:true}); }catch(e){ registrarError('86-noche:nocheApagonMostrar',e); }
   }
   function nocheApagonQuitar(){ var o=document.getElementById('nocheApagon'); if(o) o.remove(); }
 
@@ -10560,8 +10576,8 @@ var ENGLISH = {
     var m=_nocheM; _nocheM=null; NOCHE.musica=false; NOCHE.vol=0;
     if(!m) return;
     window.clearInterval(m.h);
-    try{ var t=m.c.currentTime; m.master.gain.cancelScheduledValues(t); m.master.gain.setTargetAtTime(0.0001,t,0.08); }catch(e){}
-    _setTimeout(function(){ try{ m.master.disconnect(); }catch(e){} },900);
+    try{ var t=m.c.currentTime; m.master.gain.cancelScheduledValues(t); m.master.gain.setTargetAtTime(0.0001,t,0.08); }catch(e){ registrarError('86-noche:musicaNocheDetener',e); }
+    _setTimeout(function(){ try{ m.master.disconnect(); }catch(e){ registrarError('86-noche:musicaNocheDetener',e); } },900);
   }
 
   /* ---------- Piezas visuales ---------- */
@@ -10616,7 +10632,7 @@ var ENGLISH = {
     var bSig=el('button',{clase:'noche-flecha',attrs:{'aria-label':'Página siguiente'},html:NOCHE_SVG_DER,on:{click:function(){ ir(S.i+1,true); }}});
     var bOir=el('button',{clase:'noche-flecha oir',attrs:{'aria-label':'Escuchar otra vez'},html:NOCHE_SVG_ALTAVOZ,on:{click:function(){ narrar(); }}});
     var ctl=el('div',{clase:'noche-ctl'},[bAnt,bOir,bSig]);
-    var sw=el('button',{clase:'noche-sw',attrs:{role:'switch','aria-checked':NOCHE.auto?'true':'false'},html:'<span class="sw-pista" aria-hidden="true"><span class="sw-bola"></span></span><span class="sw-t">Leer sola</span>',
+    var sw=el('button',{clase:'noche-sw',attrs:{role:'switch','aria-checked':NOCHE.auto?'true':'false'},html:'<span class="sw-pista" aria-hidden="true"><span class="sw-bola"></span></span><span class="sw-t">Automático</span>',
       on:{click:function(){ NOCHE.auto=!NOCHE.auto; sw.setAttribute('aria-checked',NOCHE.auto?'true':'false'); sonidoTap();
         if(NOCHE.auto && !NOCHE.hablando) programar(S.tok); }}});
     c.appendChild(el('div',{clase:'noche-cuento-t',texto:cu.t}));
@@ -10759,6 +10775,7 @@ var ENGLISH = {
   function hashPin(salHex,pin,iter){ return segPbkdf2Hex(pin,salHex,iter||PIN_ITER); }   // promesa → hex
   function pinEsLegado(p){ return typeof p==='string' && /^[a-z0-9]{1,16}:[a-z0-9]{1,16}$/.test(p); }
   function pinEsNuevo(p){ var m=typeof p==='string' && /^p2\$(\d{5,7})\$[0-9a-f]{32}\$[0-9a-f]{64}$/.exec(p); return !!m && +m[1]>=100000 && +m[1]<=2000000; }
+  var ESPERA_PIN_S=60;
   function pinGuardado(){ var p=ajustes.pin; return (pinEsNuevo(p) || pinEsLegado(p)) ? p : null; }
   /* Promesa<boolean>. Comparación en tiempo constante. */
   function verificarPin(pin){
@@ -10782,7 +10799,7 @@ var ENGLISH = {
      La verificación es asíncrona pero la API no cambia. Bloqueo por intentos: persistente (01-seguridad.js). */
   function puertaPadres(alAbrir,alCancelar,opciones){
     opciones=opciones||{};
-    try{ segRefrescarAjustes(); }catch(e){}
+    try{ segRefrescarAjustes(); }catch(e){ registrarError('90-padres:puertaPadres',e); }
     var creando=!!opciones.cambiar || !pinGuardado(), primero=null, valor='', ocupado=false, abierta=true, reloj=null;
     var ov=el('div',{clase:'overlay puerta',attrs:{role:'dialog','aria-modal':'true','aria-labelledby':'puerta-t'}});
     var card=el('div',{clase:'overlay-card adulto puerta-card'});
@@ -10842,22 +10859,38 @@ var ENGLISH = {
         if(segRegistrarFallo()>0) revisarBloqueo(); else msg.textContent='PIN incorrecto.';
       },function(){ ocupado=false; if(abierta){ valor=''; pintarPuntos(); msg.textContent='No se pudo comprobar el PIN. Inténtalo de nuevo.'; } });
     }
-    /* Recuperación: exige escribir una frase (una niña que no lee no puede hacerlo).
-       Solo quita el PIN; no borra ningún dato. */
+    /* Recuperación sin cuenta: una multiplicación (distinta cada vez) y 60 s de espera.
+       Solo quita el PIN; no borra ningún dato. Cancelar o recargar obliga a empezar de nuevo. */
     function recuperar(){
-      card.innerHTML='';
+      card.innerHTML=''; document.removeEventListener('keydown',onKey);
+      var a, b;
+      function cancelar(){ cerrar(); if(alCancelar) alCancelar(); }
       card.appendChild(el('h2',{texto:'Restablecer PIN'}));
-      card.appendChild(el('p',{clase:'puerta-sub',texto:'Escribe exactamente: BORRAR PIN — se quitará el PIN (los datos no se borran) y podrás crear uno nuevo.'}));
-      var inp=el('input',{attrs:{type:'text',autocomplete:'off','aria-label':'Frase de confirmación',autocapitalize:'characters'}});
-      card.appendChild(el('label',{clase:'campo'},[inp]));
-      var m2=el('p',{clase:'pin-msg',attrs:{role:'alert'}}); card.appendChild(m2);
-      card.appendChild(el('div',{clase:'overlay-btns'},[
-        el('button',{clase:'btn-adulto',texto:'Cancelar',on:{click:function(){ cerrar(); if(alCancelar) alCancelar(); }}}),
-        el('button',{clase:'btn-adulto primario',texto:'Restablecer',on:{click:function(){
-          if(inp.value.trim().toUpperCase()==='BORRAR PIN'){ ajustes.pin=null; guardarAjustes(); segLimpiarBloqueo(); cerrar(); puertaPadres(alAbrir,alCancelar); }
-          else m2.textContent='El texto no coincide.'; }}})
-      ]));
-      inp.focus();
+      var sub2=el('p',{clase:'puerta-sub',texto:'Resuelve la cuenta. Después habrá una espera de '+ESPERA_PIN_S+' segundos. Los datos no se borran.'});
+      var cuenta=el('p',{clase:'puerta-cuenta'});
+      var inp=el('input',{attrs:{type:'text',inputmode:'numeric',pattern:'[0-9]*',autocomplete:'off',maxlength:'4','aria-label':'Resultado de la multiplicación'}});
+      var campo=el('label',{clase:'campo'},[inp]);
+      var m2=el('p',{clase:'pin-msg',attrs:{role:'alert'}});
+      function nueva(){ a=12+rnd(88); b=3+rnd(7); cuenta.textContent='¿Cuánto es '+a+' × '+b+'?'; inp.value=''; }
+      var comprobar=el('button',{clase:'btn-adulto primario',texto:'Comprobar',on:{click:function(){
+        if(!cuenta.isConnected) return; if(inp.value.trim()===String(a*b)) esperar(); else { m2.textContent='No es correcto. Prueba con esta otra.'; nueva(); inp.focus(); } }}});
+      var botones=el('div',{clase:'overlay-btns'},[el('button',{clase:'btn-adulto',texto:'Cancelar',on:{click:cancelar}}),comprobar]);
+      [sub2,cuenta,campo,m2,botones].forEach(function(n){ card.appendChild(n); });
+      function esperar(){
+        var fin=Date.now()+ESPERA_PIN_S*1000;
+        cuenta.remove(); campo.remove(); comprobar.disabled=true; comprobar.textContent='Crear PIN nuevo';
+        function paso(){
+          var s=Math.ceil((fin-Date.now())/1000);
+          if(s>0){ m2.textContent='Espera '+s+' s…'; return; }
+          window.clearInterval(reloj); reloj=null; m2.textContent='Ya puedes crear un PIN nuevo.'; comprobar.disabled=false;
+          listo=true;
+        }
+        var listo=false;
+        comprobar.addEventListener('click',function(){ if(!listo) return; ajustes.pin=null; guardarAjustes(); segLimpiarBloqueo(); cerrar(); puertaPadres(alAbrir,alCancelar); });
+        if(reloj) window.clearInterval(reloj);
+        reloj=window.setInterval(paso,500); paso();
+      }
+      nueva(); inp.focus();
     }
     textos(); revisarBloqueo();
     var t1=card.querySelector('.pin-tecla'); if(t1) t1.focus();
@@ -10901,7 +10934,7 @@ var ENGLISH = {
     app.appendChild(cont);
     ({resumen:secResumen,semana:secSemana,progreso:secProgreso,ingles:secIngles,ajustes:secAjustes,perfiles:secPerfiles,datos:secDatos}[seccion]||secResumen)(cuerpo);
   }
-  function detenerEscuchaPadres(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+  function detenerEscuchaPadres(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('90-padres:detenerEscuchaPadres',e); } } }
   function cambiarPerfilAdulto(id){ guardarSesionActual(); perfilActual=String(id); cargarTodoPerfil(); sesionInicio=Date.now(); sesionEnPausa=false; sesionActividades={}; sesionAciertos=0; sesionIntentos=0; }
   function tarjeta(titulo,hijos){ var c=el('div',{clase:'repfila'}); if(titulo) c.appendChild(el('h3',{texto:titulo})); (hijos||[]).forEach(function(h){ if(h) c.appendChild(h); }); return c; }
   function dato(n,lbl){ return el('div',{clase:'dato'},[el('b',{texto:String(n)}),el('span',{texto:lbl})]); }
@@ -11004,7 +11037,7 @@ var ENGLISH = {
       c.appendChild(tarjeta('Jugadores',filasJug));
     }
     c.appendChild(tarjeta('Micrófono en "Repeat with me" (opcional)',[
-      interruptor('Permitir que Lucía use el micrófono','Apagado por defecto. Nunca se guarda audio. Aviso de privacidad: en Safari y Chrome el reconocimiento de voz puede procesarse en servidores de Apple o Google. La app solo compara el texto reconocido con la palabra y lo descarta.',ajustes.mic,function(v){ ajustes.mic=v; guardarAjustes(); }),
+      interruptor('Permitir usar el micrófono','Apagado por defecto. Nunca se guarda audio. Aviso de privacidad: en Safari y Chrome el reconocimiento de voz puede procesarse en servidores de Apple o Google. La app solo compara el texto reconocido con la palabra y lo descarta.',ajustes.mic,function(v){ ajustes.mic=v; guardarAjustes(); }),
       el('p',{clase:'nota',texto:micDisponible()?'Este navegador permite reconocimiento de voz.':'Este navegador no ofrece reconocimiento de voz: el juego funcionará solo escuchando y repitiendo.'})
     ]));
     c.appendChild(tarjeta('PIN de adultos',[
@@ -11037,9 +11070,9 @@ var ENGLISH = {
   }
 
   /* ---------- DATOS: exportar, importar, reiniciar ---------- */
-  function clavesApp(){ var r=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lucia_')===0) r.push(k); } }catch(e){} return r; }
+  function clavesApp(){ var r=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lucia_')===0) r.push(k); } }catch(e){ registrarError('90-padres:clavesApp',e); } return r; }
   function exportarDatos(){
-    var datos={}; clavesApp().forEach(function(k){ datos[k]=localStorage.getItem(k); });
+    var datos=respaldoInstantanea();   // todo menos el PIN y el bloqueo por intentos
     var paquete={app:'lucia-aprende-jugando',formato:1,version:VERSION_APP,fecha:new Date().toISOString(),datos:datos};
     var blob=new Blob([JSON.stringify(paquete)],{type:'application/json'});
     var url=URL.createObjectURL(blob), a=el('a',{attrs:{href:url,download:'lucia-respaldo-'+fechaLocal()+'.json'}});
@@ -11049,7 +11082,7 @@ var ENGLISH = {
   var CLAVE_VALIDA=/^lucia_(perfiles|bilingue|ajustes|completados|stats|galeria|explorado|stickers|p[012]_(niveles|config|completados|stats|explorado|stickers|stickersFechas|adapt|limite|sesiones|galeria|ingles|descanso|premios|colorear|extra|juegos))$/;
   /* Validación y reemplazo compartidos por importarDatos y la restauración automática (94-respaldo-auto.js). */
   function validarPaquete(p){
-    if(!esObjeto(p) || p.app!=='lucia-aprende-jugando' || !esObjeto(p.datos)) return {error:'El archivo no es un respaldo de Lucía.'};
+    if(!esObjeto(p) || p.app!=='lucia-aprende-jugando' || !esObjeto(p.datos)) return {error:'El archivo no es un respaldo de esta app.'};
     var datos=respaldoRecuperarNuevos(p.datos,segLimpiarImportacion(p.datos,CLAVE_VALIDA));   // forma y tamaño por clave; jamás ajustes/PIN/bloqueo (01-seguridad.js)
     var claves=Object.keys(datos);
     if(!claves.length) return {error:'El respaldo no contiene datos.'};
@@ -11063,7 +11096,7 @@ var ENGLISH = {
       borradorOlvidar('');
       return null;
     }catch(e){ // si falla (cuota), se restaura lo anterior
-      try{ clavesApp().forEach(function(k){ localStorage.removeItem(k); }); Object.keys(copia).forEach(function(k){ localStorage.setItem(k,copia[k]); }); }catch(e2){}
+      try{ clavesApp().forEach(function(k){ localStorage.removeItem(k); }); Object.keys(copia).forEach(function(k){ localStorage.setItem(k,copia[k]); }); }catch(e2){ registrarError('90-padres:reemplazarDatos',e2); }
       return 'No hay espacio suficiente para importar. No se cambió nada.';
     }
   }
@@ -11071,7 +11104,7 @@ var ENGLISH = {
     if(!archivo || archivo.size>15*1024*1024){ cb('El archivo no es válido o es demasiado grande.'); return; }
     var lector=new FileReader();
     lector.onload=function(){
-      var p; try{ p=JSON.parse(String(lector.result)); }catch(e){ cb('El archivo no es un respaldo de Lucía.'); return; }
+      var p; try{ p=JSON.parse(String(lector.result)); }catch(e){ cb('El archivo no es un respaldo de esta app.'); return; }
       var v=validarPaquete(p); if(v.error){ cb(v.error); return; }
       confirmar('Se reemplazará el progreso actual de este dispositivo por el del respaldo ('+v.claves.length+' datos, del '+String(p.fecha||'').slice(0,10)+'). ¿Continuar?','Importar',function(){
         cb(reemplazarDatos(v.datos,v.claves));
@@ -11080,7 +11113,18 @@ var ENGLISH = {
     lector.onerror=function(){ cb('No se pudo leer el archivo.'); };
     lector.readAsText(archivo);
   }
+  function tarjetaDiagnostico(){
+    var caja=el('div',{clase:'diag',attrs:{'aria-live':'polite'}});
+    var b=el('button',{clase:'btn-adulto',texto:'Ver diagnóstico',attrs:{'aria-expanded':'false'},on:{click:function(){
+      var abrir=!caja.firstChild; caja.innerHTML=''; b.setAttribute('aria-expanded',String(abrir)); if(!abrir) return;
+      var l=listaErrores().slice().reverse();
+      caja.appendChild(l.length? el('ul',{clase:'lista'},l.map(function(x){ return el('li',{texto:new Date(x.hora).toLocaleTimeString('es')+' · '+x.donde+' · '+x.msg+(x.veces>1?' (×'+x.veces+')':'')}); }))
+        : el('p',{clase:'repvacio',texto:'Sin errores desde que se abrió la app.'}));
+    }}});
+    return tarjeta('Diagnóstico',[ el('p',{clase:'nota',texto:'Errores de esta sesión (versión '+VERSION_APP+'). No se envían a ningún lado.'}), b, caja ]);
+  }
   function secDatos(c){
+    c.appendChild(tarjetaDiagnostico());
     c.appendChild(tarjeta('Respaldo',[
       el('p',{clase:'nota',texto:'Descarga un archivo con perfiles, progreso, stickers, palabras en inglés y dibujos. Sirve para pasar el progreso a otro dispositivo o a la versión publicada (GitHub Pages).'}),
       el('button',{clase:'btn-adulto primario',texto:'Exportar progreso',on:{click:exportarDatos}})
@@ -11098,7 +11142,7 @@ var ENGLISH = {
         el('p',{clase:'nota',texto:'Borra retos, stickers, estadísticas, temas explorados y palabras en inglés SOLO de este perfil. Los dibujos de la exposición se conservan.'}),
         el('button',{clase:'btn-adulto peligro',texto:'Reiniciar progreso del perfil',on:{click:function(){
           confirmar('¿Reiniciar el progreso de '+nombrePerfil()+'? Los dibujos se conservan.','Reiniciar',function(){
-            ['niveles','completados','stats','explorado','stickers','stickersFechas','adapt','sesiones','ingles','descanso','premios','colorear','extra','juegos'].forEach(function(b){ try{ localStorage.removeItem(claves(b)); }catch(e){} });
+            ['niveles','completados','stats','explorado','stickers','stickersFechas','adapt','sesiones','ingles','descanso','premios','colorear','extra','juegos'].forEach(function(b){ try{ localStorage.removeItem(claves(b)); }catch(e){ registrarError('90-padres:secDatos',e); } });
             cargarTodoPerfil(); aviso('Progreso reiniciado'); reportePapa('datos'); }); }}})
       ]));
     }
@@ -11106,7 +11150,7 @@ var ENGLISH = {
       el('p',{clase:'nota',texto:'Elimina todos los perfiles, el progreso, los dibujos, los ajustes y el PIN de este dispositivo.'}),
       el('button',{clase:'btn-adulto peligro',texto:'Borrar toda la información',on:{click:function(){
         confirmar('¿Eliminar TODA la información de la app en este dispositivo? No se puede deshacer.','Eliminar todo',function(){
-          clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+          clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){ registrarError('90-padres:secDatos',e); } });
           borradorOlvidar('');
           ajustes=JSON.parse(JSON.stringify(AJUSTES_DEF)); sonido=true; perfilActual=null; pantallaPerfiles(); }); }}})
     ]));
@@ -11202,7 +11246,7 @@ var ENGLISH = {
       info.textContent=tonoVoz!==1?('Este dispositivo no tiene una voz de '+ajustes.generoVoz+' en español: uso '+n+' con un tono '+(ajustes.generoVoz==='hombre'?'más grave':'más agudo')+'.'):('Voz en uso: '+n+(vozEN?' · Inglés: '+vozEN.name:'')+'.'); }
     function probar(){ var p=perfilActivo(); hablar('¡Hola'+(p?', '+p.nombre:'')+'! Vamos a jugar y aprender juntos.'); }
     elegirVoz(); pintar();
-    if('speechSynthesis' in window){ try{ speechSynthesis.addEventListener('voiceschanged',function(){ if(document.body.contains(cont)) pintar(); }); }catch(e){} }
+    if('speechSynthesis' in window){ try{ speechSynthesis.addEventListener('voiceschanged',function(){ if(document.body.contains(cont)) pintar(); }); }catch(e){ registrarError('90-padres:probar',e); } }
     [600,1800,4000].forEach(function(ms){ _setTimeout(function(){ if(document.body.contains(cont) && !vocesES.length){ elegirVoz(); if(vocesES.length) pintar(); } },ms); });
     return cont;
   }
@@ -11240,7 +11284,7 @@ var ENGLISH = {
     escribir('lucia_inicio',{tiempo:min});
     cargarPerfiles().forEach(function(p){
       escribir(clavePerfil(p.id,'limite'),String(min));
-      try{ localStorage.removeItem(clavePerfil(p.id,'descanso')); }catch(e){}
+      try{ localStorage.removeItem(clavePerfil(p.id,'descanso')); }catch(e){ registrarError('92-inicio-padres:aplicarTiempoJuego',e); }
       escribir(clavePerfil(p.id,'extra'),{fecha:fechaLocal(),base:minutosUsadosHoyDe(p.id)});
     });
     limiteMostrado=false; avisoPrevio=false;
@@ -11412,7 +11456,7 @@ var ENGLISH = {
   var RESPALDO_DIAS=7, RESPALDO_MAX=4, RESPALDO_BD='lucia_respaldos', RESPALDO_TABLA='copias';
   var RESPALDO={soportado:false, estado:'pendiente', lista:[], nuevo:false, error:'', vacioAlAbrir:false, ocultarOferta:false, oyentes:[]};
 
-  function respaldoAvisar(){ RESPALDO.oyentes.slice().forEach(function(f){ try{ f(); }catch(e){} }); }
+  function respaldoAvisar(){ RESPALDO.oyentes.slice().forEach(function(f){ try{ f(); }catch(e){ registrarError('94-respaldo-auto:respaldoAvisar',e); } }); }
   function respaldoAbrirBD(){
     return new Promise(function(ok,mal){
       var rq;
@@ -11427,7 +11471,7 @@ var ENGLISH = {
     return respaldoAbrirBD().then(function(db){
       return new Promise(function(ok,mal){
         var res, tx;
-        try{ tx=db.transaction(RESPALDO_TABLA,modo); var rq=fn(tx.objectStore(RESPALDO_TABLA)); if(rq) rq.onsuccess=function(){ res=rq.result; }; }catch(e){ try{ db.close(); }catch(e2){} mal(e); return; }
+        try{ tx=db.transaction(RESPALDO_TABLA,modo); var rq=fn(tx.objectStore(RESPALDO_TABLA)); if(rq) rq.onsuccess=function(){ res=rq.result; }; }catch(e){ try{ db.close(); }catch(e2){ registrarError('94-respaldo-auto:respaldoTx',e2); } mal(e); return; }
         tx.oncomplete=function(){ db.close(); ok(res); };
         tx.onerror=tx.onabort=function(){ db.close(); mal(tx.error||new Error('transacción fallida')); };
       });
@@ -11538,7 +11582,7 @@ var ENGLISH = {
      inglés) se sanean aquí para que sobrevivan a importar/restaurar. Idempotente. */
   function respaldoRecuperarNuevos(orig,limpios){
     var perfilesOk=null;
-    try{ perfilesOk=(JSON.parse(limpios.lucia_perfiles||'null')||[]).map(function(p){ return String(p.id); }); }catch(e){}
+    try{ perfilesOk=(JSON.parse(limpios.lucia_perfiles||'null')||[]).map(function(p){ return String(p.id); }); }catch(e){ registrarError('94-respaldo-auto:respaldoRecuperarNuevos',e); }
     Object.keys(orig).forEach(function(k){
       var m=/^lucia_p([012])_(stickersFechas|ingles)$/.exec(k); if(!m || typeof orig[k]!=='string') return;
       if(perfilesOk && perfilesOk.indexOf(m[1])<0) return;
@@ -11819,12 +11863,12 @@ var ENGLISH = {
     function viejo(){
       var ta=el('textarea',{attrs:{readonly:'readonly','aria-hidden':'true',tabindex:'-1'}}); ta.value=texto;
       ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;'; document.body.appendChild(ta);
-      var ok=false; try{ ta.focus(); ta.select(); ta.setSelectionRange(0,texto.length); ok=document.execCommand('copy'); }catch(e){}
+      var ok=false; try{ ta.focus(); ta.select(); ta.setSelectionRange(0,texto.length); ok=document.execCommand('copy'); }catch(e){ registrarError('95-resumen-semanal:viejo',e); }
       ta.remove(); if(ok) cb('execCommand'); else manual();
     }
     try{
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(function(){ cb('clipboard'); },viejo); return; }
-    }catch(e){}
+    }catch(e){ registrarError('95-resumen-semanal:viejo',e); }
     viejo();
   }
 
@@ -11921,10 +11965,10 @@ var ENGLISH = {
 
   /* Service worker: solo cuando se sirve por http(s) (GitHub Pages). Abierto como archivo, no aplica. */
   if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }); });
   }
   /* Pide al navegador que NO borre el progreso por falta de uso (Safari puede limpiar sitios no instalados). */
-  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }); }catch(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }
 
   /* Candado de papás en la barra superior (como en la propuesta Algodón). Solo se ve en
      "¿Quién va a jugar?" y en el inicio; abre la puerta con PIN. */
@@ -11938,7 +11982,7 @@ var ENGLISH = {
     on:{click:function(){ sonidoTap(); hablar('¿Quién va a jugar?'); pantallaPerfiles(); }}});
   btnPapas.parentNode.insertBefore(btnPerfil,btnPapas);
     cargarBilingue(); actualizarBtnIdioma(); actualizarBtnSon();
-  try{ escribir('lucia_version',VERSION_APP); }catch(e){}
+  try{ escribir('lucia_version',VERSION_APP); }catch(e){ registrarError('99-arranque:actualizarBtnIdioma',e); }
   iniciarCrono();
   inicioPadres();   // lo primero que se ve: configuración de papá (con PIN), cada vez que se abre la app
 

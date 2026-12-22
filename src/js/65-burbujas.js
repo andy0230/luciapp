@@ -118,7 +118,7 @@
             if(total<=0.001 && !hechoLimpio) fin();
           }
           zona.style.touchAction='none';   // limpiar con el dedo no debe desplazar la página
-          zona.addEventListener('pointerdown',function(e){ abajo=true; prev=null; cursor.classList.add('on'); try{ zona.setPointerCapture(e.pointerId); }catch(_){ } limpiar(e,true); });
+          zona.addEventListener('pointerdown',function(e){ abajo=true; prev=null; cursor.classList.add('on'); try{ zona.setPointerCapture(e.pointerId); }catch(_){ registrarError('65-burbujas:limpiar',_); } limpiar(e,true); });
           zona.addEventListener('pointermove',function(e){ if(!abajo) return; e.preventDefault(); limpiar(e,false); });
           ['pointerup','pointercancel'].forEach(function(ev){ zona.addEventListener(ev,function(){ abajo=false; prev=null; cursor.classList.remove('on'); }); });
           var vig=setInterval(function(){ if(!document.body.contains(zona)){ cursor.remove(); clearInterval(vig); } },700);

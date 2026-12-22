@@ -14,6 +14,7 @@
   function hashPin(salHex,pin,iter){ return segPbkdf2Hex(pin,salHex,iter||PIN_ITER); }   // promesa → hex
   function pinEsLegado(p){ return typeof p==='string' && /^[a-z0-9]{1,16}:[a-z0-9]{1,16}$/.test(p); }
   function pinEsNuevo(p){ var m=typeof p==='string' && /^p2\$(\d{5,7})\$[0-9a-f]{32}\$[0-9a-f]{64}$/.exec(p); return !!m && +m[1]>=100000 && +m[1]<=2000000; }
+  var ESPERA_PIN_S=60;
   function pinGuardado(){ var p=ajustes.pin; return (pinEsNuevo(p) || pinEsLegado(p)) ? p : null; }
   /* Promesa<boolean>. Comparación en tiempo constante. */
   function verificarPin(pin){
@@ -37,7 +38,7 @@
      La verificación es asíncrona pero la API no cambia. Bloqueo por intentos: persistente (01-seguridad.js). */
   function puertaPadres(alAbrir,alCancelar,opciones){
     opciones=opciones||{};
-    try{ segRefrescarAjustes(); }catch(e){}
+    try{ segRefrescarAjustes(); }catch(e){ registrarError('90-padres:puertaPadres',e); }
     var creando=!!opciones.cambiar || !pinGuardado(), primero=null, valor='', ocupado=false, abierta=true, reloj=null;
     var ov=el('div',{clase:'overlay puerta',attrs:{role:'dialog','aria-modal':'true','aria-labelledby':'puerta-t'}});
     var card=el('div',{clase:'overlay-card adulto puerta-card'});
@@ -97,22 +98,38 @@
         if(segRegistrarFallo()>0) revisarBloqueo(); else msg.textContent='PIN incorrecto.';
       },function(){ ocupado=false; if(abierta){ valor=''; pintarPuntos(); msg.textContent='No se pudo comprobar el PIN. Inténtalo de nuevo.'; } });
     }
-    /* Recuperación: exige escribir una frase (una niña que no lee no puede hacerlo).
-       Solo quita el PIN; no borra ningún dato. */
+    /* Recuperación sin cuenta: una multiplicación (distinta cada vez) y 60 s de espera.
+       Solo quita el PIN; no borra ningún dato. Cancelar o recargar obliga a empezar de nuevo. */
     function recuperar(){
-      card.innerHTML='';
+      card.innerHTML=''; document.removeEventListener('keydown',onKey);
+      var a, b;
+      function cancelar(){ cerrar(); if(alCancelar) alCancelar(); }
       card.appendChild(el('h2',{texto:'Restablecer PIN'}));
-      card.appendChild(el('p',{clase:'puerta-sub',texto:'Escribe exactamente: BORRAR PIN — se quitará el PIN (los datos no se borran) y podrás crear uno nuevo.'}));
-      var inp=el('input',{attrs:{type:'text',autocomplete:'off','aria-label':'Frase de confirmación',autocapitalize:'characters'}});
-      card.appendChild(el('label',{clase:'campo'},[inp]));
-      var m2=el('p',{clase:'pin-msg',attrs:{role:'alert'}}); card.appendChild(m2);
-      card.appendChild(el('div',{clase:'overlay-btns'},[
-        el('button',{clase:'btn-adulto',texto:'Cancelar',on:{click:function(){ cerrar(); if(alCancelar) alCancelar(); }}}),
-        el('button',{clase:'btn-adulto primario',texto:'Restablecer',on:{click:function(){
-          if(inp.value.trim().toUpperCase()==='BORRAR PIN'){ ajustes.pin=null; guardarAjustes(); segLimpiarBloqueo(); cerrar(); puertaPadres(alAbrir,alCancelar); }
-          else m2.textContent='El texto no coincide.'; }}})
-      ]));
-      inp.focus();
+      var sub2=el('p',{clase:'puerta-sub',texto:'Resuelve la cuenta. Después habrá una espera de '+ESPERA_PIN_S+' segundos. Los datos no se borran.'});
+      var cuenta=el('p',{clase:'puerta-cuenta'});
+      var inp=el('input',{attrs:{type:'text',inputmode:'numeric',pattern:'[0-9]*',autocomplete:'off',maxlength:'4','aria-label':'Resultado de la multiplicación'}});
+      var campo=el('label',{clase:'campo'},[inp]);
+      var m2=el('p',{clase:'pin-msg',attrs:{role:'alert'}});
+      function nueva(){ a=12+rnd(88); b=3+rnd(7); cuenta.textContent='¿Cuánto es '+a+' × '+b+'?'; inp.value=''; }
+      var comprobar=el('button',{clase:'btn-adulto primario',texto:'Comprobar',on:{click:function(){
+        if(!cuenta.isConnected) return; if(inp.value.trim()===String(a*b)) esperar(); else { m2.textContent='No es correcto. Prueba con esta otra.'; nueva(); inp.focus(); } }}});
+      var botones=el('div',{clase:'overlay-btns'},[el('button',{clase:'btn-adulto',texto:'Cancelar',on:{click:cancelar}}),comprobar]);
+      [sub2,cuenta,campo,m2,botones].forEach(function(n){ card.appendChild(n); });
+      function esperar(){
+        var fin=Date.now()+ESPERA_PIN_S*1000;
+        cuenta.remove(); campo.remove(); comprobar.disabled=true; comprobar.textContent='Crear PIN nuevo';
+        function paso(){
+          var s=Math.ceil((fin-Date.now())/1000);
+          if(s>0){ m2.textContent='Espera '+s+' s…'; return; }
+          window.clearInterval(reloj); reloj=null; m2.textContent='Ya puedes crear un PIN nuevo.'; comprobar.disabled=false;
+          listo=true;
+        }
+        var listo=false;
+        comprobar.addEventListener('click',function(){ if(!listo) return; ajustes.pin=null; guardarAjustes(); segLimpiarBloqueo(); cerrar(); puertaPadres(alAbrir,alCancelar); });
+        if(reloj) window.clearInterval(reloj);
+        reloj=window.setInterval(paso,500); paso();
+      }
+      nueva(); inp.focus();
     }
     textos(); revisarBloqueo();
     var t1=card.querySelector('.pin-tecla'); if(t1) t1.focus();
@@ -156,7 +173,7 @@
     app.appendChild(cont);
     ({resumen:secResumen,semana:secSemana,progreso:secProgreso,ingles:secIngles,ajustes:secAjustes,perfiles:secPerfiles,datos:secDatos}[seccion]||secResumen)(cuerpo);
   }
-  function detenerEscuchaPadres(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+  function detenerEscuchaPadres(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('90-padres:detenerEscuchaPadres',e); } } }
   function cambiarPerfilAdulto(id){ guardarSesionActual(); perfilActual=String(id); cargarTodoPerfil(); sesionInicio=Date.now(); sesionEnPausa=false; sesionActividades={}; sesionAciertos=0; sesionIntentos=0; }
   function tarjeta(titulo,hijos){ var c=el('div',{clase:'repfila'}); if(titulo) c.appendChild(el('h3',{texto:titulo})); (hijos||[]).forEach(function(h){ if(h) c.appendChild(h); }); return c; }
   function dato(n,lbl){ return el('div',{clase:'dato'},[el('b',{texto:String(n)}),el('span',{texto:lbl})]); }
@@ -259,7 +276,7 @@
       c.appendChild(tarjeta('Jugadores',filasJug));
     }
     c.appendChild(tarjeta('Micrófono en "Repeat with me" (opcional)',[
-      interruptor('Permitir que Lucía use el micrófono','Apagado por defecto. Nunca se guarda audio. Aviso de privacidad: en Safari y Chrome el reconocimiento de voz puede procesarse en servidores de Apple o Google. La app solo compara el texto reconocido con la palabra y lo descarta.',ajustes.mic,function(v){ ajustes.mic=v; guardarAjustes(); }),
+      interruptor('Permitir usar el micrófono','Apagado por defecto. Nunca se guarda audio. Aviso de privacidad: en Safari y Chrome el reconocimiento de voz puede procesarse en servidores de Apple o Google. La app solo compara el texto reconocido con la palabra y lo descarta.',ajustes.mic,function(v){ ajustes.mic=v; guardarAjustes(); }),
       el('p',{clase:'nota',texto:micDisponible()?'Este navegador permite reconocimiento de voz.':'Este navegador no ofrece reconocimiento de voz: el juego funcionará solo escuchando y repitiendo.'})
     ]));
     c.appendChild(tarjeta('PIN de adultos',[
@@ -292,9 +309,9 @@
   }
 
   /* ---------- DATOS: exportar, importar, reiniciar ---------- */
-  function clavesApp(){ var r=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lucia_')===0) r.push(k); } }catch(e){} return r; }
+  function clavesApp(){ var r=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('lucia_')===0) r.push(k); } }catch(e){ registrarError('90-padres:clavesApp',e); } return r; }
   function exportarDatos(){
-    var datos={}; clavesApp().forEach(function(k){ datos[k]=localStorage.getItem(k); });
+    var datos=respaldoInstantanea();   // todo menos el PIN y el bloqueo por intentos
     var paquete={app:'lucia-aprende-jugando',formato:1,version:VERSION_APP,fecha:new Date().toISOString(),datos:datos};
     var blob=new Blob([JSON.stringify(paquete)],{type:'application/json'});
     var url=URL.createObjectURL(blob), a=el('a',{attrs:{href:url,download:'lucia-respaldo-'+fechaLocal()+'.json'}});
@@ -304,7 +321,7 @@
   var CLAVE_VALIDA=/^lucia_(perfiles|bilingue|ajustes|completados|stats|galeria|explorado|stickers|p[012]_(niveles|config|completados|stats|explorado|stickers|stickersFechas|adapt|limite|sesiones|galeria|ingles|descanso|premios|colorear|extra|juegos))$/;
   /* Validación y reemplazo compartidos por importarDatos y la restauración automática (94-respaldo-auto.js). */
   function validarPaquete(p){
-    if(!esObjeto(p) || p.app!=='lucia-aprende-jugando' || !esObjeto(p.datos)) return {error:'El archivo no es un respaldo de Lucía.'};
+    if(!esObjeto(p) || p.app!=='lucia-aprende-jugando' || !esObjeto(p.datos)) return {error:'El archivo no es un respaldo de esta app.'};
     var datos=respaldoRecuperarNuevos(p.datos,segLimpiarImportacion(p.datos,CLAVE_VALIDA));   // forma y tamaño por clave; jamás ajustes/PIN/bloqueo (01-seguridad.js)
     var claves=Object.keys(datos);
     if(!claves.length) return {error:'El respaldo no contiene datos.'};
@@ -318,7 +335,7 @@
       borradorOlvidar('');
       return null;
     }catch(e){ // si falla (cuota), se restaura lo anterior
-      try{ clavesApp().forEach(function(k){ localStorage.removeItem(k); }); Object.keys(copia).forEach(function(k){ localStorage.setItem(k,copia[k]); }); }catch(e2){}
+      try{ clavesApp().forEach(function(k){ localStorage.removeItem(k); }); Object.keys(copia).forEach(function(k){ localStorage.setItem(k,copia[k]); }); }catch(e2){ registrarError('90-padres:reemplazarDatos',e2); }
       return 'No hay espacio suficiente para importar. No se cambió nada.';
     }
   }
@@ -326,7 +343,7 @@
     if(!archivo || archivo.size>15*1024*1024){ cb('El archivo no es válido o es demasiado grande.'); return; }
     var lector=new FileReader();
     lector.onload=function(){
-      var p; try{ p=JSON.parse(String(lector.result)); }catch(e){ cb('El archivo no es un respaldo de Lucía.'); return; }
+      var p; try{ p=JSON.parse(String(lector.result)); }catch(e){ cb('El archivo no es un respaldo de esta app.'); return; }
       var v=validarPaquete(p); if(v.error){ cb(v.error); return; }
       confirmar('Se reemplazará el progreso actual de este dispositivo por el del respaldo ('+v.claves.length+' datos, del '+String(p.fecha||'').slice(0,10)+'). ¿Continuar?','Importar',function(){
         cb(reemplazarDatos(v.datos,v.claves));
@@ -335,7 +352,18 @@
     lector.onerror=function(){ cb('No se pudo leer el archivo.'); };
     lector.readAsText(archivo);
   }
+  function tarjetaDiagnostico(){
+    var caja=el('div',{clase:'diag',attrs:{'aria-live':'polite'}});
+    var b=el('button',{clase:'btn-adulto',texto:'Ver diagnóstico',attrs:{'aria-expanded':'false'},on:{click:function(){
+      var abrir=!caja.firstChild; caja.innerHTML=''; b.setAttribute('aria-expanded',String(abrir)); if(!abrir) return;
+      var l=listaErrores().slice().reverse();
+      caja.appendChild(l.length? el('ul',{clase:'lista'},l.map(function(x){ return el('li',{texto:new Date(x.hora).toLocaleTimeString('es')+' · '+x.donde+' · '+x.msg+(x.veces>1?' (×'+x.veces+')':'')}); }))
+        : el('p',{clase:'repvacio',texto:'Sin errores desde que se abrió la app.'}));
+    }}});
+    return tarjeta('Diagnóstico',[ el('p',{clase:'nota',texto:'Errores de esta sesión (versión '+VERSION_APP+'). No se envían a ningún lado.'}), b, caja ]);
+  }
   function secDatos(c){
+    c.appendChild(tarjetaDiagnostico());
     c.appendChild(tarjeta('Respaldo',[
       el('p',{clase:'nota',texto:'Descarga un archivo con perfiles, progreso, stickers, palabras en inglés y dibujos. Sirve para pasar el progreso a otro dispositivo o a la versión publicada (GitHub Pages).'}),
       el('button',{clase:'btn-adulto primario',texto:'Exportar progreso',on:{click:exportarDatos}})
@@ -353,7 +381,7 @@
         el('p',{clase:'nota',texto:'Borra retos, stickers, estadísticas, temas explorados y palabras en inglés SOLO de este perfil. Los dibujos de la exposición se conservan.'}),
         el('button',{clase:'btn-adulto peligro',texto:'Reiniciar progreso del perfil',on:{click:function(){
           confirmar('¿Reiniciar el progreso de '+nombrePerfil()+'? Los dibujos se conservan.','Reiniciar',function(){
-            ['niveles','completados','stats','explorado','stickers','stickersFechas','adapt','sesiones','ingles','descanso','premios','colorear','extra','juegos'].forEach(function(b){ try{ localStorage.removeItem(claves(b)); }catch(e){} });
+            ['niveles','completados','stats','explorado','stickers','stickersFechas','adapt','sesiones','ingles','descanso','premios','colorear','extra','juegos'].forEach(function(b){ try{ localStorage.removeItem(claves(b)); }catch(e){ registrarError('90-padres:secDatos',e); } });
             cargarTodoPerfil(); aviso('Progreso reiniciado'); reportePapa('datos'); }); }}})
       ]));
     }
@@ -361,7 +389,7 @@
       el('p',{clase:'nota',texto:'Elimina todos los perfiles, el progreso, los dibujos, los ajustes y el PIN de este dispositivo.'}),
       el('button',{clase:'btn-adulto peligro',texto:'Borrar toda la información',on:{click:function(){
         confirmar('¿Eliminar TODA la información de la app en este dispositivo? No se puede deshacer.','Eliminar todo',function(){
-          clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+          clavesApp().forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){ registrarError('90-padres:secDatos',e); } });
           borradorOlvidar('');
           ajustes=JSON.parse(JSON.stringify(AJUSTES_DEF)); sonido=true; perfilActual=null; pantallaPerfiles(); }); }}})
     ]));
@@ -457,7 +485,7 @@
       info.textContent=tonoVoz!==1?('Este dispositivo no tiene una voz de '+ajustes.generoVoz+' en español: uso '+n+' con un tono '+(ajustes.generoVoz==='hombre'?'más grave':'más agudo')+'.'):('Voz en uso: '+n+(vozEN?' · Inglés: '+vozEN.name:'')+'.'); }
     function probar(){ var p=perfilActivo(); hablar('¡Hola'+(p?', '+p.nombre:'')+'! Vamos a jugar y aprender juntos.'); }
     elegirVoz(); pintar();
-    if('speechSynthesis' in window){ try{ speechSynthesis.addEventListener('voiceschanged',function(){ if(document.body.contains(cont)) pintar(); }); }catch(e){} }
+    if('speechSynthesis' in window){ try{ speechSynthesis.addEventListener('voiceschanged',function(){ if(document.body.contains(cont)) pintar(); }); }catch(e){ registrarError('90-padres:probar',e); } }
     [600,1800,4000].forEach(function(ms){ _setTimeout(function(){ if(document.body.contains(cont) && !vocesES.length){ elegirVoz(); if(vocesES.length) pintar(); } },ms); });
     return cont;
   }

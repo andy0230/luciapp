@@ -128,7 +128,7 @@
     if(_nocheM){
       if(!sonido || !ajustes.efectos){ musicaNocheDetener(); nocheMusicaUI(); }
       else { NOCHE.vol=+f.toFixed(3);
-        try{ _nocheM.master.gain.setTargetAtTime(NOCHE_NIVEL*f*f,_nocheM.c.currentTime,0.5); }catch(e){} }
+        try{ _nocheM.master.gain.setTargetAtTime(NOCHE_NIVEL*f*f,_nocheM.c.currentTime,0.5); }catch(e){ registrarError('86-noche:nocheTick',e); } }
     }
     nocheResta();
   }
@@ -170,7 +170,7 @@
     }
     NOCHE.apagado=true; NOCHE.pendiente=false; NOCHE.hablando=false; NOCHE.fin=0; NOCHE.min=0;
     musicaNocheDetener(); _genVoz++;
-    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('86-noche:nocheTerminar',e); } }
     nocheApagonMostrar();
   }
   function nocheApagonMostrar(){
@@ -181,7 +181,7 @@
     var b=el('button',{clase:'noche-btn',html:'<span aria-hidden="true">←</span> Volver',on:{click:function(){ mundoNoche(); }}});
     ov.appendChild(b);
     document.body.appendChild(ov);
-    try{ b.focus({preventScroll:true}); }catch(e){}
+    try{ b.focus({preventScroll:true}); }catch(e){ registrarError('86-noche:nocheApagonMostrar',e); }
   }
   function nocheApagonQuitar(){ var o=document.getElementById('nocheApagon'); if(o) o.remove(); }
 
@@ -238,8 +238,8 @@
     var m=_nocheM; _nocheM=null; NOCHE.musica=false; NOCHE.vol=0;
     if(!m) return;
     window.clearInterval(m.h);
-    try{ var t=m.c.currentTime; m.master.gain.cancelScheduledValues(t); m.master.gain.setTargetAtTime(0.0001,t,0.08); }catch(e){}
-    _setTimeout(function(){ try{ m.master.disconnect(); }catch(e){} },900);
+    try{ var t=m.c.currentTime; m.master.gain.cancelScheduledValues(t); m.master.gain.setTargetAtTime(0.0001,t,0.08); }catch(e){ registrarError('86-noche:musicaNocheDetener',e); }
+    _setTimeout(function(){ try{ m.master.disconnect(); }catch(e){ registrarError('86-noche:musicaNocheDetener',e); } },900);
   }
 
   /* ---------- Piezas visuales ---------- */
@@ -294,7 +294,7 @@
     var bSig=el('button',{clase:'noche-flecha',attrs:{'aria-label':'Página siguiente'},html:NOCHE_SVG_DER,on:{click:function(){ ir(S.i+1,true); }}});
     var bOir=el('button',{clase:'noche-flecha oir',attrs:{'aria-label':'Escuchar otra vez'},html:NOCHE_SVG_ALTAVOZ,on:{click:function(){ narrar(); }}});
     var ctl=el('div',{clase:'noche-ctl'},[bAnt,bOir,bSig]);
-    var sw=el('button',{clase:'noche-sw',attrs:{role:'switch','aria-checked':NOCHE.auto?'true':'false'},html:'<span class="sw-pista" aria-hidden="true"><span class="sw-bola"></span></span><span class="sw-t">Leer sola</span>',
+    var sw=el('button',{clase:'noche-sw',attrs:{role:'switch','aria-checked':NOCHE.auto?'true':'false'},html:'<span class="sw-pista" aria-hidden="true"><span class="sw-bola"></span></span><span class="sw-t">Automático</span>',
       on:{click:function(){ NOCHE.auto=!NOCHE.auto; sw.setAttribute('aria-checked',NOCHE.auto?'true':'false'); sonidoTap();
         if(NOCHE.auto && !NOCHE.hablando) programar(S.tok); }}});
     c.appendChild(el('div',{clase:'noche-cuento-t',texto:cu.t}));

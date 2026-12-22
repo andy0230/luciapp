@@ -101,7 +101,7 @@
     return im;
   }
   function precargarEmoji(lista){
-    (lista||[]).forEach(function(e){ var im=imagen3d(e); if(im&&im.decode) im.decode().catch(function(){}); });
+    (lista||[]).forEach(function(e){ var im=imagen3d(e); if(im&&im.decode) im.decode().catch(function(e){ registrarError('06-render3d:precargarEmoji',e); }); });
   }
   function dibujarEmoji(ctx,e,x,y,tam){
     var im=imagen3d(e);

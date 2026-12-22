@@ -4,6 +4,20 @@
      Todos los archivos de src/js comparten este ámbito (ver tools/build.mjs).
      ===================================================================== */
 
+  /* ---------- DIAGNÓSTICO ----------
+     Los últimos 30 errores, solo en memoria: no se guardan ni se envían. Se ven en Papás → Datos.
+     Uno que se repite seguido suma en vez de ocupar otra línea. */
+  var MAX_ERRORES=30;
+  function listaErrores(){ return registrarError.lista || (registrarError.lista=[]); }
+  function registrarError(donde,e){
+    var l=listaErrores(), msg=String((e && (e.name && e.message? e.name+': '+e.message : e.message)) || e || 'sin detalle').slice(0,200);
+    var u=l[l.length-1];
+    if(u && u.donde===donde && u.msg===msg){ u.veces++; u.hora=Date.now(); return; }
+    l.push({donde:donde,msg:msg,veces:1,hora:Date.now()}); if(l.length>MAX_ERRORES) l.shift();
+  }
+  window.addEventListener('error',function(ev){ registrarError('sin capturar',ev.error||ev.message); });
+  window.addEventListener('unhandledrejection',function(ev){ registrarError('promesa',ev.reason); });
+
   /* ---------- TEMPORIZADORES LIGADOS A LA PANTALLA ----------
      Cada cambio de pantalla incrementa pantallaId; los temporizadores de la pantalla
      anterior simplemente no se ejecutan (evita que una ronda vieja se dibuje encima
@@ -17,7 +31,7 @@
   function nuevaPantalla(){
     pantallaId++;
     _intervalosPantalla.forEach(function(h){ window.clearInterval(h); }); _intervalosPantalla=[];
-    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+    if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('00-nucleo:nuevaPantalla',e); } }
     detenerEscucha();
   }
 
@@ -68,7 +82,7 @@
     if(!almacenamientoDisponible) return;
     almacenamientoDisponible=false;
     // Copiamos lo que haya para no perder la sesión en curso.
-    try{ for(var i=0;i<window.localStorage.length;i++){ var k=window.localStorage.key(i); if(k&&k.indexOf('lucia_')===0) _memoriaAlmacen[k]=window.localStorage.getItem(k); } }catch(e){}
+    try{ for(var i=0;i<window.localStorage.length;i++){ var k=window.localStorage.key(i); if(k&&k.indexOf('lucia_')===0) _memoriaAlmacen[k]=window.localStorage.getItem(k); } }catch(e){ registrarError('00-nucleo:marcarAlmacenamientoFallido',e); }
     localStorage=crearAlmacenMemoria();
   }
   /* Lectura JSON validada: si el dato está corrupto o tiene otra forma, se usa el
@@ -95,7 +109,7 @@
     }catch(e){
       // Cuota llena: no marcamos fallo general, quien llama decide (ej. galería recorta).
       if(e && (e.name==='QuotaExceededError' || e.code===22)) return false;
-      marcarAlmacenamientoFallido(); try{ localStorage.setItem(clave,txt); }catch(e2){}
+      marcarAlmacenamientoFallido(); try{ localStorage.setItem(clave,txt); }catch(e2){ registrarError('00-nucleo:escribir',e2); }
       return false;
     }
   }
@@ -109,7 +123,7 @@
     if(r.velocidadVoz<0.6||r.velocidadVoz>1.2) r.velocidadVoz=0.9;
     /* Migración de voz (una sola vez): quien tenía 'auto' pasa a voz de mujer y la velocidad
        «Normal» antigua (0,95) pasa a 0,9. Si luego un adulto elige otra cosa, se respeta. */
-    if(a.vozV!==2){ if(r.generoVoz==='auto') r.generoVoz='mujer'; if(r.velocidadVoz===0.95) r.velocidadVoz=0.9; r.vozV=2; if(Object.keys(a).length){ try{ window.localStorage.setItem('lucia_ajustes',JSON.stringify(Object.assign({},a,{generoVoz:r.generoVoz,velocidadVoz:r.velocidadVoz,vozV:2}))); }catch(e){} } }
+    if(a.vozV!==2){ if(r.generoVoz==='auto') r.generoVoz='mujer'; if(r.velocidadVoz===0.95) r.velocidadVoz=0.9; r.vozV=2; if(Object.keys(a).length){ try{ window.localStorage.setItem('lucia_ajustes',JSON.stringify(Object.assign({},a,{generoVoz:r.generoVoz,velocidadVoz:r.velocidadVoz,vozV:2}))); }catch(e){ registrarError('00-nucleo:esObjeto',e); } } }
     return r;
   })();
   function guardarAjustes(){ escribir('lucia_ajustes',ajustes); }
@@ -262,7 +276,7 @@
       if(!opciones.voz && !(en?vozEN:vozES)) elegirVoz();                     // reintento perezoso (iOS)
       var txt=prepararHabla(t,en,opciones);
       if(!txt){ if(opciones.fin) _setTimeout(opciones.fin,50); return; }
-      var ahora=Date.now(), ocupado=false; try{ ocupado=!!(synth.speaking||synth.pending); }catch(e){}
+      var ahora=Date.now(), ocupado=false; try{ ocupado=!!(synth.speaking||synth.pending); }catch(e){ registrarError('00-nucleo:hablar',e); }
       if(!opciones.encolar){
         if(ocupado && !opciones.fin && txt===_ultTxt && ahora-_ultT<450) return; // doble toque: no se pisa a sí misma
         _genVoz++; synth.cancel();
@@ -278,8 +292,8 @@
       var fin=function(){ if(gen!==_genVoz) return; if(alHablar) alHablar(false); if(opciones.fin) opciones.fin(); };
       u.onend=fin; u.onerror=function(ev){ if(ev && (ev.error==='interrupted'||ev.error==='canceled')) return; fin(); };
       /* iOS/Safari: un speak() justo después de cancel() a veces se pierde; si había algo sonando se espera un instante */
-      if(!opciones.encolar && ocupado){ _setTimeout(function(){ if(gen!==_genVoz) return; try{ synth.speak(u); }catch(e){} },70); }
-      else synth.speak(u); }catch(e){} }
+      if(!opciones.encolar && ocupado){ _setTimeout(function(){ if(gen!==_genVoz) return; try{ synth.speak(u); }catch(e){ registrarError('00-nucleo:hablar',e); } },70); }
+      else synth.speak(u); }catch(e){ registrarError('00-nucleo:hablar',e); } }
   /* Habla texto o una lista de pasos [{t,idioma,op}] (para mezclar inglés y español sin que la voz española lea inglés). */
   function decirPasos(x,op){ if(Array.isArray(x)) secuenciaVoz(x); else hablar(x,'es',op); }
   function hablarEN(t,op){ hablar(t,'en',op); }
@@ -305,17 +319,17 @@
 
   /* ---------- SONIDOS (Web Audio, independientes de la voz) ---------- */
   var audioCtx=null;
-  function ctxAudio(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return audioCtx; }
-  document.addEventListener('pointerdown', function(){ var c=ctxAudio(); if(c && c.state==='suspended'){ try{c.resume();}catch(e){} } }, {once:true});
+  function ctxAudio(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ registrarError('00-nucleo:ctxAudio',e); } } return audioCtx; }
+  document.addEventListener('pointerdown', function(){ var c=ctxAudio(); if(c && c.state==='suspended'){ try{c.resume();}catch(e){ registrarError('00-nucleo:ctxAudio',e); } } }, {once:true});
   function beep(freq,dur,tipo,vol){ if(!sonido || !ajustes.efectos)return; var c=ctxAudio(); if(!c)return;
     try{ var o=c.createOscillator(), g=c.createGain(); o.type=tipo||'sine'; o.frequency.value=freq;
       var t=c.currentTime; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.14,t+0.012); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03); }catch(e){} }
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.03); }catch(e){ registrarError('00-nucleo:beep',e); } }
   function tono(f1,f2,dur,tipo,vol){ if(!sonido || !ajustes.efectos)return; var c=ctxAudio(); if(!c)return;
     try{ var o=c.createOscillator(), g=c.createGain(); o.type=tipo||'sine';
       var t=c.currentTime; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(Math.max(f2,1),t+dur);
       g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.16,t+0.01); g.gain.exponentialRampToValueAtTime(0.001,t+dur+0.02);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05); }catch(e){} }
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05); }catch(e){ registrarError('00-nucleo:tono',e); } }
   function sonidoBien(){ beep(660,0.11); _setTimeout(function(){beep(880,0.15);},100); }
   // "Casi": dos notas suaves que bajan (sin zumbidos ni alarmas)
   function sonidoMal(){ beep(392,0.13,'triangle',0.08); _setTimeout(function(){beep(330,0.18,'triangle',0.07);},120); }
@@ -328,7 +342,7 @@
   function nota(f,dur){ if(!sonido)return; var c=ctxAudio(); if(!c)return;
     try{ var t=c.currentTime, g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.015); g.gain.exponentialRampToValueAtTime(0.001,t+(dur||0.6)); g.connect(c.destination);
       [1,2].forEach(function(m,i){ var o=c.createOscillator(); o.type=i?'sine':'triangle'; o.frequency.value=f*m; var gg=c.createGain(); gg.gain.value=i?0.25:1; o.connect(gg); gg.connect(g); o.start(t); o.stop(t+(dur||0.6)+0.05); });
-    }catch(e){} }
+    }catch(e){ registrarError('00-nucleo:nota',e); } }
 
   /* ---------- RECONOCIMIENTO DE VOZ (opcional, apagado por defecto) ----------
      Solo si un adulto lo activa en el panel. No se graba ni se guarda audio: el
@@ -337,7 +351,7 @@
      Apple/Google; por eso es opcional y se explica en el panel de papás. */
   var _reconocedor=null;
   function micDisponible(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
-  function detenerEscucha(){ if(_reconocedor){ try{ _reconocedor.onresult=_reconocedor.onerror=_reconocedor.onend=null; _reconocedor.abort(); }catch(e){} _reconocedor=null; } }
+  function detenerEscucha(){ if(_reconocedor){ try{ _reconocedor.onresult=_reconocedor.onerror=_reconocedor.onend=null; _reconocedor.abort(); }catch(e){ registrarError('00-nucleo:detenerEscucha',e); } _reconocedor=null; } }
   function escuchar(lang,cb){ // cb({ok:bool, texto:string|null, error?:string})
     detenerEscucha();
     var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -345,11 +359,11 @@
     try{
       var r=new SR(); _reconocedor=r; r.lang=lang||'en-US'; r.interimResults=false; r.maxAlternatives=4; r.continuous=false;
       var hecho=false; function fin(x){ if(hecho)return; hecho=true; _reconocedor=null; cb(x); }
-      r.onresult=function(ev){ var alts=[]; try{ for(var i=0;i<ev.results[0].length;i++) alts.push(String(ev.results[0][i].transcript||'').toLowerCase()); }catch(e){} fin({ok:true,texto:alts.join(' | ')}); };
+      r.onresult=function(ev){ var alts=[]; try{ for(var i=0;i<ev.results[0].length;i++) alts.push(String(ev.results[0][i].transcript||'').toLowerCase()); }catch(e){ registrarError('00-nucleo:fin',e); } fin({ok:true,texto:alts.join(' | ')}); };
       r.onerror=function(ev){ fin({ok:false,texto:null,error:ev&&ev.error||'error'}); };
       r.onend=function(){ fin({ok:false,texto:null,error:'sin-voz'}); };
       r.start();
-      _setTimeout(function(){ if(_reconocedor===r){ try{ r.stop(); }catch(e){} } },6000);
+      _setTimeout(function(){ if(_reconocedor===r){ try{ r.stop(); }catch(e){ registrarError('00-nucleo:fin',e); } } },6000);
     }catch(e){ cb({ok:false,texto:null,error:'error'}); }
   }
 
@@ -371,4 +385,4 @@
       else if(tipo==='saxofon'){ [311,349,392].forEach(function(f,i){ osc('sawtooth',f,i*0.25,0.28,0.06); osc('square',f/2,i*0.25,0.28,0.03); }); }
       else if(tipo==='acordeon'){ [261.6,329.6].forEach(function(f){ osc('square',f,0,0.9,0.05); osc('square',f*1.005,0,0.9,0.05); }); }
       else if(tipo==='campana'){ [880,1320,1760].forEach(function(f,i){ osc('sine',f,0,1.4-i*0.3,0.12/(i+1)); }); }
-    }catch(e){} }
+    }catch(e){ registrarError('00-nucleo:ruido',e); } }

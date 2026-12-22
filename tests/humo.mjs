@@ -8,6 +8,23 @@ const MAS = ['Busca el animal', 'Burbujas', 'Contar', 'Encaja la forma', 'Rompec
 
 const inicioT = Date.now();
 const { pagina, errores, cerrar } = await abrirApp();
+/* Con un jugador llamado Mateo: nada visible ni hablado dice «Lucía» ni va en femenino fijo.
+   Se exceptúan el nombre de la app y el dibujo para colorear de Lucía. */
+await pagina.addInitScript(() => {
+  window.__dicho = [];
+  const hablar = speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak = (u) => { window.__dicho.push(u.text); hablar(u); };
+});
+await pagina.reload();
+const PROHIBIDO = /Luc[ií]a(?! · Aprende)|juntas|Bienvenida al|Amiguita|tu amiga/i;
+const textoPantalla = () => pagina.evaluate(() => {
+  const copia = document.body.cloneNode(true);
+  copia.querySelectorAll('script, style, [data-fig="lucia"]').forEach((n) => n.remove());
+  const etiquetas = [...copia.querySelectorAll('[aria-label], [alt], [title]')]
+    .map((n) => [n.getAttribute('aria-label'), n.getAttribute('alt'), n.getAttribute('title')].join(' '));
+  const dicho = (window.__dicho || []).splice(0);
+  return [copia.textContent, ...etiquetas, ...dicho].join('\n');
+});
 const fallos = [];
 let hechas = 0;
 
@@ -17,6 +34,8 @@ async function paso(nombre, fn) {
     await fn();
     await pagina.waitForTimeout(400);
     if (errores.length > antes) throw new Error(errores.slice(antes).join(' | '));
+    const mal = (await textoPantalla()).match(new RegExp('.{0,40}(' + PROHIBIDO.source + ').{0,20}', 'i'));
+    if (mal) throw new Error('texto con nombre o género fijo: «' + mal[0] + '»');
     hechas++;
     console.log('  ✓ ' + nombre);
   } catch (e) {
@@ -104,6 +123,12 @@ try {
     const b = pagina.locator('#app .tabs-adulto .tab-a').nth(i);
     await paso('Papás › ' + (await b.innerText()).trim(), () => b.tap());
   }
+  await paso('Papás › Diagnóstico', async () => {
+    await pagina.locator('#app .tabs-adulto .tab-a', { hasText: 'Datos' }).tap();
+    await pagina.getByRole('button', { name: 'Ver diagnóstico' }).tap();
+    await ver('.diag > *');
+    console.log('    errores registrados: ' + (await pagina.locator('.diag').innerText()).replace(/\n/g, '\n      '));
+  });
 } finally {
   await cerrar();
 }

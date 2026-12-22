@@ -27,7 +27,7 @@
       var m=document.body.getAttribute('data-mundo')||'';
       btnMenu.hidden=!(perfilActual!=null && NAV_MUNDOS.indexOf(m)>=0 && !document.body.classList.contains('modo-papas'));
     }
-    try{ new MutationObserver(sincronizar).observe(document.body,{attributes:true,attributeFilter:['data-mundo','class']}); }catch(e){}
+    try{ new MutationObserver(sincronizar).observe(document.body,{attributes:true,attributeFilter:['data-mundo','class']}); }catch(e){ registrarError('34-menu:sincronizar',e); }
     sincronizar();
   })();
 

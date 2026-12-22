@@ -9,7 +9,7 @@ var ENGLISH = {
      'pair' es homófono exacto de 'pear' (se dice igual), por eso es seguro. */
 
   metodologia: [
-    'Escuchar: la niña oye la palabra en español y luego en inglés, dos veces, con voz lenta ("Perro… dog. Dog!").',
+    'Escuchar: se oye la palabra en español y luego en inglés, dos veces, con voz lenta ("Perro… dog. Dog!").',
     'Observar: cada palabra aparece con un emoji grande; tocarlo repite la palabra y la frase corta.',
     'Asociar: emparejar la palabra oída con su imagen (2 opciones al inicio, 3 después).',
     'Reconocer: "Touch the dog!" entre 2–3 imágenes ya conocidas; sin penalizar el error, se nombra lo que tocó.',
@@ -292,7 +292,7 @@ var ENGLISH = {
       { e: '👖', en: 'Pants, please!', es: '¡Pantalón, por favor!' },
       { e: '🧥', en: 'A coat. It is cold!', es: 'Un abrigo. ¡Hace frío!' },
       { e: '🥾', en: 'Boots on!', es: '¡Botas puestas!' },
-      { e: '😊', en: 'I am ready!', es: '¡Estoy lista!' }
+      { e: '😊', en: 'I am ready!', es: '¡Ya me preparé!' }
     ]},
     { id: 'h_park', titulo: 'Un día en el parque', tituloEn: 'A day at the park', ico: '🌳', paginas: [
       { e: '🌳', en: 'We go to the park.', es: 'Vamos al parque.' },

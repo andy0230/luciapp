@@ -13,7 +13,7 @@
   function borradorPoner(clave,dato){   // dato null = borrar
     _borrMem[clave]=dato;
     borradorBD(function(bd){ if(!bd) return;
-      try{ var st=bd.transaction('b','readwrite').objectStore('b'); if(dato) st.put(dato,clave); else st['delete'](clave); }catch(e){} });
+      try{ var st=bd.transaction('b','readwrite').objectStore('b'); if(dato) st.put(dato,clave); else st['delete'](clave); }catch(e){ registrarError('71-crear:borradorPoner',e); } });
   }
   function borradorLeer(clave,cb){
     if(clave in _borrMem){ cb(_borrMem[clave]); return; }
@@ -28,7 +28,7 @@
     Object.keys(_borrMem).forEach(function(k){ if(k.indexOf(prefijo)===0) _borrMem[k]=null; });
     borradorBD(function(bd){ if(!bd) return;
       try{ var st=bd.transaction('b','readwrite').objectStore('b'), rq=st.getAllKeys();
-        rq.onsuccess=function(){ rq.result.forEach(function(k){ if(String(k).indexOf(prefijo)===0) st['delete'](k); }); }; }catch(e){} });
+        rq.onsuccess=function(){ rq.result.forEach(function(k){ if(String(k).indexOf(prefijo)===0) st['delete'](k); }); }; }catch(e){ registrarError('71-crear:borradorOlvidar',e); } });
   }
   function borradorClave(modo){ return 'p'+(perfilActual==null?'0':perfilActual)+':'+modo; }
   /* La pantalla de dibujo activa: {clave, datos():objeto|null, hay():bool, cambiado} */
@@ -37,7 +37,7 @@
   function borradorGuardarYa(){
     if(_borrReloj){ clearTimeout(_borrReloj); _borrReloj=null; }
     var a=_borrAct; if(!a || !a.cambiado) return;
-    a.cambiado=false; try{ borradorPoner(a.clave,a.datos()); }catch(e){}
+    a.cambiado=false; try{ borradorPoner(a.clave,a.datos()); }catch(e){ registrarError('71-crear:borradorGuardarYa',e); }
   }
   function borradorSoltar(){ borradorGuardarYa(); _borrAct=null; }
   function borradorDescartar(){ if(!_borrAct) return; _borrAct.cambiado=false; borradorPoner(_borrAct.clave,null); }
@@ -100,7 +100,7 @@
       // Solo manda el dedo que empezó (la palma se ignora). El lápiz le quita el turno a un toque.
       if(activo!==null && e.pointerId!==activo && !(e.pointerType==='pen' && tipo==='touch')) return;
       e.preventDefault(); activo=e.pointerId; tipo=e.pointerType;
-      try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){ registrarError('71-crear:soltar',_); }
       var p=pos(e); ux=p.x; uy=p.y; if(_borrAct) _borrAct.cambiado=true; if(op.alDibujar) op.alDibujar(); trazo(null,p);
     });
     cv.addEventListener('pointermove',function(e){
@@ -193,7 +193,7 @@
             if(!(datos[i]>250 && datos[i+1]>250 && datos[i+2]>250)){ pts.push({x:x/dpr,y:y/dpr}); }
           }
         }
-      }catch(e){}
+      }catch(e){ registrarError('71-crear:calcularMascara',e); }
       // Reduce a un número manejable de puntos representativos.
       if(pts.length>220){ var k=Math.ceil(pts.length/220); pts=pts.filter(function(_,i){return i%k===0;}); }
       return pts;
@@ -245,7 +245,7 @@
       registrarStat('trazado', r.nivel==='alto');
       if(r.nivel==='alto'){ sonidoGane(); hablar('¡Muy bien!'); if(!reduce()){var rc=wrap.getBoundingClientRect(); chispas(rc.left+rc.width/2,rc.top+rc.height/2);} setTimeout(function(){ir(1);},900); }
       else if(r.nivel==='medio'){ sonidoBien(); hablar('¡Muy bien! Probemos otra vez'); setTimeout(function(){guia();decir();},900); }
-      else { sonidoBien(); hablar('¡Lo intentaste! Hagámoslo otra vez juntas'); setTimeout(function(){guia();decir();},900); }
+      else { sonidoBien(); hablar('¡Lo intentaste! Vamos a hacerlo otra vez'); setTimeout(function(){guia();decir();},900); }
     });
     tA.addEventListener('click',function(){guia();setL='ABC';idx=0;marcarSet();if(hoja)hoja.repintar();decir();});
     tN.addEventListener('click',function(){guia();setL='123';idx=0;marcarSet();if(hoja)hoja.repintar();decir();});
@@ -291,7 +291,7 @@
     cab.appendChild(el('div',{clase:'mc-txt'},[cabT,cabS]));
     var cabPj=personaje('cami','feliz',96); cabPj.classList.add('mc-pj'); cab.appendChild(cabPj);
     _setTimeout(function(){ animarPersonaje(cabPj.querySelector('svg'),'saluda'); },300);
-    var TITULOS={dibujar:['Pintar','Pinta lo que quieras'],colorear:['Colorear','Elige un dibujo y píntalo'],crear:['Dibuja conmigo','Paso a paso, juntas'],galeria:['Mi exposición','Tus dibujos colgados']};
+    var TITULOS={dibujar:['Pintar','Pinta lo que quieras'],colorear:['Colorear','Elige un dibujo y píntalo'],crear:['Dibuja conmigo','Paso a paso'],galeria:['Mi exposición','Tus dibujos colgados']};
     cont.appendChild(cab);
     cont.appendChild(tabs);cont.appendChild(wrap);cont.appendChild(tools);app.appendChild(cont);
 
@@ -343,7 +343,7 @@
       toolBtn('<span aria-hidden="true">🧽</span><span class="solo-lector">Borrador</span>',function(){color='#FFFFFF';grosor=30;sw.forEach(function(s){s.classList.remove('sel');s.setAttribute('aria-pressed','false');});sw.marcar();},fh);
       var hoja=null;
       toolBtnDoble(ICO_LIMPIAR,function(){ if(hoja){ hoja.limpiar(); borradorDescartar(); } _crea.dib=false;hablar('Hoja limpia');},fh);
-      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev,function(){ _crea.dib=false; if(cv.isConnected) borradorDescartar(); }); }catch(e){} },fh);
+      toolBtn(ICO_GUARDAR,function(ev){ try{ guardarEnExposicion(cv.toDataURL('image/png'),ev,function(){ _crea.dib=false; if(cv.isConnected) borradorDescartar(); }); }catch(e){ registrarError('71-crear:verDibujar',e); } },fh);
       function iniciar(){ if(!wrap.clientWidth||!wrap.clientHeight){setTimeout(iniciar,50);return;}
         if(!cv.isConnected) return;
         hoja=hojaDibujo({wrap:wrap,cv:cv,modo:'dibujar',color:function(){return color;},grosor:function(){return grosor;},
@@ -379,7 +379,7 @@
         if(pasoIdx<PASOS_CREAR.length-1){ sonidoBien(); pasoIdx++; actualizarBanner(); if(hoja && hoja.hay()) borradorCambio(); }
         else { sonidoGane(); hablar('¡Mira tu dibujo! Qué bonito');
           if(!reduce()){ var r=btnListo.getBoundingClientRect(); chispas(r.left+r.width/2,r.top+r.height/2); }
-          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(ok){ if(ok && cv.isConnected) borradorDescartar(); desbloquear('crea_win'); }); _crea.crear=false; }catch(e){}
+          try{ var url=cv.toDataURL('image/png'); agregarAGaleria(url,function(ok){ if(ok && cv.isConnected) borradorDescartar(); desbloquear('crea_win'); }); _crea.crear=false; }catch(e){ registrarError('71-crear:limpiar',e); }
           btnListo.disabled=true; btnListo.style.opacity='.5';
         }
       },fh);

@@ -102,7 +102,7 @@
       if(tourI>=items.length){ detenerTour(); hablar('¡Los escuchaste todos!'); return; }
       tarjetas.forEach(function(x){x.classList.remove('foco-tour');});
       var card=tarjetas[tourI], it=items[tourI]; card.classList.add('foco-tour');
-      try{ card.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){}
+      try{ card.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'}); }catch(e){ registrarError('55-coleccion-padres-descubrir:pasoTour',e); }
       if(it.son) sonidoInstrumento(it.son);
       tocarAprender(id,it.clave,TOTALES[id]); card.classList.add('visto'); actualizarBarra();
       tourI++;

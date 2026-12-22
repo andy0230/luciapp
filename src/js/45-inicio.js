@@ -93,7 +93,7 @@
   function inicio(saludar){
     pantallaBase(null,{mundo:'inicio',barra:true,escena:'menu'});
     var actual=perfilActivo();
-    var nombre=actual?actual.nombre:'Lucía';
+    var nombre=actual?actual.nombre:'Peque';
     var home=el('div',{clase:'home'});
     var cab=el('div',{clase:'home-cab stagger'});
     var pj=personaje('lucia','feliz',120); cab.appendChild(pj);

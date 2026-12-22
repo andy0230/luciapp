@@ -10,7 +10,7 @@
   var RESPALDO_DIAS=7, RESPALDO_MAX=4, RESPALDO_BD='lucia_respaldos', RESPALDO_TABLA='copias';
   var RESPALDO={soportado:false, estado:'pendiente', lista:[], nuevo:false, error:'', vacioAlAbrir:false, ocultarOferta:false, oyentes:[]};
 
-  function respaldoAvisar(){ RESPALDO.oyentes.slice().forEach(function(f){ try{ f(); }catch(e){} }); }
+  function respaldoAvisar(){ RESPALDO.oyentes.slice().forEach(function(f){ try{ f(); }catch(e){ registrarError('94-respaldo-auto:respaldoAvisar',e); } }); }
   function respaldoAbrirBD(){
     return new Promise(function(ok,mal){
       var rq;
@@ -25,7 +25,7 @@
     return respaldoAbrirBD().then(function(db){
       return new Promise(function(ok,mal){
         var res, tx;
-        try{ tx=db.transaction(RESPALDO_TABLA,modo); var rq=fn(tx.objectStore(RESPALDO_TABLA)); if(rq) rq.onsuccess=function(){ res=rq.result; }; }catch(e){ try{ db.close(); }catch(e2){} mal(e); return; }
+        try{ tx=db.transaction(RESPALDO_TABLA,modo); var rq=fn(tx.objectStore(RESPALDO_TABLA)); if(rq) rq.onsuccess=function(){ res=rq.result; }; }catch(e){ try{ db.close(); }catch(e2){ registrarError('94-respaldo-auto:respaldoTx',e2); } mal(e); return; }
         tx.oncomplete=function(){ db.close(); ok(res); };
         tx.onerror=tx.onabort=function(){ db.close(); mal(tx.error||new Error('transacción fallida')); };
       });
@@ -136,7 +136,7 @@
      inglés) se sanean aquí para que sobrevivan a importar/restaurar. Idempotente. */
   function respaldoRecuperarNuevos(orig,limpios){
     var perfilesOk=null;
-    try{ perfilesOk=(JSON.parse(limpios.lucia_perfiles||'null')||[]).map(function(p){ return String(p.id); }); }catch(e){}
+    try{ perfilesOk=(JSON.parse(limpios.lucia_perfiles||'null')||[]).map(function(p){ return String(p.id); }); }catch(e){ registrarError('94-respaldo-auto:respaldoRecuperarNuevos',e); }
     Object.keys(orig).forEach(function(k){
       var m=/^lucia_p([012])_(stickersFechas|ingles)$/.exec(k); if(!m || typeof orig[k]!=='string') return;
       if(perfilesOk && perfilesOk.indexOf(m[1])<0) return;
