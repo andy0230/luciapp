@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-e/zqQ9PYeQCpBPiVs/Z0XqXIozaWmmoaQ09LHpXQknA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zz2VohB7a5+VXOIQtA8lrBYxgiWkWLagi5EZxEmVeDs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -6461,7 +6461,7 @@ var ENGLISH = {
     cont.appendChild(grid);
     if(perfiles.length<RANURAS.length){
       var nuevo=el('button',{clase:'link-adulto',html:'<span aria-hidden="true">🔒</span> Agregar jugador (adultos)',
-        on:{click:function(){ puertaPadres(function(){ reportePapa('perfiles'); }); }}});
+        on:{click:function(){ puertaPadres(nuevoJugador); }}});
       cont.appendChild(nuevo);
     }
     if(!almacenamientoDisponible) cont.appendChild(bannerAlmacenamiento());
@@ -6482,6 +6482,17 @@ var ENGLISH = {
     cont.appendChild(el('button',{clase:'link-adulto',html:'<span aria-hidden="true">📦</span> Ya tengo una copia de seguridad',on:{click:function(){ reportePapa('datos'); }}}));
     app.appendChild(cont);
     _setTimeout(function(){ hablar('¡Bienvenidos! Vamos a crear al primer jugador.'); },400);
+  }
+  /* «Agregar jugador»: tras el PIN se abre directo el formulario; al guardar, sus ajustes. */
+  function nuevoJugador(){
+    var usados={}; cargarPerfiles().forEach(function(p){ usados[p.id]=1; });
+    var id=RANURAS.filter(function(r){ return !usados[r]; })[0];
+    if(id==null){ pantallaPerfiles(); return; }
+    pantallaBase(pantallaPerfiles,{mundo:'perfiles',escena:'menu'});
+    var cont=el('div',{clase:'perfiles asistente'});
+    var form=el('div',{clase:'form-perfil asist-form'}); cont.appendChild(form);
+    formularioPerfil(form,id,null,function(){ var p=cargarPerfiles().filter(function(x){ return x.id===id; })[0]; if(p){ sonidoTap(); ajustesDeJugador(p); } else pantallaPerfiles(); });
+    app.appendChild(cont);
   }
   function bannerAlmacenamiento(){
     return el('div',{clase:'banner-adulto',attrs:{role:'note'},texto:'Este dispositivo no está guardando el progreso entre sesiones (vista previa o modo privado). Abre la app desde Safari o agrégala a la pantalla de inicio. En el panel de papás puedes exportar una copia.'});

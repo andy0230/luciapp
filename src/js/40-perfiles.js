@@ -88,7 +88,7 @@
     cont.appendChild(grid);
     if(perfiles.length<RANURAS.length){
       var nuevo=el('button',{clase:'link-adulto',html:'<span aria-hidden="true">🔒</span> Agregar jugador (adultos)',
-        on:{click:function(){ puertaPadres(function(){ reportePapa('perfiles'); }); }}});
+        on:{click:function(){ puertaPadres(nuevoJugador); }}});
       cont.appendChild(nuevo);
     }
     if(!almacenamientoDisponible) cont.appendChild(bannerAlmacenamiento());
@@ -109,6 +109,17 @@
     cont.appendChild(el('button',{clase:'link-adulto',html:'<span aria-hidden="true">📦</span> Ya tengo una copia de seguridad',on:{click:function(){ reportePapa('datos'); }}}));
     app.appendChild(cont);
     _setTimeout(function(){ hablar('¡Bienvenidos! Vamos a crear al primer jugador.'); },400);
+  }
+  /* «Agregar jugador»: tras el PIN se abre directo el formulario; al guardar, sus ajustes. */
+  function nuevoJugador(){
+    var usados={}; cargarPerfiles().forEach(function(p){ usados[p.id]=1; });
+    var id=RANURAS.filter(function(r){ return !usados[r]; })[0];
+    if(id==null){ pantallaPerfiles(); return; }
+    pantallaBase(pantallaPerfiles,{mundo:'perfiles',escena:'menu'});
+    var cont=el('div',{clase:'perfiles asistente'});
+    var form=el('div',{clase:'form-perfil asist-form'}); cont.appendChild(form);
+    formularioPerfil(form,id,null,function(){ var p=cargarPerfiles().filter(function(x){ return x.id===id; })[0]; if(p){ sonidoTap(); ajustesDeJugador(p); } else pantallaPerfiles(); });
+    app.appendChild(cont);
   }
   function bannerAlmacenamiento(){
     return el('div',{clase:'banner-adulto',attrs:{role:'note'},texto:'Este dispositivo no está guardando el progreso entre sesiones (vista previa o modo privado). Abre la app desde Safari o agrégala a la pantalla de inicio. En el panel de papás puedes exportar una copia.'});
