@@ -69,7 +69,6 @@ try {
     for (const juego of lista) {
       await paso('Juego › ' + juego, async () => {
         await abrirSeccion(pagina, 'jugar');
-        if (mas) await tocarActividad(pagina, 'Más juegos');
         await tocarActividad(pagina, juego);
         await ver('#app .intro-juego');
         await pagina.locator('#app .intro-go').tap();

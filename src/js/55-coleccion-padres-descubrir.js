@@ -16,9 +16,13 @@
       d.addEventListener('click',function(){ animarTap(d,'rebota',400); hablar(s.nombre); });
       grid.appendChild(d);
     });
-    // Los espacios vacíos se muestran como siluetas sin texto (no hay nada que leer).
-    var faltan=Math.min(total-ganados.length, Math.max(3, 12-ganados.length));
-    for(var k=0;k<faltan;k++) grid.appendChild(el('div',{clase:'sticker bloqueado',attrs:{'aria-hidden':'true'},html:'<span class="semoji">✦</span>'}));
+    // Lo que falta se ve como silueta; al tocarla, una pista hablada.
+    Object.keys(STICKERS).filter(function(id){ return ganados.indexOf(id)<0; }).forEach(function(id){
+      var d=el('button',{clase:'sticker bloqueado',attrs:{'aria-label':'Sorpresa escondida. Toca para oír una pista'}});
+      d.innerHTML='<span class="semoji" aria-hidden="true">'+STICKERS[id].emoji+'</span>';
+      d.addEventListener('click',function(){ animarTap(d,'rebota',400); hablar(pistaSticker(id)); });
+      grid.appendChild(d);
+    });
     app.appendChild(grid);
     var premios=cargarPremios(), ks=Object.keys(premios);
     if(ks.length){
@@ -31,16 +35,26 @@
     _setTimeout(function(){ hablar(ganados.length? 'Tu colección. Toca un sticker para escucharlo.' : 'Tu álbum te espera. Jugando encuentras stickers.'); },350);
   }
 
+  var PISTAS_STICKER={memoria_win:'Juega a Memoria.',sonidos_10:'Busca a los animales por su sonido.',artista_5:'Cuelga cinco dibujos en tu exposición.',
+    patrones_win:'Juega a ¿Qué sigue?',historia_win:'Ordena una historia.',clasifica_win:'Juega a ¿Dónde va?',igualdif_win:'Juega a Igual o diferente.',
+    instrucciones_win:'Juega a Sigue la instrucción.',emociones_sit:'Juega a ¿Cómo se siente?',crea_win:'Dibuja con Cami.',rompecabezas_try:'Arma un rompecabezas.',
+    racha_3dias:'Vuelve a jugar otro día.',contar_win:'Juega a Contar.',encaja_win:'Juega a Encaja la forma.'};
+  function pistaSticker(id){
+    if(/^cat_/.test(id)) return 'Busca en Descubrir.';
+    if(/^niv_/.test(id)) return 'Avanza en el Camino de retos.';
+    return PISTAS_STICKER[id]||'Sigue jugando para encontrarlo.';
+  }
+
   /* ---------- DESCUBRIR ---------- */
   function aprender(){
     pantallaBase(function(){inicio();},{mundo:'descubrir',barra:true,escena:'menu'});
-    cabeceraMundo('Descubrir',null,null,'lucia');
-    var menu=el('div',{clase:'actividades'});
+    cabeceraMundo('Descubrir');
+    var menu=el('div',{clase:'actividades seis'});
     categorias.forEach(function(c,i){
       var n=explorado[c.id]?Object.keys(explorado[c.id]).length:0, tot=TOTALES[c.id]||1;
-      menu.appendChild(tarjetaActividad({ico:c.ico,t:c.txt,frac:n/tot,color:'var(--cielo)',hecho:n>=tot,go:function(){categoria(c.id);}},i));
+      menu.appendChild(tarjetaActividad({ico:c.ico,t:c.txt,frac:n/tot,color:'var(--cielo)',hecho:n>=tot,clave:'tema:'+c.id,go:function(){categoria(c.id);}},i%6));
     });
-    app.appendChild(menu);
+    app.appendChild(menu); paginar(menu,'descubrir');
     _setTimeout(function(){ hablar('¿Qué quieres descubrir?'); },350);
   }
 

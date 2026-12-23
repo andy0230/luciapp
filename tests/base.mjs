@@ -96,5 +96,11 @@ export async function abrirSeccion(pagina, clave) {
 
 /* Toca la tarjeta de actividad con ese nombre. */
 export async function tocarActividad(pagina, nombre) {
-  await pagina.locator(`#app button.act[aria-label="${nombre}"]`).first().tap();
+  const tarjeta = pagina.locator(`#app button.act[aria-label="${nombre}"]`).first();
+  await tarjeta.waitFor({ state: 'attached' });
+  if (await tarjeta.isHidden()) {
+    const n = await pagina.locator('#app .pag-punto').count();
+    for (let i = 0; i < n && await tarjeta.isHidden(); i++) await pagina.locator('#app .pag-punto').nth(i).tap();
+  }
+  await tarjeta.tap();
 }

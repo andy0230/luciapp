@@ -58,6 +58,8 @@
       on:{click:function(){ sonidoTap(); cerrarMenuNav(); irA(function(){ hablar('¿Quién va a jugar?'); pantallaPerfiles(); }); }}}));
     pie.appendChild(el('button',{clase:'menu-sec',html:'<span aria-hidden="true">🔒</span> Para papás',
       on:{click:function(){ sonidoTap(); cerrarMenuNav(); irA(function(){ puertaPadres(function(){ reportePapa(); }); }); }}}));
+    pie.appendChild(el('button',{clase:'menu-sec menu-idioma',texto:modoBilingue?'Idioma: español + inglés':'Idioma: español',attrs:{'aria-pressed':String(modoBilingue)},
+      on:{click:function(){ btnIdioma.click(); this.textContent=modoBilingue?'Idioma: español + inglés':'Idioma: español'; this.setAttribute('aria-pressed',String(modoBilingue)); }}}));
     panel.appendChild(pie);
     ov.appendChild(panel);
     ov.addEventListener('click',function(e){ if(e.target===ov) cerrarMenuNav(); });

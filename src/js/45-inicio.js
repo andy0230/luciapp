@@ -37,7 +37,7 @@
     b.querySelector('.act-t').textContent=o.t;
     if(o.frac!=null) b.appendChild(barraProgreso(o.frac,o.color,'Avance en '+o.t));
     if(o.hecho) b.appendChild(el('span',{clase:'act-sello',attrs:{'aria-label':'Completado'},texto:'⭐'}));
-    b.addEventListener('click',function(){ sonidoTap(); decirPasos(o.say||o.t); o.go(); });
+    b.addEventListener('click',function(){ sonidoTap(); recordarUltimo(o.clave); decirPasos(o.say||o.t); o.go(); });
     return b;
   }
   function cabeceraMundo(t,sub,ilu,quien){
@@ -55,7 +55,7 @@
     w.appendChild(el('h3',{texto:'¿Y ahora?'}));
     var g=el('div',{clase:'actividades mini'});
     shuffle(juegosVisibles().filter(function(j){return j.id!==excluirId && j.id!=='mapa';})).slice(0,3).forEach(function(j,i){
-      g.appendChild(tarjetaActividad({ico:j.ico,t:j.t,go:j.go},i));
+      g.appendChild(tarjetaActividad({ico:j.ico,t:j.t,go:j.go,clave:'juego:'+j.id},i));
     });
     w.appendChild(g); return w;
   }
@@ -94,86 +94,78 @@
     pantallaBase(null,{mundo:'inicio',barra:true,escena:'menu'});
     var actual=perfilActivo();
     var nombre=actual?actual.nombre:'Peque';
-    var home=el('div',{clase:'home'});
+    var home=el('div',{clase:'home escena-inicio'});
     var cab=el('div',{clase:'home-cab stagger'});
     var pj=personaje('lucia','feliz',120); cab.appendChild(pj);
     personajeActual=pj.querySelector('svg');
     var saludo=el('div',{clase:'home-saludo'});
     saludo.appendChild(el('h1',{texto:'¡Hola, '+nombre+'!'}));
-    saludo.appendChild(el('div',{clase:'globo',texto:'¿A dónde vamos hoy?'}));
+    var ult=ultimaActividad(), rec=ult||recomendacionHoy(), titulo=ult?'Sigue aquí':'Para ti hoy';
+    if(rec){
+      var r=el('button',{clase:'hoy-card',attrs:{'aria-label':titulo+': '+rec.t}});
+      r.innerHTML='<span class="he" aria-hidden="true">'+rec.ico+'</span><span class="hoy-txt"><small>'+titulo+'</small><b></b></span>';
+      r.querySelector('b').textContent=rec.t;
+      r.addEventListener('click',function(){ sonidoTap(); decirPasos(rec.say||rec.t); rec.go(); });
+      saludo.appendChild(r);
+    }
     cab.appendChild(saludo);
-    pj.querySelector('svg').addEventListener('click',function(){ hablar('¡Hola, '+nombre+'! ¿A dónde vamos hoy?'); });
+    var frase='¡Hola, '+nombre+'! '+(ult?'Sigue aquí: '+ult.t:'¿A dónde vamos hoy?');
+    pj.querySelector('svg').addEventListener('click',function(){ hablar(frase); });
     home.appendChild(cab);
     var box=el('div',{clase:'mundos'});
     MUNDOS.forEach(function(m,i){
       var b=el('button',{clase:'mundo stagger mundo-'+m.k,attrs:{'aria-label':m.t}});
-      b.style.animationDelay=(80+i*60)+'ms';
-      b.innerHTML='<span class="m-ilu" aria-hidden="true">'+ILU[m.k]+'</span><span class="m-pie"><span class="m-t"></span></span>';
+      b.style.animationDelay=(i*40)+'ms';
+      b.innerHTML='<span class="m-ilu" aria-hidden="true">'+LUGARES[m.k]+'</span><span class="m-pie"><span class="m-t"></span></span>';
       b.querySelector('.m-t').textContent=m.t;
-      b.querySelector('.m-pie').appendChild(barraProgreso(fraccionMundo(m.k),m.color,'Avance en '+m.t));
       b.addEventListener('click',function(){ sonidoTap(); hablar(m.k==='ingles'?'English World':m.t,m.k==='ingles'?'en':'es'); m.go(); });
       box.appendChild(b);
     });
     home.appendChild(box);
-    var fila=el('div',{clase:'home-fila stagger'}); fila.style.animationDelay='320ms';
-    var rec=recomendacionHoy();
-    if(rec){
-      var r=el('button',{clase:'hoy-card',attrs:{'aria-label':'Para ti hoy: '+rec.t}});
-      r.innerHTML='<span class="he" aria-hidden="true">'+rec.ico+'</span><span class="hoy-txt"><small>Para ti hoy</small><b></b></span>';
-      r.querySelector('b').textContent=rec.t;
-      r.addEventListener('click',function(){ sonidoTap(); decirPasos(rec.say||rec.t); rec.go(); });
-      fila.appendChild(r);
-    }
-    var col=el('button',{clase:'coleccion-card',attrs:{'aria-label':'Mi colección'},html:ILU.coleccion+'<b>Mi colección</b>'});
+    var col=el('button',{clase:'coleccion-card cofre stagger',attrs:{'aria-label':'Mi colección'},html:LUGARES.cofre+'<b>Mi colección</b>'});
     col.addEventListener('click',function(){ sonidoTap(); hablar('Mi colección'); album(); });
-    fila.appendChild(col);
-    home.appendChild(fila);
+    home.appendChild(col);
 
     app.appendChild(home);
     _setTimeout(function(){ animarPersonaje(personajeActual,saludar?'gira':'saluda'); },350);
-    if(saludar){ _setTimeout(function(){ hablar('¡Hola, '+nombre+'! ¿A dónde vamos hoy?'); },500); }
+    if(saludar){ _setTimeout(function(){ hablar(frase); },500); }
   }
 
   function mundoDescubrir(){ aprender(); }
 
-  var listaJuegosActual='jugar'; // desde qué lista se abrió el juego (para el botón Volver)
-  /* Jugar: el camino + 6 juegos grandes; el resto vive en "Más juegos" (menos saturación). */
+  var listaJuegosActual='jugar'; // (se conserva: «Volver» desde un juego)
+  /* Jugar: todos los juegos en páginas de 6; el camino va primero. */
   function mundoJugar(){
     pantallaBase(function(){inicio();},{mundo:'jugar',barra:true,escena:'menu'}); listaJuegosActual='jugar';
-    cabeceraMundo('Jugar',null,null,'lucia');
-    var box=el('div',{clase:'actividades jugar-menu'});
-    var i=0;
-    juegosVisibles().filter(function(j){return j.destacado;}).forEach(function(j){
-      var o={ico:j.ico,t:j.t,go:j.go};
+    cabeceraMundo('Jugar');
+    var box=el('div',{clase:'actividades jugar-menu seis'});
+    juegosVisibles().forEach(function(j,i){
+      var o={ico:j.ico,t:j.t,go:j.go,clave:'juego:'+j.id};
       if(typeof JUEGOS_DEF!=='undefined' && JUEGOS_DEF[j.id]){ o.frac=fracJuego(j.id); o.color='var(--sol)'; }
-      if(j.id==='mapa'){ o.destacada=true; o.frac=nivelesVisibles().length?hechosVisibles()/nivelesVisibles().length:0; o.color='var(--sol)'; }
-      box.appendChild(tarjetaActividad(o,i++));
+      if(j.id==='mapa'){ o.frac=nivelesVisibles().length?hechosVisibles()/nivelesVisibles().length:0; o.color='var(--sol)'; }
+      box.appendChild(tarjetaActividad(o,i%6));
     });
-    var mas=tarjetaActividad({ico:(typeof ICO!=='undefined'&&ICO.mas)?ICO.mas:'➕',t:'Más juegos',go:function(){ mundoMasJuegos(); }},i);
-    mas.classList.add('mas-juegos'); box.appendChild(mas);
-    app.appendChild(box);
+    app.appendChild(box); paginar(box,'jugar');
     _setTimeout(function(){ hablar('¿A qué jugamos?'); },350);
   }
-  function mundoMasJuegos(){
-    pantallaBase(mundoJugar,{mundo:'jugar',barra:true,escena:'menu'}); listaJuegosActual='mas';
-    cabeceraMundo('Más juegos',null,null,'lucia');
-    var box=el('div',{clase:'actividades'});
-    juegosVisibles().filter(function(j){return !j.destacado;}).forEach(function(j,i){ var o={ico:j.ico,t:j.t,go:j.go}; if(typeof JUEGOS_DEF!=='undefined' && JUEGOS_DEF[j.id]){ o.frac=fracJuego(j.id); o.color='var(--sol)'; } box.appendChild(tarjetaActividad(o,i)); });
-    app.appendChild(box);
-    _setTimeout(function(){ hablar('Más juegos'); },350);
-  }
+  function mundoMasJuegos(){ PAGINA_DE.jugar=1; mundoJugar(); }
 
+  var CREAR_ACTIVIDADES=[
+    {id:'pintar',ico:'🎨',t:'Pintar',go:function(){pintar();}},
+    {id:'colorear',ico:'🖍️',t:'Colorear',go:function(){pintar('colorear');}},
+    {id:'conmigo',ico:'🙂',t:'Dibuja conmigo',go:function(){pintar('crear');}},
+    {id:'trazar',ico:'✍️',t:'Trazar',go:function(){trazar();}},
+    {id:'exposicion',ico:'🖼️',t:'Mi exposición',go:function(){exposicion();}}
+  ];
   function mundoCrear(){
     pantallaBase(function(){inicio();},{mundo:'crear',barra:true,escena:'menu'});
-    cabeceraMundo('Crear',null,null,'cami');
-    var box=el('div',{clase:'actividades tres'});
-    [
-      {ico:'🎨',t:'Pintar',go:function(){pintar();}},
-      {ico:'🖍️',t:'Colorear',go:function(){pintar('colorear');}},
-      {ico:'🙂',t:'Dibuja conmigo',go:function(){pintar('crear');}},
-      {ico:'✍️',t:'Trazar',go:function(){trazar();}},
-      {ico:'🖼️',t:'Mi exposición',go:function(){exposicion();},frac:Math.min(1,cargarGaleria().length/10),color:'var(--coral)'}
-    ].forEach(function(o,i){ box.appendChild(tarjetaActividad(o,i)); });
+    cabeceraMundo('Crear');
+    var box=el('div',{clase:'actividades tres seis'});
+    CREAR_ACTIVIDADES.forEach(function(a,i){
+      var o={ico:a.ico,t:a.t,go:a.go,clave:'crear:'+a.id};
+      if(a.id==='exposicion'){ o.frac=Math.min(1,cargarGaleria().length/10); o.color='var(--coral)'; }
+      box.appendChild(tarjetaActividad(o,i));
+    });
     app.appendChild(box);
     _setTimeout(function(){ hablar('¿Qué creamos hoy?'); },350);
   }

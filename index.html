@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Seguridad: todo es local. Sin servidores externos, sin fuentes remotas, sin rastreadores. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zz2VohB7a5+VXOIQtA8lrBYxgiWkWLagi5EZxEmVeDs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-U0VNavj42o5QZCP2TgCOsQnLGKft4C+ACg3XpnYD0co='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Lucía · Aprende Jugando</title>
 <meta name="description" content="Un pequeño mundo para aprender jugando: descubrir, jugar, crear y primeras palabras en inglés.">
@@ -2391,6 +2391,98 @@ body.lienzo-libre #app > .pintar{flex:1;align-self:stretch;width:100%;max-width:
 .en-es{font-size:clamp(24px,3.2vw,34px);font-weight:800;color:var(--tinta)}
 .en-frase{color:var(--tinta)}
 .en-apoyo{font-size:clamp(19px,2.2vw,24px);color:#46399A;font-weight:700}
+
+/* ===== css/80-rediseno.css ===== */
+/* ===== T9: rediseño de las pantallas del niño ===== */
+
+/* b) barra: solo volver, menú y sonido (candado e idioma, al elegir jugador y en adultos) */
+body:not([data-mundo="perfiles"]):not([data-mundo="padres"]) #btnPapas,
+body:not([data-mundo="perfiles"]):not([data-mundo="padres"]) #btnIdioma,
+body #btnPerfil{display:none}
+body:not(.modo-papas) .progreso-barra.vacia{display:none}
+.menu-sec.menu-idioma{min-height:64px;font-size:18px}
+
+/* a) inicio: una escena con cuatro lugares */
+#app .home.escena-inicio{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:760px}
+#app .escena-inicio .home-cab{display:flex;align-items:center;gap:14px;width:100%;background:none;box-shadow:none;border:0;padding:0}
+#app .escena-inicio .home-saludo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+#app .escena-inicio .home-saludo h1{margin:0}
+#app .escena-inicio .hoy-card{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 22px 8px 12px;border:0;border-radius:24px;border-bottom:6px solid #3B2C93;background:#5B47C9;color:#fff;cursor:pointer;text-align:left}
+#app .escena-inicio .hoy-card small{display:block;font-size:18px;color:#E6E0FA}
+#app .escena-inicio .hoy-card b{display:block;font-size:22px;color:#fff}
+#app .escena-inicio .mundos{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;width:100%;margin:0}
+#app .escena-inicio .mundo{display:flex;flex-direction:column;align-items:center;min-height:0;aspect-ratio:auto;padding:0;background:none;border:0;box-shadow:none;cursor:pointer}
+#app .escena-inicio .mundo .m-ilu{display:block;width:100%;height:auto;background:none;margin:0;padding:0}
+#app .escena-inicio .mundo .m-ilu svg{display:block;width:100%;height:auto;max-height:28vh}
+#app .escena-inicio .mundo .m-pie{display:inline-block;width:auto;margin-top:-10px;position:relative;padding:8px 26px;border-radius:18px;background:#fff;border-bottom:6px solid #B9B2D8}
+#app .escena-inicio .mundo .m-t{font-size:clamp(20px,3.4vw,28px)}
+#app .escena-inicio .cofre{display:flex;align-items:center;gap:12px;min-height:72px;width:auto;padding:6px 24px;border:0;border-radius:22px;background:#fff;border-bottom:6px solid #B9B2D8;cursor:pointer}
+#app .escena-inicio .cofre svg{width:72px;height:54px}
+#app .escena-inicio .cofre b{font-size:20px}
+@media (orientation:landscape) and (min-width:900px){
+  #app .home.escena-inicio{max-width:1040px}
+  #app .escena-inicio .mundos{grid-template-columns:repeat(4,1fr)}
+}
+
+/* c) Descubrir, Jugar y Crear: encabezado de una línea y tarjetas grandes */
+body[data-mundo="descubrir"] #app .mundo-cab,body[data-mundo="jugar"] #app .mundo-cab,body[data-mundo="crear"] #app .mundo-cab{min-height:0;padding:0 4px;margin:0 0 8px;background:none;border:0;box-shadow:none}
+#app .actividades.seis{grid-template-columns:1fr 1fr;grid-auto-rows:auto;gap:14px;width:100%;max-width:760px}
+#app .actividades.seis>.act{grid-column:auto;grid-row:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:clamp(132px,22vh,230px);padding:10px}
+#app .actividades.seis>.act[hidden]{display:none}
+#app .actividades.seis>.act .act-ico{width:clamp(88px,13vh,150px);height:clamp(88px,13vh,150px);font-size:clamp(56px,9vh,104px)}
+#app .actividades.seis>.act .act-ico svg,#app .actividades.seis>.act .act-ico img{width:100%;height:100%}
+#app .actividades.seis>.act .act-t{font-size:clamp(18px,2.6vw,24px)}
+@media (orientation:landscape){ #app .actividades.seis{grid-template-columns:1fr 1fr 1fr;max-width:980px} #app .actividades.seis>.act{min-height:clamp(120px,27vh,230px)} }
+.paginas{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0 0}
+.pag-flecha,.pag-punto{display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:22px;background:#fff;border-bottom:5px solid #B9B2D8;color:#4B38B5;cursor:pointer}
+.pag-flecha svg{width:30px;height:30px}
+.pag-flecha:disabled{opacity:.35;cursor:default}
+.pag-punto i{width:18px;height:18px;border-radius:50%;background:#C9C1EA}
+.pag-punto[aria-current="page"]{background:#5B47C9;border-bottom-color:#3B2C93}
+.pag-punto[aria-current="page"] i{background:#fff;width:24px;height:24px}
+
+/* d) English: un camino de temas en orden */
+#app .actividades.en-camino{display:flex;flex-direction:column;gap:12px;width:100%;max-width:600px;position:relative}
+#app .actividades.en-camino::before{content:'';position:absolute;top:30px;bottom:30px;left:50%;border-left:8px dotted #7CC9C3}
+#app .actividades.en-camino>.act{position:relative;grid-column:auto;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;justify-items:start;width:72%;min-height:104px;padding:10px 16px;align-self:flex-start;text-align:left}
+#app .actividades.en-camino>.act:nth-child(even){align-self:flex-end}
+#app .actividades.en-camino>.act .act-ico{grid-row:1/3;width:80px;height:80px;margin:0}
+#app .actividades.en-camino>.act .act-t{align-self:end;font-size:22px;margin:0}
+#app .actividades.en-camino>.act .act-es{align-self:start;font-size:18px}
+.en-paso{position:absolute;top:-8px;left:-8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#1F7C77;color:#fff;font:800 18px var(--fuente-t)}
+@media (orientation:landscape){ #app .actividades.en-camino{display:grid;grid-template-columns:repeat(4,1fr);max-width:1040px} #app .actividades.en-camino::before{display:none} #app .actividades.en-camino>.act{width:auto;display:flex;flex-direction:column;text-align:center;align-self:stretch} }
+
+/* e) colección: siluetas */
+button.sticker.bloqueado{cursor:pointer;min-width:64px;min-height:64px}
+.sticker.bloqueado .semoji{filter:brightness(0) opacity(.18)}
+
+/* f) movimiento y botones que se hunden */
+#app .stagger{animation-duration:.25s}
+#app .actividades .act{border-bottom:6px solid rgba(46,42,74,.18);transition:transform 80ms,border-bottom-width 80ms}
+#app .actividades .act:active,#app .escena-inicio .mundo:active,#app .escena-inicio .cofre:active,#app .escena-inicio .hoy-card:active,.pag-punto:active,.pag-flecha:active{transform:translateY(4px);border-bottom-width:2px}
+@media (prefers-reduced-motion:reduce){ #app .stagger{animation:none} #app .actividades .act{transition:none} }
+
+/* ajustes de tamaño */
+body.tiene-barrainf #btnPerfil,body.tiene-barrainf.tiene-barrainf #btnPerfil{display:none}
+#app .escena-inicio .mundo .m-ilu{height:auto;min-height:0;flex:0 0 auto}
+#app .escena-inicio .mundo .m-ilu svg{max-width:none;width:100%;height:clamp(110px,24vh,270px)}
+#app .escena-inicio .mundo .m-pie{min-height:0;height:auto;flex:0 0 auto;margin-top:-6px}
+#app .actividades.en-camino{gap:8px}
+#app .actividades.en-camino>.act{min-height:80px;padding:6px 14px}
+#app .actividades.en-camino>.act .act-ico{width:60px;height:60px}
+#app .actividades.en-camino>.act .act-ico svg{width:100%;height:100%}
+@media (max-width:520px){
+  #app .escena-inicio .mundo .m-ilu svg{height:clamp(90px,15vh,140px)}
+  #app .actividades.seis{gap:8px}
+  #app .actividades.seis>.act{min-height:clamp(104px,16.5vh,150px);padding:4px}
+  #app .actividades.seis>.act .act-ico{width:clamp(60px,9vh,88px);height:clamp(60px,9vh,88px)}
+  .paginas{gap:4px;margin-top:8px}
+  #app .actividades.en-camino>.act{width:88%}
+}
+@media (orientation:landscape){
+  #app .actividades.en-camino>.act{justify-content:center;align-items:center;min-height:150px}
+  #app .actividades.en-camino>.act .act-t,#app .actividades.en-camino>.act .act-es{align-self:center;text-align:center}
+}
 
 </style>
 </head>
@@ -5066,7 +5158,7 @@ var ENGLISH = {
   /* Barra de progreso visual (sin números para la niña; el valor queda para lectores). */
   function barraProgreso(frac,color,etiqueta){
     frac=Math.max(0,Math.min(1,frac||0));
-    var b=el('div',{clase:'progreso-barra',attrs:{role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(Math.round(frac*100)),'aria-label':etiqueta||'Progreso'}});
+    var b=el('div',{clase:'progreso-barra'+(frac>0?'':' vacia'),attrs:{role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(Math.round(frac*100)),'aria-label':etiqueta||'Progreso'}});
     if(color) b.style.setProperty('--pc',color);
     b.appendChild(el('span',{estilo:'width:'+(frac>0?Math.max(6,frac*100):0)+'%'}));
     return b;
@@ -5502,6 +5594,8 @@ var ENGLISH = {
       on:{click:function(){ sonidoTap(); cerrarMenuNav(); irA(function(){ hablar('¿Quién va a jugar?'); pantallaPerfiles(); }); }}}));
     pie.appendChild(el('button',{clase:'menu-sec',html:'<span aria-hidden="true">🔒</span> Para papás',
       on:{click:function(){ sonidoTap(); cerrarMenuNav(); irA(function(){ puertaPadres(function(){ reportePapa(); }); }); }}}));
+    pie.appendChild(el('button',{clase:'menu-sec menu-idioma',texto:modoBilingue?'Idioma: español + inglés':'Idioma: español',attrs:{'aria-pressed':String(modoBilingue)},
+      on:{click:function(){ btnIdioma.click(); this.textContent=modoBilingue?'Idioma: español + inglés':'Idioma: español'; this.setAttribute('aria-pressed',String(modoBilingue)); }}}));
     panel.appendChild(pie);
     ov.appendChild(panel);
     ov.addEventListener('click',function(e){ if(e.target===ov) cerrarMenuNav(); });
@@ -5541,7 +5635,7 @@ var ENGLISH = {
   function claves(base){ return 'lucia_p'+(perfilActual==null?'0':perfilActual)+'_'+base; }
   function clavePerfil(id,base){ return 'lucia_p'+id+'_'+base; }
   /* Borra TODOS los datos de una ranura (evita que un perfil nuevo herede los de otro). */
-  function borrarDatosPerfil(id){ borradorOlvidar('p'+id+':'); galeriaOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
+  function borrarDatosPerfil(id){ try{ localStorage.removeItem(clavePerfil(id,'ultimo')); }catch(e){ registrarError('40-perfiles:ultimo',e); } borradorOlvidar('p'+id+':'); galeriaOlvidar('p'+id+':'); DATOS_PERFIL.forEach(function(b){ try{ localStorage.removeItem(clavePerfil(id,b)); }catch(e){ registrarError('40-perfiles:borrarDatosPerfil',e); } }); }
   function migrarLegado(){
     // Versión muy antigua sin perfiles: se crea "Lucía" y se copia su progreso.
     var perfiles=cargarPerfiles();
@@ -5895,7 +5989,7 @@ var ENGLISH = {
     b.querySelector('.act-t').textContent=o.t;
     if(o.frac!=null) b.appendChild(barraProgreso(o.frac,o.color,'Avance en '+o.t));
     if(o.hecho) b.appendChild(el('span',{clase:'act-sello',attrs:{'aria-label':'Completado'},texto:'⭐'}));
-    b.addEventListener('click',function(){ sonidoTap(); decirPasos(o.say||o.t); o.go(); });
+    b.addEventListener('click',function(){ sonidoTap(); recordarUltimo(o.clave); decirPasos(o.say||o.t); o.go(); });
     return b;
   }
   function cabeceraMundo(t,sub,ilu,quien){
@@ -5913,7 +6007,7 @@ var ENGLISH = {
     w.appendChild(el('h3',{texto:'¿Y ahora?'}));
     var g=el('div',{clase:'actividades mini'});
     shuffle(juegosVisibles().filter(function(j){return j.id!==excluirId && j.id!=='mapa';})).slice(0,3).forEach(function(j,i){
-      g.appendChild(tarjetaActividad({ico:j.ico,t:j.t,go:j.go},i));
+      g.appendChild(tarjetaActividad({ico:j.ico,t:j.t,go:j.go,clave:'juego:'+j.id},i));
     });
     w.appendChild(g); return w;
   }
@@ -5952,88 +6046,145 @@ var ENGLISH = {
     pantallaBase(null,{mundo:'inicio',barra:true,escena:'menu'});
     var actual=perfilActivo();
     var nombre=actual?actual.nombre:'Peque';
-    var home=el('div',{clase:'home'});
+    var home=el('div',{clase:'home escena-inicio'});
     var cab=el('div',{clase:'home-cab stagger'});
     var pj=personaje('lucia','feliz',120); cab.appendChild(pj);
     personajeActual=pj.querySelector('svg');
     var saludo=el('div',{clase:'home-saludo'});
     saludo.appendChild(el('h1',{texto:'¡Hola, '+nombre+'!'}));
-    saludo.appendChild(el('div',{clase:'globo',texto:'¿A dónde vamos hoy?'}));
+    var ult=ultimaActividad(), rec=ult||recomendacionHoy(), titulo=ult?'Sigue aquí':'Para ti hoy';
+    if(rec){
+      var r=el('button',{clase:'hoy-card',attrs:{'aria-label':titulo+': '+rec.t}});
+      r.innerHTML='<span class="he" aria-hidden="true">'+rec.ico+'</span><span class="hoy-txt"><small>'+titulo+'</small><b></b></span>';
+      r.querySelector('b').textContent=rec.t;
+      r.addEventListener('click',function(){ sonidoTap(); decirPasos(rec.say||rec.t); rec.go(); });
+      saludo.appendChild(r);
+    }
     cab.appendChild(saludo);
-    pj.querySelector('svg').addEventListener('click',function(){ hablar('¡Hola, '+nombre+'! ¿A dónde vamos hoy?'); });
+    var frase='¡Hola, '+nombre+'! '+(ult?'Sigue aquí: '+ult.t:'¿A dónde vamos hoy?');
+    pj.querySelector('svg').addEventListener('click',function(){ hablar(frase); });
     home.appendChild(cab);
     var box=el('div',{clase:'mundos'});
     MUNDOS.forEach(function(m,i){
       var b=el('button',{clase:'mundo stagger mundo-'+m.k,attrs:{'aria-label':m.t}});
-      b.style.animationDelay=(80+i*60)+'ms';
-      b.innerHTML='<span class="m-ilu" aria-hidden="true">'+ILU[m.k]+'</span><span class="m-pie"><span class="m-t"></span></span>';
+      b.style.animationDelay=(i*40)+'ms';
+      b.innerHTML='<span class="m-ilu" aria-hidden="true">'+LUGARES[m.k]+'</span><span class="m-pie"><span class="m-t"></span></span>';
       b.querySelector('.m-t').textContent=m.t;
-      b.querySelector('.m-pie').appendChild(barraProgreso(fraccionMundo(m.k),m.color,'Avance en '+m.t));
       b.addEventListener('click',function(){ sonidoTap(); hablar(m.k==='ingles'?'English World':m.t,m.k==='ingles'?'en':'es'); m.go(); });
       box.appendChild(b);
     });
     home.appendChild(box);
-    var fila=el('div',{clase:'home-fila stagger'}); fila.style.animationDelay='320ms';
-    var rec=recomendacionHoy();
-    if(rec){
-      var r=el('button',{clase:'hoy-card',attrs:{'aria-label':'Para ti hoy: '+rec.t}});
-      r.innerHTML='<span class="he" aria-hidden="true">'+rec.ico+'</span><span class="hoy-txt"><small>Para ti hoy</small><b></b></span>';
-      r.querySelector('b').textContent=rec.t;
-      r.addEventListener('click',function(){ sonidoTap(); decirPasos(rec.say||rec.t); rec.go(); });
-      fila.appendChild(r);
-    }
-    var col=el('button',{clase:'coleccion-card',attrs:{'aria-label':'Mi colección'},html:ILU.coleccion+'<b>Mi colección</b>'});
+    var col=el('button',{clase:'coleccion-card cofre stagger',attrs:{'aria-label':'Mi colección'},html:LUGARES.cofre+'<b>Mi colección</b>'});
     col.addEventListener('click',function(){ sonidoTap(); hablar('Mi colección'); album(); });
-    fila.appendChild(col);
-    home.appendChild(fila);
+    home.appendChild(col);
 
     app.appendChild(home);
     _setTimeout(function(){ animarPersonaje(personajeActual,saludar?'gira':'saluda'); },350);
-    if(saludar){ _setTimeout(function(){ hablar('¡Hola, '+nombre+'! ¿A dónde vamos hoy?'); },500); }
+    if(saludar){ _setTimeout(function(){ hablar(frase); },500); }
   }
 
   function mundoDescubrir(){ aprender(); }
 
-  var listaJuegosActual='jugar'; // desde qué lista se abrió el juego (para el botón Volver)
-  /* Jugar: el camino + 6 juegos grandes; el resto vive en "Más juegos" (menos saturación). */
+  var listaJuegosActual='jugar'; // (se conserva: «Volver» desde un juego)
+  /* Jugar: todos los juegos en páginas de 6; el camino va primero. */
   function mundoJugar(){
     pantallaBase(function(){inicio();},{mundo:'jugar',barra:true,escena:'menu'}); listaJuegosActual='jugar';
-    cabeceraMundo('Jugar',null,null,'lucia');
-    var box=el('div',{clase:'actividades jugar-menu'});
-    var i=0;
-    juegosVisibles().filter(function(j){return j.destacado;}).forEach(function(j){
-      var o={ico:j.ico,t:j.t,go:j.go};
+    cabeceraMundo('Jugar');
+    var box=el('div',{clase:'actividades jugar-menu seis'});
+    juegosVisibles().forEach(function(j,i){
+      var o={ico:j.ico,t:j.t,go:j.go,clave:'juego:'+j.id};
       if(typeof JUEGOS_DEF!=='undefined' && JUEGOS_DEF[j.id]){ o.frac=fracJuego(j.id); o.color='var(--sol)'; }
-      if(j.id==='mapa'){ o.destacada=true; o.frac=nivelesVisibles().length?hechosVisibles()/nivelesVisibles().length:0; o.color='var(--sol)'; }
-      box.appendChild(tarjetaActividad(o,i++));
+      if(j.id==='mapa'){ o.frac=nivelesVisibles().length?hechosVisibles()/nivelesVisibles().length:0; o.color='var(--sol)'; }
+      box.appendChild(tarjetaActividad(o,i%6));
     });
-    var mas=tarjetaActividad({ico:(typeof ICO!=='undefined'&&ICO.mas)?ICO.mas:'➕',t:'Más juegos',go:function(){ mundoMasJuegos(); }},i);
-    mas.classList.add('mas-juegos'); box.appendChild(mas);
-    app.appendChild(box);
+    app.appendChild(box); paginar(box,'jugar');
     _setTimeout(function(){ hablar('¿A qué jugamos?'); },350);
   }
-  function mundoMasJuegos(){
-    pantallaBase(mundoJugar,{mundo:'jugar',barra:true,escena:'menu'}); listaJuegosActual='mas';
-    cabeceraMundo('Más juegos',null,null,'lucia');
-    var box=el('div',{clase:'actividades'});
-    juegosVisibles().filter(function(j){return !j.destacado;}).forEach(function(j,i){ var o={ico:j.ico,t:j.t,go:j.go}; if(typeof JUEGOS_DEF!=='undefined' && JUEGOS_DEF[j.id]){ o.frac=fracJuego(j.id); o.color='var(--sol)'; } box.appendChild(tarjetaActividad(o,i)); });
-    app.appendChild(box);
-    _setTimeout(function(){ hablar('Más juegos'); },350);
-  }
+  function mundoMasJuegos(){ PAGINA_DE.jugar=1; mundoJugar(); }
 
+  var CREAR_ACTIVIDADES=[
+    {id:'pintar',ico:'🎨',t:'Pintar',go:function(){pintar();}},
+    {id:'colorear',ico:'🖍️',t:'Colorear',go:function(){pintar('colorear');}},
+    {id:'conmigo',ico:'🙂',t:'Dibuja conmigo',go:function(){pintar('crear');}},
+    {id:'trazar',ico:'✍️',t:'Trazar',go:function(){trazar();}},
+    {id:'exposicion',ico:'🖼️',t:'Mi exposición',go:function(){exposicion();}}
+  ];
   function mundoCrear(){
     pantallaBase(function(){inicio();},{mundo:'crear',barra:true,escena:'menu'});
-    cabeceraMundo('Crear',null,null,'cami');
-    var box=el('div',{clase:'actividades tres'});
-    [
-      {ico:'🎨',t:'Pintar',go:function(){pintar();}},
-      {ico:'🖍️',t:'Colorear',go:function(){pintar('colorear');}},
-      {ico:'🙂',t:'Dibuja conmigo',go:function(){pintar('crear');}},
-      {ico:'✍️',t:'Trazar',go:function(){trazar();}},
-      {ico:'🖼️',t:'Mi exposición',go:function(){exposicion();},frac:Math.min(1,cargarGaleria().length/10),color:'var(--coral)'}
-    ].forEach(function(o,i){ box.appendChild(tarjetaActividad(o,i)); });
+    cabeceraMundo('Crear');
+    var box=el('div',{clase:'actividades tres seis'});
+    CREAR_ACTIVIDADES.forEach(function(a,i){
+      var o={ico:a.ico,t:a.t,go:a.go,clave:'crear:'+a.id};
+      if(a.id==='exposicion'){ o.frac=Math.min(1,cargarGaleria().length/10); o.color='var(--coral)'; }
+      box.appendChild(tarjetaActividad(o,i));
+    });
     app.appendChild(box);
     _setTimeout(function(){ hablar('¿Qué creamos hoy?'); },350);
+  }
+
+/* ===== js/46-escena.js ===== */
+  /* =====================================================================
+     ESCENA DE INICIO, «SIGUE AQUÍ» Y PÁGINAS GRANDES
+     Cuatro lugares dibujados (bosque, parque, taller, casa del búho) y un cofre;
+     lo último que jugó cada quien; y listas de máximo 6 opciones por página.
+     ===================================================================== */
+  function svgLugar(dentro){ return '<svg viewBox="0 0 240 180" aria-hidden="true">'+dentro+'</svg>'; }
+  function arbolE(x,y,r,color){ return '<rect x="'+(x-5)+'" y="'+y+'" width="10" height="'+(r+14)+'" rx="4" fill="#9C6B43"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/><circle cx="'+(x-r*0.3)+'" cy="'+(y-r*0.35)+'" r="'+(r*0.35)+'" fill="#fff" opacity=".22"/>'; }
+  var SUELO_E='<ellipse cx="120" cy="158" rx="114" ry="20" fill="#8FD39B"/>';
+  var LUGARES={
+    descubrir:svgLugar(SUELO_E+arbolE(48,72,36,'#4FB46A')+arbolE(186,66,40,'#3FA35C')+arbolE(112,56,30,'#6CC57E')+
+      '<path d="M146 122l28 28" stroke="#B57A2C" stroke-width="13" stroke-linecap="round"/><circle cx="126" cy="102" r="30" fill="#DFF3FF" stroke="#6E5BD8" stroke-width="9"/>'+
+      '<ellipse cx="126" cy="105" rx="11" ry="10" fill="#FF6B7D"/><circle cx="126" cy="92" r="5" fill="#2E2A4A"/><path d="M126 96v19" stroke="#2E2A4A" stroke-width="2"/><circle cx="121" cy="104" r="2.2" fill="#2E2A4A"/><circle cx="131" cy="108" r="2.2" fill="#2E2A4A"/>'),
+    jugar:svgLugar(SUELO_E+
+      '<path d="M26 152L46 44M66 152L46 44M150 152L130 44M110 152L130 44" stroke="#6E5BD8" stroke-width="7" stroke-linecap="round"/><path d="M46 46h84" stroke="#6E5BD8" stroke-width="8" stroke-linecap="round"/>'+
+      '<path d="M70 48v62M104 48v62" stroke="#2E2A4A" stroke-width="3"/><rect x="62" y="108" width="50" height="12" rx="6" fill="#FFB02E"/>'+
+      '<path d="M162 150V72h24v78M162 90h24M162 108h24M162 126h24" stroke="#3E8DF3" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M186 76c22 8 20 56 44 74" stroke="#FF6B7D" stroke-width="17" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="132" cy="142" r="19" fill="#fff"/><path d="M113 142a19 19 0 0 1 38 0z" fill="#FF6B7D"/><circle cx="132" cy="142" r="6" fill="#FFCB4A"/>'),
+    crear:svgLugar(SUELO_E+
+      '<rect x="24" y="72" width="104" height="80" rx="8" fill="#FFF3DC"/><path d="M14 78L76 30l62 48z" fill="#E4566B"/><rect x="60" y="108" width="32" height="44" rx="14" fill="#9C6B43"/><circle cx="84" cy="132" r="3" fill="#FFCB4A"/><rect x="34" y="90" width="20" height="20" rx="5" fill="#9ED8F5"/><rect x="98" y="90" width="20" height="20" rx="5" fill="#9ED8F5"/>'+
+      '<path d="M152 160l22-96M212 160l-22-96M182 60v80" stroke="#9C6B43" stroke-width="7" stroke-linecap="round"/><rect x="148" y="68" width="68" height="58" rx="6" fill="#fff" stroke="#B9B2D8" stroke-width="3"/>'+
+      '<circle cx="167" cy="88" r="10" fill="#FFCB4A"/><circle cx="194" cy="90" r="9" fill="#3E8DF3"/><path d="M158 114q22-18 48-2" stroke="#4FB46A" stroke-width="8" fill="none" stroke-linecap="round"/>'),
+    ingles:svgLugar(SUELO_E+
+      '<path d="M96 160c6-30 4-60-2-84h56c-6 24-8 54-2 84z" fill="#9C6B43"/><circle cx="72" cy="66" r="42" fill="#3FA35C"/><circle cx="172" cy="68" r="44" fill="#4FB46A"/><circle cx="122" cy="44" r="42" fill="#6CC57E"/>'+
+      '<rect x="106" y="118" width="32" height="42" rx="16" fill="#5E3A1F"/><circle cx="132" cy="140" r="3" fill="#FFCB4A"/><circle cx="122" cy="84" r="25" fill="#5E3A1F"/>'+
+      '<path d="M104 72l6-12 9 10h6l9-10 6 12v14a18 18 0 0 1-36 0z" fill="#2FA7A0"/><circle cx="114" cy="80" r="8" fill="#fff"/><circle cx="130" cy="80" r="8" fill="#fff"/><circle cx="115" cy="81" r="3.6" fill="#2E2A4A"/><circle cx="129" cy="81" r="3.6" fill="#2E2A4A"/><path d="M118 88h8l-4 7z" fill="#FFB02E"/>'+
+      '<path d="M166 92h58a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8h-40l-16 12 4-13a8 8 0 0 1-14-7v-20a8 8 0 0 1 8-8z" fill="#fff"/><text x="194" y="117" text-anchor="middle" font-size="19" font-weight="800" fill="#1F7C77" font-family="system-ui,sans-serif">Hello!</text>'),
+    cofre:'<svg viewBox="0 0 96 72" aria-hidden="true"><path d="M10 34V26C10 10 26 6 48 6s38 4 38 20v8z" fill="#B57A2C"/><rect x="10" y="32" width="76" height="34" rx="6" fill="#9C6B43"/><path d="M10 34h76" stroke="#FFCB4A" stroke-width="6"/><path d="M26 9v57M70 9v57" stroke="#FFCB4A" stroke-width="6"/><rect x="39" y="28" width="18" height="20" rx="5" fill="#FFCB4A"/><circle cx="48" cy="36" r="3.4" fill="#5E3A1F"/><path d="M48 37v6" stroke="#5E3A1F" stroke-width="3"/></svg>'
+  };
+
+  /* ---------- lo último que jugó ---------- */
+  function recordarUltimo(clave){ if(perfilActual!=null && clave) escribir(clavePerfil(perfilActual,'ultimo'),clave); }
+  function actividadDe(clave){
+    var p=String(clave||'').split(':'), id=p[1];
+    if(p[0]==='juego'){ var j=juegosVisibles().filter(function(x){ return x.id===id; })[0]; return j?{t:j.t,ico:j.ico,go:j.go}:null; }
+    if(p[0]==='tema'){ var c=categorias.filter(function(x){ return x.id===id; })[0]; return c?{t:c.txt,ico:c.ico,go:function(){ categoria(c.id); }}:null; }
+    if(p[0]==='crear'){ return CREAR_ACTIVIDADES.filter(function(x){ return x.id===id; })[0]||null; }
+    if(p[0]==='en'){ var s=SECCIONES_EN.filter(function(x){ return x.k===id; })[0]; return s?{t:s.es,ico:s.ico,go:s.go}:null; }
+    return null;
+  }
+  function ultimaActividad(){ var v=null; try{ v=localStorage.getItem(clavePerfil(perfilActual,'ultimo')); }catch(e){ registrarError('46-escena:ultimaActividad',e); } return v?actividadDe(v):null; }
+
+  /* ---------- páginas grandes: máximo 6 opciones a la vista ---------- */
+  var PAGINA_DE={};
+  function paginar(caja,clave,porPagina){
+    var hijos=Array.prototype.slice.call(caja.children); porPagina=porPagina||6;
+    if(hijos.length<=porPagina) return null;
+    var total=Math.ceil(hijos.length/porPagina), actual=Math.min(PAGINA_DE[clave]||0,total-1);
+    var nav=el('nav',{clase:'paginas',attrs:{'aria-label':'Páginas'}});
+    function flecha(d,etiqueta,path){ return el('button',{clase:'pag-flecha',attrs:{'aria-label':etiqueta},html:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',on:{click:function(){ sonidoTap(); ver(actual+d); }}}); }
+    var antes=flecha(-1,'Anterior','M20 7l-9 9 9 9'), despues=flecha(1,'Siguiente','M12 7l9 9-9 9'), puntos=[];
+    nav.appendChild(antes);
+    for(var i=0;i<total;i++) (function(i){ var b=el('button',{clase:'pag-punto',attrs:{'aria-label':'Página '+(i+1),'data-pagina':String(i)},on:{click:function(){ sonidoTap(); ver(i); }}},[el('i')]); puntos.push(b); nav.appendChild(b); })(i);
+    nav.appendChild(despues);
+    function ver(n){
+      actual=Math.max(0,Math.min(total-1,n)); PAGINA_DE[clave]=actual;
+      hijos.forEach(function(h,k){ h.hidden=Math.floor(k/porPagina)!==actual; });
+      puntos.forEach(function(p,k){ p.setAttribute('aria-current',k===actual?'page':'false'); });
+      antes.disabled=actual===0; despues.disabled=actual===total-1;
+    }
+    ver(actual);
+    caja.parentNode.insertBefore(nav,caja.nextSibling);
+    return nav;
   }
 
 /* ===== js/50-progreso.js ===== */
@@ -6280,9 +6431,13 @@ var ENGLISH = {
       d.addEventListener('click',function(){ animarTap(d,'rebota',400); hablar(s.nombre); });
       grid.appendChild(d);
     });
-    // Los espacios vacíos se muestran como siluetas sin texto (no hay nada que leer).
-    var faltan=Math.min(total-ganados.length, Math.max(3, 12-ganados.length));
-    for(var k=0;k<faltan;k++) grid.appendChild(el('div',{clase:'sticker bloqueado',attrs:{'aria-hidden':'true'},html:'<span class="semoji">✦</span>'}));
+    // Lo que falta se ve como silueta; al tocarla, una pista hablada.
+    Object.keys(STICKERS).filter(function(id){ return ganados.indexOf(id)<0; }).forEach(function(id){
+      var d=el('button',{clase:'sticker bloqueado',attrs:{'aria-label':'Sorpresa escondida. Toca para oír una pista'}});
+      d.innerHTML='<span class="semoji" aria-hidden="true">'+STICKERS[id].emoji+'</span>';
+      d.addEventListener('click',function(){ animarTap(d,'rebota',400); hablar(pistaSticker(id)); });
+      grid.appendChild(d);
+    });
     app.appendChild(grid);
     var premios=cargarPremios(), ks=Object.keys(premios);
     if(ks.length){
@@ -6295,16 +6450,26 @@ var ENGLISH = {
     _setTimeout(function(){ hablar(ganados.length? 'Tu colección. Toca un sticker para escucharlo.' : 'Tu álbum te espera. Jugando encuentras stickers.'); },350);
   }
 
+  var PISTAS_STICKER={memoria_win:'Juega a Memoria.',sonidos_10:'Busca a los animales por su sonido.',artista_5:'Cuelga cinco dibujos en tu exposición.',
+    patrones_win:'Juega a ¿Qué sigue?',historia_win:'Ordena una historia.',clasifica_win:'Juega a ¿Dónde va?',igualdif_win:'Juega a Igual o diferente.',
+    instrucciones_win:'Juega a Sigue la instrucción.',emociones_sit:'Juega a ¿Cómo se siente?',crea_win:'Dibuja con Cami.',rompecabezas_try:'Arma un rompecabezas.',
+    racha_3dias:'Vuelve a jugar otro día.',contar_win:'Juega a Contar.',encaja_win:'Juega a Encaja la forma.'};
+  function pistaSticker(id){
+    if(/^cat_/.test(id)) return 'Busca en Descubrir.';
+    if(/^niv_/.test(id)) return 'Avanza en el Camino de retos.';
+    return PISTAS_STICKER[id]||'Sigue jugando para encontrarlo.';
+  }
+
   /* ---------- DESCUBRIR ---------- */
   function aprender(){
     pantallaBase(function(){inicio();},{mundo:'descubrir',barra:true,escena:'menu'});
-    cabeceraMundo('Descubrir',null,null,'lucia');
-    var menu=el('div',{clase:'actividades'});
+    cabeceraMundo('Descubrir');
+    var menu=el('div',{clase:'actividades seis'});
     categorias.forEach(function(c,i){
       var n=explorado[c.id]?Object.keys(explorado[c.id]).length:0, tot=TOTALES[c.id]||1;
-      menu.appendChild(tarjetaActividad({ico:c.ico,t:c.txt,frac:n/tot,color:'var(--cielo)',hecho:n>=tot,go:function(){categoria(c.id);}},i));
+      menu.appendChild(tarjetaActividad({ico:c.ico,t:c.txt,frac:n/tot,color:'var(--cielo)',hecho:n>=tot,clave:'tema:'+c.id,go:function(){categoria(c.id);}},i%6));
     });
-    app.appendChild(menu);
+    app.appendChild(menu); paginar(menu,'descubrir');
     _setTimeout(function(){ hablar('¿Qué quieres descubrir?'); },350);
   }
 
@@ -10207,18 +10372,17 @@ var ENGLISH = {
     pantallaBase(function(){inicio();},{mundo:'ingles',barra:true,escena:'jardin'}); marcarActividad('English World');
     var cab=cabeceraMundo('English World',null,null,'ollie');
     cab.appendChild(selectorSoporte());
-    var box=el('div',{clase:'actividades en-menu'});
+    var box=el('div',{clase:'actividades en-menu en-camino'});
     SECCIONES_EN.forEach(function(s,i){
-      var o={ico:s.ico,t:s.en,go:s.go,say:null};
+      var o={ico:s.ico,t:s.en,go:s.go,say:null,clave:'en:'+s.k};
       var b=tarjetaActividad(o,i);
       b.querySelector('.act-t').setAttribute('lang','en');
       b.appendChild(el('span',{clase:'act-es',texto:s.es}));
-      if(s.k==='palabras'){ b.classList.add('destacada'); b.appendChild(barraProgreso(fraccionIngles(),'var(--mar)','Avance en inglés')); }
+      b.appendChild(el('span',{clase:'en-paso',attrs:{'aria-hidden':'true'},texto:String(i+1)}));
       // al tocar: dice el nombre en inglés y su apoyo en español
       b.addEventListener('click',function(){ hablarEN(s.en); },true);
       box.appendChild(b);
     });
-    app.appendChild(enProgreso());
     app.appendChild(box);
     _setTimeout(function(){ hablarEN('Hello! Welcome to English World!',{fin:function(){ if(progIngles.soporte==='es') hablar('¡Hola! Este es el mundo en inglés','es',{encolar:true}); }}); },350);
   }

@@ -97,18 +97,17 @@
     pantallaBase(function(){inicio();},{mundo:'ingles',barra:true,escena:'jardin'}); marcarActividad('English World');
     var cab=cabeceraMundo('English World',null,null,'ollie');
     cab.appendChild(selectorSoporte());
-    var box=el('div',{clase:'actividades en-menu'});
+    var box=el('div',{clase:'actividades en-menu en-camino'});
     SECCIONES_EN.forEach(function(s,i){
-      var o={ico:s.ico,t:s.en,go:s.go,say:null};
+      var o={ico:s.ico,t:s.en,go:s.go,say:null,clave:'en:'+s.k};
       var b=tarjetaActividad(o,i);
       b.querySelector('.act-t').setAttribute('lang','en');
       b.appendChild(el('span',{clase:'act-es',texto:s.es}));
-      if(s.k==='palabras'){ b.classList.add('destacada'); b.appendChild(barraProgreso(fraccionIngles(),'var(--mar)','Avance en inglés')); }
+      b.appendChild(el('span',{clase:'en-paso',attrs:{'aria-hidden':'true'},texto:String(i+1)}));
       // al tocar: dice el nombre en inglés y su apoyo en español
       b.addEventListener('click',function(){ hablarEN(s.en); },true);
       box.appendChild(b);
     });
-    app.appendChild(enProgreso());
     app.appendChild(box);
     _setTimeout(function(){ hablarEN('Hello! Welcome to English World!',{fin:function(){ if(progIngles.soporte==='es') hablar('¡Hola! Este es el mundo en inglés','es',{encolar:true}); }}); },350);
   }

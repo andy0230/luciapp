@@ -82,7 +82,7 @@
   /* Barra de progreso visual (sin números para la niña; el valor queda para lectores). */
   function barraProgreso(frac,color,etiqueta){
     frac=Math.max(0,Math.min(1,frac||0));
-    var b=el('div',{clase:'progreso-barra',attrs:{role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(Math.round(frac*100)),'aria-label':etiqueta||'Progreso'}});
+    var b=el('div',{clase:'progreso-barra'+(frac>0?'':' vacia'),attrs:{role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(Math.round(frac*100)),'aria-label':etiqueta||'Progreso'}});
     if(color) b.style.setProperty('--pc',color);
     b.appendChild(el('span',{estilo:'width:'+(frac>0?Math.max(6,frac*100):0)+'%'}));
     return b;
