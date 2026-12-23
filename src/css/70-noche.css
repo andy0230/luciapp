@@ -9,11 +9,7 @@
 .herramientas{gap:8px}
 }
 .form-pj{display:flex;align-items:center;gap:16px;margin:6px 0 12px}
-.hoja-cab{display:flex;align-items:center;gap:16px}
-.hoja-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.hoja-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
 @media (max-width:640px){
-.hoja-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
 }
 .escena-noche .esc-colina{background:#3B4B7A}
 .regalo-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin:10px 0 4px;min-height:190px}
@@ -67,7 +63,7 @@
 }
 .barra{background:linear-gradient(rgba(244,240,251,.92) 40%, rgba(244,240,251,0))}
 .pastilla{border:0;background:linear-gradient(145deg,#fff,#F1ECFB);color:var(--lila);box-shadow:var(--clay-s);transition:transform .35s var(--resorte), box-shadow .25s}
-.hoja-op,.estante-item{border:0}
+.estante-item{border:0}
 .act,.card{border:0;background:linear-gradient(160deg,#fff 0%,#FAF7FF 100%);box-shadow:var(--clay);transition:transform .45s var(--resorte), box-shadow .3s var(--ease-suave), background .3s}
 .hoy-card{border:0;box-shadow:var(--clay);transition:transform .45s var(--resorte), box-shadow .3s var(--ease-suave), background .3s}
 .nivelbtn{border:0;background:linear-gradient(160deg,#fff 0%,#FAF7FF 100%);box-shadow:var(--clay);transition:transform .45s var(--resorte), box-shadow .3s var(--ease-suave), background .3s}
@@ -134,9 +130,6 @@
 .burbujero,.en-tarjeta{border:0;box-shadow:var(--clay)}
 .en-cuento{border:0}
 .flecha-btn{background:linear-gradient(160deg,#fff,#F4F0FB);color:var(--lila)}
-.hoja-panel{background:linear-gradient(180deg,#fff,#F8F5FE)}
-.hoja-op{background:#EDE7FB;box-shadow:var(--clay-s)}
-.hoja-op.sel{box-shadow:0 0 0 5px var(--lila), var(--clay-s)}
 .av-pj{box-shadow:inset 0 -4px 0 rgba(var(--sh),.08)}
 .overlay{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);background:rgba(46,42,74,.45)}
 .repfila{padding:16px 18px;font-family:var(--fuente-adulto);font-weight:500;border:0}
@@ -147,9 +140,6 @@
 .frasco-tapa{background:linear-gradient(160deg,#9B89F0,var(--lila))}
 .guia{overflow:visible}
 .guias-duo{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin-bottom:6px}
-.hoja-genero{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
-.gen-op{display:flex;align-items:center;gap:10px;min-height:76px;padding:6px 22px 6px 12px;border:0;border-radius:999px;background:linear-gradient(160deg,#fff,#F4F0FB);box-shadow:var(--clay-s);font:900 20px var(--fuente-t);color:var(--tinta);cursor:pointer;transition:transform .35s var(--resorte), box-shadow .25s}
-.gen-op.sel{background:var(--lila-c);box-shadow:0 0 0 4px var(--lila), var(--clay-s)}
 @media (max-width:640px){
 .pastilla{width:64px;height:64px}
 .frasco{top:6px;width:50px;height:60px}

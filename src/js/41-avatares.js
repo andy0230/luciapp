@@ -79,7 +79,7 @@
   var AV_OP_SOMBRERO=[['','Original'],['-','Sin sombrero'],['copa','Copa'],['gorra|#F0484A','Gorra'],['corona','Corona'],['fiesta|#3A7AF0','Fiesta'],['vaquero','Vaquero'],['mago','Mago'],['chef','Chef'],['vikingo','Vikingo'],['fedora','Detective'],['pirata','Pañoleta'],['boina','Boina'],['birrete','Birrete']];
   var AV_OP_MASCARA=[['','Original'],['-','Sin máscara'],['antifaz|#3A7AF0','Antifaz azul'],['antifaz|#F0484A','Antifaz rojo'],['antifaz|#2D2F3E','Antifaz negro'],['gafasSol','Gafas de sol'],['gafas','Gafas'],['parche','Parche'],['nariz','Nariz de payaso'],['monoculo','Monóculo']];
   function svgAvatar(p,x){
-    x=x||{};const clave=`${p.id}|${x.s||''}|${x.m||''}`;
+    x=x||{};const clave=`${p.id}|${x.s||''}|${x.m||''}|${x.f||''}`;
     if(AV_CACHE[clave])return AV_CACHE[clave];
     let lista=p.acc.slice();
     if(x.s){lista=lista.filter(a=>!AV_SOMBREROS.includes(a.split('|')[0]));if(x.s!=='-')lista.push(x.s)}
@@ -87,13 +87,13 @@
     var capas={b:'',m:'',f:''};
     lista.forEach(a=>{const [t,c]=a.split('|');const r=AV_ACC[t](c);for(const k in r)capas[k]+=r[k]});
     /* Estilo plano v3: fondo de color, ropa asomando, cabeza en dos tonos, cejas, ojos con dos brillos, mejillas y boca. */
-    var bg=p.bg||'#EEEAFB', pd=avDk(p.piel,.16), ropa=p.ropa||'#8B5CF6';
+    var fd=x.f&&AV_FONDOS[x.f], bg=fd?fd[1]:(p.bg||'#EEEAFB'), pd=avDk(p.piel,.16), ropa=p.ropa||'#8B5CF6';
     var formaCab=p.forma==='cuadrada'?'rect x="20" y="31" width="60" height="58" rx="15"':'circle cx="50" cy="60" r="30"';
-    var fondo=`<circle cx="50" cy="50" r="49" fill="${bg}"/><path d="M50 1A49 49 0 0 0 4 66Q20 40 50 36Q78 34 96 62A49 49 0 0 0 50 1Z" fill="#fff" opacity=".22"/>${avDest(84,17,5.4,'#fff')}`;
+    var fondo=`<circle cx="50" cy="50" r="49" fill="${bg}"/><path d="M50 1A49 49 0 0 0 4 66Q20 40 50 36Q78 34 96 62A49 49 0 0 0 50 1Z" fill="#fff" opacity="${fd?0:.22}"/>${fd?fd[2]():avDest(84,17,5.4,'#fff')}`;
     var traje=`<path d="M10 78Q50 66 90 78A49 49 0 0 1 10 78Z" fill="${avDk(ropa)}" transform="translate(0 1.6)"/><path d="M10 78Q50 66 90 78A49 49 0 0 1 10 78Z" fill="${ropa}"/><path d="M36 82Q50 94 64 82" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
     var cabeza=`<${formaCab} fill="${pd}" transform="translate(0 3)"/><${formaCab} fill="${p.piel}"/>`;
     var brillo=`<ellipse cx="38" cy="44" rx="9" ry="4.6" fill="#fff" opacity=".3" transform="rotate(-20 38 44)"/>`;
-    var cej=p.ojos==='pantalla'?'':(()=>{ const c=p.cejas||'#5A3A22', t=p.ojos==='feliz'?2.4:1.6; return `<path d="M33 ${48.5-t}Q39 ${45.5} 45 ${48.5}" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M55 48.5Q61 45.5 67 ${48.5-t}" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; })();
+    var cej=(p.ojos==='pantalla'||p.sinCejas)?'':(()=>{ const c=p.cejas||'#5A3A22', t=p.ojos==='feliz'?2.4:1.6; return `<path d="M33 ${49.6-t}Q38.5 ${46.4-t} 44.5 ${48.6-t}" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M55.5 ${48.6-t}Q61.5 ${46.4-t} 67 ${49.6-t}" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; })();
     var mejillas=p.ojos==='pantalla'?'':`<circle cx="31" cy="69" r="${(p.mejillas||4)+1.2}" fill="${AV_ROSA}" opacity=".5"/><circle cx="69" cy="69" r="${(p.mejillas||4)+1.2}" fill="${AV_ROSA}" opacity=".5"/>`;
     return AV_CACHE[clave]=`<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${fondo}${traje}${capas.b}${cabeza}${brillo}${mejillas}${capas.m}${cej}${AV_OJOS[p.ojos||'normal']}${AV_BOCAS[p.boca||'sonrisa']}${capas.f}</svg>`;
   }
@@ -131,13 +131,12 @@
   /* Personajes pensados para niños pequeños primero (los demás también se pueden elegir). */
   var AV_ORDEN=['nina','nino','gatito','conejito','bebe','astronauta','reina','rey','mago','pirata','superheroe','heroe','payaso','marciano','robot','chef','pintor','fiestero','dj','vaquero','detective','vikingo','ninja','rockero','abuela','abuelo','mujer','hombre','graduado'];
   AV_PJ.sort(function(a,b){ var ia=AV_ORDEN.indexOf(a.id), ib=AV_ORDEN.indexOf(b.id); return (ia<0?99:ia)-(ib<0?99:ib); });
-  function avPorId(id){ return AV_PJ.filter(function(p){return p.id===id;})[0]||null; }
-  function avValido(pj){ return esObjeto(pj) && !!avPorId(pj.id) && (pj.s==null||typeof pj.s==='string') && (pj.m==null||typeof pj.m==='string'); }
+  function avPorId(id){ if(id==='yo') return avYo(''); return AV_PJ.filter(function(p){return p.id===id;})[0]||null; }
   /* Nodo de avatar de un perfil: personaje dibujado si lo tiene; si no, su emoji. */
   function avatarPerfil(perfil,clase){
     var s=el('span',{clase:'av-pj'+(clase?' '+clase:''),attrs:{'aria-hidden':'true'}});
-    var p=perfil&&perfil.pj&&avPorId(perfil.pj.id);
-    if(p){ s.style.background=p.bg; s.innerHTML=svgAvatar(p,{s:perfil.pj.s,m:perfil.pj.m}); }
+    var p=perfil&&perfil.pj&&avDe(perfil.pj);
+    if(p){ s.style.background=p.bg; s.innerHTML=svgAvatar(p,perfil.pj); }
     else { s.classList.add('av-emoji'); s.textContent=(perfil&&perfil.avatar)||'🌟'; }
     return s;
   }

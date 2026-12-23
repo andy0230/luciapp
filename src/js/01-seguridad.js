@@ -222,7 +222,7 @@
     return lista; }
 
   /* Lista de perfiles: tres vías por ranura (agregar / editar / borrar desde distintas pestañas). */
-  function segCanonPerfil(p){ var pj=segObj(p.pj)?p.pj:{}; return [p.id,p.nombre,p.avatar,pj.id,pj.s||'',pj.m||''].join('\u0001'); }
+  function segCanonPerfil(p){ var pj=segObj(p.pj)?p.pj:{}; return [p.id,p.nombre,p.avatar,pj.id,pj.s||'',pj.m||'',pj.g||'',pj.x||'',pj.f||''].join('\u0001'); }
   function segFusPerfiles(txt){
     var est=segEstado(), m=segJSON(txt,null); if(!Array.isArray(m)) return txt;
     var d=segJSON(localStorage.getItem('lucia_perfiles'),null), b=segJSON(est.base['lucia_perfiles'],null);
@@ -505,7 +505,7 @@
           if(!segObj(p) || ['0','1','2'].indexOf(String(p.id))<0 || vistos[String(p.id)]) return; vistos[String(p.id)]=1;
           var pj=segObj(p.pj)?p.pj:null, q={id:String(p.id), nombre:segTexto(p.nombre,14).trim()||'Peque',
             avatar:(typeof AVATARES!=='undefined' && AVATARES.indexOf(p.avatar)>=0)?p.avatar:'🌟'};
-          if(pj && typeof avPorId==='function' && avPorId(pj.id)) q.pj={id:pj.id,s:segAcc('s',pj.s),m:segAcc('m',pj.m),g:(pj.g==='m'?'m':'f')};
+          if(pj){ pj=pjLimpio(pj); if(pj) q.pj=pj; }
           if(typeof p.g==='string' && /^[a-f0-9]{4,24}$/.test(p.g)) q.g=p.g;
           r.push(q); });
         return JSON.stringify(r);

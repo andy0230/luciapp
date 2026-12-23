@@ -105,10 +105,6 @@ body.modo-papas .tab.sel{background:var(--tinta);color:#fff}
 .cambiar-pj{padding:8px 18px;border-radius:999px;font:800 17px var(--fuente-t);cursor:pointer}
 .binf-av{width:64px;height:64px;font-size:38px;padding:0}
 .pav-grande{width:110px;height:110px;font-size:60px}
-.hoja-pj{align-items:flex-end;padding:0}
-.hoja-panel{width:min(980px,100%);max-height:88vh;overflow:auto;border-radius:32px 32px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(45,38,56,.25);animation:subeHoja .35s var(--ease-suave)}
-.hoja-cab h3{flex:1;margin:0;font:800 clamp(22px,3vw,30px) var(--fuente-t)}
-.hoja-op{aspect-ratio:1;border-radius:50%;padding:6px;cursor:pointer;transition:transform var(--dur-tap)}
 @media (max-width:640px){
 .cambiar-pj{font-size:15px;padding:6px 12px}
 }

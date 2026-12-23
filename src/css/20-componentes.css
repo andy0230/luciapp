@@ -112,8 +112,6 @@
 .opciones .card{width:calc(50% - 7px);max-width:220px}
 }
 .ayuda-voz summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
-.hoja-op.sel{transform:scale(1.05)}
-.hoja-op:active{transform:scale(.94)}
 #btnPapas{display:none;opacity:.8}
 #app{outline:none;z-index:1}
 .esc-estrella.e1{top:20%;left:15%}
@@ -281,5 +279,5 @@ body.tiene-barrainf #app{bottom:calc(72px + 22px + env(safe-area-inset-bottom))}
 @media (max-width:640px){
 .actividades.tres .act:last-child:nth-child(odd){grid-column:1 / -1}
 }
-.overlay,.hoja-panel{overscroll-behavior:contain}
+.overlay{overscroll-behavior:contain}
 .aviso-toast{pointer-events:none}

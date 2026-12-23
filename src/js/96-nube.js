@@ -99,7 +99,7 @@
     var junto=segFusionarClave(clave,b?b.t:null,C,L);
     return subir(junto).then(function(){ if(junto!==L && !nubeAplicar(ranura,clave,junto)) delete base[clave]; });
   }
-  function nubeDatosPerfil(p){ var pj=p.pj||{}; return {apodo:(String(p.nombre||'').trim()||'Peque').slice(0,14), personaje:{id:pj.id||'',s:pj.s||'',m:pj.m||'',g:pj.g||''}}; }
+  function nubeDatosPerfil(p){ var pj=p.pj||{}; return {apodo:(String(p.nombre||'').trim()||'Peque').slice(0,14), personaje:pjLimpio(pj)||{}}; }
   function nubePonerPerfil(ranura,fila){
     var arr=cargarPerfiles().filter(function(x){ return x.id!==ranura; });
     var txt=segLimpiarClave('lucia_perfiles',JSON.stringify([{id:ranura,nombre:fila.apodo,avatar:'🌟',pj:fila.personaje}]));

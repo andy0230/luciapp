@@ -2,6 +2,7 @@
 
 - **Entrada por jugador:** «¿Quién va a jugar?», PIN y ajustes (tiempo y dificultad) de cada uno. Agregar jugador en un solo paso.
 - **Diseño:** inicio como un lugar para explorar, actividades en páginas de 6, camino en English, colección con siluetas de lo que falta.
+- **Personajes:** pantalla completa para elegir, 50 personajes, «Como yo» (piel, peinado, pelo, ropa y cara), más adornos y fondos.
 - **Cuenta opcional del adulto:** copia del progreso en la nube y uso en varios dispositivos, con autorización y borrado de datos o cuenta.
 - **Orden interno:** estilos reunidos en menos archivos.
 

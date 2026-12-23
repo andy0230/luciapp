@@ -144,7 +144,6 @@ body[data-mundo="coleccion"]{--mundo-o:var(--uva-o);background-image:radial-grad
 .card.foco-tour{transform:scale(1.06)}
 .av-pj svg{width:100%;height:100%;display:block}
 .av-pj.av-emoji{background:var(--sol-c)}
-.hoja-op svg{width:100%;height:100%}
 .esc-ola.o1{bottom:-40px}
 .esc-ola.o2{bottom:-70px;background:rgba(63,163,155,.45);animation-duration:9s}
 .esc-ola.o3{bottom:-100px;background:rgba(43,126,120,.45);animation-duration:11s}
@@ -233,8 +232,6 @@ body.con-escena{background-image:none}
 .prompt .sp{border:0}
 .ico-btn svg{width:1.3em;height:1.3em}
 .flecha-btn svg{width:48px;height:48px}
-.gen-op svg{width:46px;height:auto;flex:0 0 auto}
-.gen-op:active{transform:scale(.95)}
 .guias-duo .personaje{width:clamp(120px,19vw,190px);height:auto}
 .fiesta .personaje{width:clamp(130px,18vw,190px);height:auto}
 @media (max-width:640px){
