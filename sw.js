@@ -2,7 +2,7 @@
    Estrategia: precache de los archivos de la app; "red primero" para index.html
    (así llegan las actualizaciones) con respaldo en caché si no hay internet.
    No hace ninguna petición a terceros. VERSION la escribe tools/build.mjs: no editarla a mano. */
-const VERSION = 'lucia-v3.0.0-a2f3a908';
+const VERSION = 'lucia-v3.0.0-09b275f1';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/icono.svg',
   './icons/icono-192.png', './icons/icono-512.png', './icons/icono-maskable-512.png', './icons/apple-touch-icon.png'];
 

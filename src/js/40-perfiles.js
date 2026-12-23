@@ -74,7 +74,7 @@
       var perfil=porId[idSlot];
       if(perfil){
         var b=el('button',{clase:'perfilcard stagger',attrs:{'aria-label':'Jugar como '+perfil.nombre}});
-        var fondoPj=avDe(perfil.pj); b.style.setProperty('--pc',perfil.pj.f==='estrellas'?'#D3D6FA':(perfil.pj.f?AV_FONDOS[perfil.pj.f][1]:(fondoPj?fondoPj.bg:tonos[i]))); b.style.animationDelay=(i*70)+'ms';
+        var fondoPj=avDe(perfil.pj); b.style.setProperty('--pc',(perfil.pj.f==='estrellas'||perfil.pj.f==='aurora')?'#D3D6FA':(perfil.pj.f?AV_FONDOS[perfil.pj.f][1]:(fondoPj?fondoPj.bg:tonos[i]))); b.style.animationDelay=(i*70)+'ms';
         var pav=avatarPerfil(perfil,'pav'); b.appendChild(pav);
         b.appendChild(el('span',{clase:'pnombre',texto:perfil.nombre}));
         b.addEventListener('click',function(){ sonidoTap(); animarTap(pav,'rebota',400); hablar('¡Hola, '+perfil.nombre+'! Pide a un adulto que escriba el PIN.'); entrarComo(perfil); });
