@@ -88,3 +88,11 @@ body.tiene-barrainf #btnPerfil,body.tiene-barrainf.tiene-barrainf #btnPerfil{dis
   #app .actividades.en-camino>.act{justify-content:center;align-items:center;min-height:150px}
   #app .actividades.en-camino>.act .act-t,#app .actividades.en-camino>.act .act-es{align-self:center;text-align:center}
 }
+
+/* señal de «aquí estoy»: cursor (computador) y teclado. En táctil no aplica. */
+@media (hover:hover) and (pointer:fine){
+  html body button:not(:disabled){cursor:pointer;transition:scale .18s ease,outline-color .18s ease,filter .18s ease,transform 80ms ease}
+  html body button:not(:disabled):hover{scale:1.05;outline:4px solid #6A4FD8;outline-offset:3px;filter:brightness(1.03)}
+}
+html body button:focus-visible{outline:4px solid #6A4FD8;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){ html body button:not(:disabled):hover{scale:1;transition:none} }
