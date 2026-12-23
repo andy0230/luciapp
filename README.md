@@ -7,7 +7,7 @@ Un pequeño mundo para aprender jugando, pensado para una niña de **3 años**. 
 - **Crear:** pintar, colorear, trazar y una exposición de dibujos.
 - **English World:** primeras palabras en inglés con Ollie el búho.
 
-Funciona **sin conexión** y sin cuentas, publicidad ni rastreadores. Todo se guarda en el dispositivo.
+Funciona **sin conexión**, sin publicidad ni rastreadores. Todo se guarda en el dispositivo; una cuenta **opcional del adulto** copia el progreso a la nube para usarlo en otro dispositivo.
 
 - Diseño: [`DESIGN.md`](DESIGN.md)
 - Diagnóstico: [`AUDITORIA_INICIAL.md`](AUDITORIA_INICIAL.md)
@@ -42,20 +42,18 @@ El progreso queda guardado en el navegador, ligado al **lugar** desde donde se a
 
 ## Para papás
 
-- El botón **🔒 Para papás** (al pie del inicio) pide un **PIN de 4 dígitos**, que se crea la primera vez.
-- Si lo olvidas, elige «¿Olvidaste el PIN?» y escribe `BORRAR PIN`. Se quita el PIN pero los datos no se borran.
-- **Resumen:** tiempo de uso (hoy y 7 días), favoritas, sugerencias para practicar sin pantalla, sesiones.
-- **Progreso:** temas explorados, cómo va en cada juego («Ya lo reconoce», «Conviene practicarlo más»), retos y stickers.
-- **Inglés:** palabras descubiertas, las que ya reconoce y las que hay que reforzar.
-- **Ajustes:**
-  - Sonido, efectos y velocidad de la voz.
-  - Inglés visible en Descubrir.
-  - **Dificultad** por perfil (Fácil, Normal o Reto).
-  - **Límite de tiempo** con descanso de 45 min.
-  - Micrófono opcional (apagado por defecto).
-  - Cambiar el PIN.
-- **Perfiles:** agregar, editar o borrar (hasta 3). Borrar elimina todos los datos de ese perfil.
-- **Datos:** exportar, importar, reiniciar el progreso de un perfil y borrar todo.
+- La primera vez se crea un **PIN de 4 dígitos** y el primer jugador. Después la app abre en «¿Quién va a jugar?»: tocar el jugador, PIN, ajustes de ese jugador (tiempo, dificultad, sonido, idioma) y «Empezar a jugar».
+- La zona de adultos está en el menú → **Para papás**.
+- ¿PIN olvidado? «¿Olvidaste el PIN?»: se resuelve una cuenta y se espera, o se usa la contraseña de la cuenta. Los datos no se borran.
+- Pestañas: Resumen, Semana, Progreso, Inglés, Ajustes, Perfiles (hasta 3), Datos (respaldos, exportar, importar, reiniciar) y **Cuenta**.
+
+### Cuenta y varios dispositivos
+
+1. Para papás → **Cuenta** → correo y contraseña → «Crear cuenta». Llega un correo de confirmación: toca el enlace y vuelve a «Entrar».
+2. Marca la autorización. El progreso se sube solo (al salir de la app, al volver internet y cada minuto).
+3. En el otro dispositivo, crea el PIN y entra con la misma cuenta en la pestaña Cuenta.
+
+El correo de confirmación usa el envío de prueba de Supabase, que **solo llega a los correos del equipo del proyecto**. Para que otras familias creen cuentas hay que configurar un SMTP propio.
 
 **Voces:** son las del propio dispositivo. En el iPad se pueden instalar voces de mejor calidad en *Ajustes → Accesibilidad → Contenido leído → Voces* (Español e Inglés).
 
@@ -89,7 +87,7 @@ Sirve en http://localhost:8080 (para probar el service worker).
 npm test
 ```
 
-Construye y ejecuta las pruebas E2E con Playwright (`tests/e2e.mjs`).
+Construye y ejecuta las pruebas E2E con Playwright (`tests/*.mjs`).
 
 ```bash
 node tools/iconos.mjs
@@ -106,8 +104,7 @@ sw.js                   ← service worker (sin conexión). Sube VERSION al publ
 icons/                  ← íconos
 src/
   index.html            ← plantilla (CSP, metadatos, barra superior)
-  css/10-base.css       ← tokens y estilos base
-  css/30-rediseno.css   ← componentes v2, personajes, inglés, panel de papás, responsive
+  css/00-tokens … 80-rediseno.css ← estilos, en orden alfabético
   js/00-nucleo.js       ← temporizadores por pantalla, almacenamiento validado, esc(), el(), voz, sonidos, micrófono
   js/10-datos.js        ← contenido (vocales, números, colores…), stickers, niveles y dificultad
   js/15-ingles-datos.js ← currículo de English World (palabras, cuentos, rimas)
@@ -122,9 +119,11 @@ src/
   js/80-ingles.js       ← English World
   js/85-musica.js       ← Música
   js/90-padres.js       ← PIN y panel de papás
+  js/96-nube.js         ← cuenta del adulto y sincronización
   js/99-arranque.js     ← botones fijos, service worker, primera pantalla
 legacy/                 ← versiones anteriores sin modificar (referencia)
 tests/                  ← pruebas Playwright
+supabase/               ← tablas, reglas de acceso y función borrar-cuenta
 docs/capturas/          ← evidencias visuales «antes» y «después»
 ```
 
@@ -135,7 +134,7 @@ Todos los `.js` se concatenan en orden alfabético dentro de **una sola función
 - **Palabras en inglés:** agrega objetos a `ENGLISH.categorias[i].palabras` en `15-ingles-datos.js`, con `id` único, `e`, `es`, `en`, `ej`, `ejEs` y `nivel`. El progreso, la colección y los juegos las incluyen solos.
 - **Un juego:** crea `src/js/6x-mijuego.js` con `function miJuego(){ pantallaBase(mundoJugar,{mundo:'jugar'}); … }` y añádelo a `JUEGOS` en `45-inicio.js`. Usa `nivel:'normal'` o `'reto'` y `stat:'mijuego'`, y pon su etiqueta en `CATLABEL`.
 - **Un mundo:**
-  1. Añade una entrada en `MUNDOS` (`45-inicio.js`), su ilustración en `ILU` y su color en `30-rediseno.css` (`body[data-mundo="x"]`).
+  1. Añade una entrada en `MUNDOS` (`45-inicio.js`), su ilustración en `ILU` y su color en `src/css/30-mundos.css` (`body[data-mundo="x"]`).
   2. Escribe la función del mundo.
   3. Añade el cálculo de avance en `fraccionMundo()`.
 - **Un sticker:** añádelo a `STICKERS` (`10-datos.js`) y llama a `desbloquear('id')`.
@@ -149,4 +148,4 @@ Todos los `.js` se concatenan en orden alfabético dentro de **una sola función
 
 ## Licencia y créditos
 
-Todos los derechos reservados (ver `LICENSE`). Privacidad: `PRIVACIDAD.md`. Las ilustraciones son SVG hechos a mano en el código y los emoji son los del sistema. No se copió código ni recursos de terceros. Los repositorios revisados se usaron solo como inspiración (ver `DESIGN.md`, apartado 9).
+Todos los derechos reservados (ver `LICENSE`). Privacidad: `PRIVACIDAD.md`. Las ilustraciones son SVG hechos a mano en el código. No se copió código ni recursos de terceros. Los repositorios revisados se usaron solo como inspiración (ver `DESIGN.md`, apartado 9).

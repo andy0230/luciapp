@@ -43,12 +43,29 @@
 | N-04 | Fuerza del PIN | Bajo (aceptado) | Un PIN de 4 dígitos con hash FNV y sal **no resiste a un adulto con acceso al dispositivo**: puede borrar los datos del sitio. Su objetivo es que una niña no entre por accidente. Está documentado en el panel y en el código |
 | N-05 | Enlaces externos en el entorno infantil | — | No hay ninguno. La única salida a un archivo (exportar) está detrás del PIN |
 
+## Auditoría de la cuenta y sincronización (diciembre 2026)
+
+| Control | Resultado |
+|---|---|
+| Sin cuenta, la app no hace peticiones | Probado (`tests/nube.mjs`) |
+| `connect-src` de la CSP limitado al propio sitio y al proyecto Supabase | Aplicado |
+| En el código solo está la clave publicable; ninguna secreta en el repositorio | Revisado |
+| Cada cuenta solo ve y cambia lo suyo; visitante sin sesión no lee nada | Probado en `rls.mjs` y en el proyecto real (transacción deshecha) |
+| Sin autorización no se sube ningún perfil | Probado en la app y en la base |
+| No suben PIN, dibujos, voz, ajustes ni sesiones | Probado; la base además rechaza claves fuera de lista |
+| Lo que baja de la nube pasa por el mismo saneado que un respaldo importado | Aplicado |
+| La sesión (`lucia_nube`) no entra en respaldos ni se importa | Aplicado |
+| La función `borrar-cuenta` exige la sesión del propio usuario | Probado sin sesión (401); con sesión real, pendiente |
+| Avisos de seguridad de Supabase | Ninguno |
+
+Riesgos que quedan: la sesión se guarda en `localStorage` del dispositivo (compartido en GitHub Pages con otros sitios del mismo usuario); el envío de correo es el de prueba de Supabase; no hay captcha en el registro. No se ha probado un inicio de sesión real de extremo a extremo ni un iPad físico.
+
 ## 2. Privacidad infantil (orientativo)
 
-**Datos que trata la app:** el nombre o apodo del niño y un avatar emoji; el progreso de juego; la duración y las actividades de cada sesión; los dibujos (imágenes) y las palabras de inglés vistas. **Todo se guarda solo en el dispositivo.** No hay cuentas, ni servidores, ni publicidad, ni rastreadores, ni chat abierto, ni IA conversacional.
+**Datos que trata la app:** el nombre o apodo del niño y un avatar emoji; el progreso de juego; la duración y las actividades de cada sesión; los dibujos (imágenes) y las palabras de inglés vistas. **Sin cuenta, todo se guarda solo en el dispositivo** (ver la sección de la cuenta opcional). No hay publicidad, ni rastreadores, ni chat abierto, ni IA conversacional.
 
 **Principios aplicados:**
-- **Minimización:** solo se pide un nombre, y puede ser un apodo. No se piden fecha de nacimiento, foto ni correo.
+- **Minimización:** del niño solo se pide un nombre o apodo. No se piden fecha de nacimiento ni foto; el correo es del adulto y solo si crea cuenta.
 - **Procesamiento local:** las voces son las del dispositivo y se prefieren las locales. Con el micrófono apagado, ningún dato sale del dispositivo.
 - **Control parental:** exportar, importar, reiniciar y borrar todo se hace desde el panel con PIN.
 - **Sin patrones adictivos:** no hay rachas con castigo, ni temporizadores de presión, ni recompensas aleatorias. Hay un límite de tiempo configurable con pantalla de descanso.

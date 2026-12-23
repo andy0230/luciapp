@@ -41,7 +41,7 @@
   function respaldoInstantanea(){
     var datos={};
     clavesApp().forEach(function(k){
-      if(k==='lucia_seg') return;
+      if(k==='lucia_seg' || k==='lucia_nube') return;
       var v=localStorage.getItem(k); if(typeof v!=='string') return;
       if(k==='lucia_ajustes'){ try{ var a=JSON.parse(v); if(esObjeto(a)){ delete a.pin; v=JSON.stringify(a); } }catch(e){ return; } }
       datos[k]=v; });

@@ -130,6 +130,14 @@
         reloj=window.setInterval(paso,500); paso();
       }
       nueva(); inp.focus();
+      // con cuenta: la contraseña de la cuenta también permite crear un PIN nuevo
+      var cuentaAd=nubeSesion();
+      if(cuentaAd){
+        var clv=el('input',{attrs:{type:'password',autocomplete:'current-password','aria-label':'Contraseña de la cuenta'}});
+        card.appendChild(el('label',{clase:'campo'},[el('span',{texto:'O con la contraseña de '+cuentaAd.email}),clv]));
+        card.appendChild(el('button',{clase:'btn-adulto',texto:'Usar mi contraseña',on:{click:function(){
+          nubeEntrar(cuentaAd.email,clv.value).then(function(){ ajustes.pin=null; guardarAjustes(); segLimpiarBloqueo(); cerrar(); puertaPadres(alAbrir,alCancelar); },function(e){ m2.textContent=nubeMensaje(e); }); }}}));
+      }
     }
     textos(); revisarBloqueo();
     var t1=card.querySelector('.pin-tecla'); if(t1) t1.focus();
@@ -138,7 +146,7 @@
   /* ---------- PANEL ---------- */
   var SECCIONES_PADRES=[
     {k:'resumen',t:'Resumen'},{k:'semana',t:'Semana'},{k:'progreso',t:'Progreso'},{k:'ingles',t:'Inglés'},
-    {k:'ajustes',t:'Ajustes'},{k:'perfiles',t:'Perfiles'},{k:'datos',t:'Datos'}
+    {k:'ajustes',t:'Ajustes'},{k:'perfiles',t:'Perfiles'},{k:'datos',t:'Datos'},{k:'cuenta',t:'Cuenta'}
   ];
   function reportePapa(seccion){
     guardarSesionActual();
@@ -171,7 +179,7 @@
     cont.appendChild(nav); cont.appendChild(cuerpo);
     cont.appendChild(el('button',{clase:'btn-adulto primario volver-juego',texto:hayPerfil?'Volver al juego':'Ir a ¿Quién va a jugar?',on:{click:function(){ document.body.classList.remove('modo-papas'); if(!hayPerfil){ pantallaPerfiles(); return; } if(enDescanso()){ pantallaDescanso(); return; } if(sesionEnPausa){ sesionEnPausa=false; sesionInicio=Date.now(); sesionActividades={}; } iniciarVigilanciaLimite(); inicio(); }}}));
     app.appendChild(cont);
-    ({resumen:secResumen,semana:secSemana,progreso:secProgreso,ingles:secIngles,ajustes:secAjustes,perfiles:secPerfiles,datos:secDatos}[seccion]||secResumen)(cuerpo);
+    ({resumen:secResumen,semana:secSemana,progreso:secProgreso,ingles:secIngles,ajustes:secAjustes,perfiles:secPerfiles,datos:secDatos,cuenta:secCuenta}[seccion]||secResumen)(cuerpo);
   }
   function detenerEscuchaPadres(){ if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){ registrarError('90-padres:detenerEscuchaPadres',e); } } }
   function cambiarPerfilAdulto(id){ guardarSesionActual(); perfilActual=String(id); cargarTodoPerfil(); sesionInicio=Date.now(); sesionEnPausa=false; sesionActividades={}; sesionAciertos=0; sesionIntentos=0; }
@@ -355,8 +363,8 @@
   function reemplazarDatos(datos,claves){   // → null si salió bien, o el texto del error
     var previas=clavesApp(), copia={}; previas.forEach(function(k){ copia[k]=localStorage.getItem(k); });
     try{
-      previas.forEach(function(k){ if(k!=='lucia_ajustes' && k!=='lucia_seg') localStorage.removeItem(k); });
-      claves.forEach(function(k){ if(k==='lucia_ajustes') return; localStorage.setItem(k,datos[k]); }); segEstado().base={};
+      previas.forEach(function(k){ if(k!=='lucia_ajustes' && k!=='lucia_seg' && k!=='lucia_nube') localStorage.removeItem(k); });
+      claves.forEach(function(k){ if(k==='lucia_ajustes') return; localStorage.setItem(k,datos[k]); }); segEstado().base={}; nubeOlvidarRanura();
       borradorOlvidar('');
       return null;
     }catch(e){ // si falla (cuota), se restaura lo anterior
@@ -419,16 +427,16 @@
           ajustes=JSON.parse(JSON.stringify(AJUSTES_DEF)); sonido=true; perfilActual=null; pantallaPerfiles(); }); }}})
     ]));
     c.appendChild(tarjeta('Privacidad',[ el('ul',{clase:'lista'},[
-      'Todo se guarda solo en este dispositivo (almacenamiento local del navegador). Nada se envía a ningún servidor.',
+      'Todo se guarda en este dispositivo. Solo si creas una cuenta de adulto (pestaña Cuenta) se sube una copia del apodo, el personaje y el progreso.',
       'Se guarda: el nombre o apodo del niño, su personaje, el progreso, los stickers, los dibujos y el PIN de adultos (de forma protegida, no se puede leer).',
-      'Sin publicidad, sin rastreadores, sin cuentas y sin conexión a servidores.',
+      'Sin publicidad ni rastreadores. Sin cuenta, la app no se conecta a ningún servidor.',
       'No se graban ni guardan voces. El micrófono es opcional y está apagado por defecto.',
       'Solo se pide el nombre (o apodo) del niño; no se piden otros datos personales.',
       'Para borrar todo: «Reiniciar» en esta pestaña, o borrar los datos del sitio en el navegador. Los archivos de respaldo que descargues quedan en tu dispositivo: guárdalos tú y no los compartas.'
     ].map(function(t){return el('li',{texto:t});})) ]));
     var ayuda=[
       ['¿Cómo la instalo en el iPad?','En Safari: Compartir → «Añadir a pantalla de inicio». Así se abre como una app y el iPad no borra el progreso por falta de uso.'],
-      ['¿Cómo pongo el tiempo de juego?','Cada vez que se abre la app, esta zona de adultos pide el PIN y ahí eliges cuánto puede jugar hoy.'],
+      ['¿Cómo pongo el tiempo de juego?','Al tocar la carita de un jugador se pide el PIN y ahí eliges cuánto puede jugar hoy.'],
       ['Se perdió el progreso','En esta pestaña: «Respaldos automáticos» → Restaurar, o «Importar» un archivo que hayas exportado.'],
       ['Quiero pasar el progreso a otro dispositivo','Exporta el progreso aquí y, en el otro dispositivo, usa «Importar» (o «Ya tengo una copia de seguridad» en la pantalla de bienvenida).'],
       ['Olvidé el PIN','En la pantalla del PIN toca «¿Olvidaste el PIN?» y sigue los pasos.'],

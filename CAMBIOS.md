@@ -1,3 +1,10 @@
+# Cambios · diciembre 2026
+
+- **Entrada por jugador:** «¿Quién va a jugar?», PIN y ajustes (tiempo y dificultad) de cada uno. Agregar jugador en un solo paso.
+- **Diseño:** inicio como un lugar para explorar, actividades en páginas de 6, camino en English, colección con siluetas de lo que falta.
+- **Cuenta opcional del adulto:** copia del progreso en la nube y uso en varios dispositivos, con autorización y borrado de datos o cuenta.
+- **Orden interno:** estilos reunidos en menos archivos.
+
 # Cambios v5 → v2.0
 
 ## Nuevo

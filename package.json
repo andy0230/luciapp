@@ -8,7 +8,7 @@
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs --watch",
     "serve": "python3 -m http.server 8080",
-    "test": "node tools/build.mjs && node tests/humo.mjs && node tests/pintar.mjs && node tests/seguridad.mjs && node tests/motor.mjs && node tests/pantalla.mjs && node tests/exposicion.mjs && node tests/colorear.mjs && node tests/trazos.mjs"
+    "test": "node tools/build.mjs && node tests/humo.mjs && node tests/pintar.mjs && node tests/seguridad.mjs && node tests/motor.mjs && node tests/pantalla.mjs && node tests/exposicion.mjs && node tests/colorear.mjs && node tests/trazos.mjs && node tests/nube.mjs"
   },
   "license": "UNLICENSED"
 }

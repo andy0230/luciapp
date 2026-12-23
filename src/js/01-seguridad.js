@@ -575,7 +575,7 @@
   function segLimpiarImportacion(datos,reValida){
     var out={}, total=0, perfiles=null;
     Object.keys(datos).forEach(function(k){
-      if(k==='lucia_ajustes' || k==='lucia_seg' || !reValida.test(k)) return;
+      if(k==='lucia_ajustes' || k==='lucia_seg' || k==='lucia_nube' || !reValida.test(k)) return;
       var v=datos[k]; if(typeof v!=='string' || v.length>5*1024*1024) return;
       var l=segLimpiarClave(k,v); if(l==null) return;
       total+=l.length; if(total>14*1024*1024) return;
